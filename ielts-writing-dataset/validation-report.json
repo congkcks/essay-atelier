@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "records": 35335,
+  "core_records": 9121,
+  "files": 14,
+  "essay_prompt_links": 1194,
+  "json_schema_validated": true,
+  "sqlite_full_import": 35335,
+  "sqlite_core_import": 9121,
+  "sqlite_repeat_import_idempotent": true,
+  "sqlite_integrity_check": "ok"
+}

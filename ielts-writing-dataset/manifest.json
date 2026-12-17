@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "2026-12-17",
+  "language": "en",
+  "support_language": "vi",
+  "total_records": 35335,
+  "core_records": 9121,
+  "file_count": 14,
+  "files": [
+    {
+      "path": "data/grammar/error_correction.json",
+      "type": "error_correction",
+      "records": 3005,
+      "sha256": "1b5c22c67a59c0c0e76a4892ccfe949a805921ec2566d2c5f0e45d03b02ae6a1",
+      "optional_reference": false,
+      "sources": {
+        "original": 19,
+        "elispeak": 40,
+        "englishcue": 1019,
+        "targeted": 1927
+      }
+    },
+    {
+      "path": "data/grammar/grammar_exercises.json",
+      "type": "grammar_exercise",
+      "records": 60,
+      "sha256": "240eba4e90fe80168e6fddf2077748a70ba5c8605e9b8ae3d39af5c6cf521581",
+      "optional_reference": false,
+      "sources": {
+        "original": 60
+      }
+    },
+    {
+      "path": "data/ielts/sample_essays.json",
+      "type": "essay",
+      "records": 1194,
+      "sha256": "16ef06728cef95eb1723980cc9c9ebf5124a99f4a91c20f35a3c50daf6506c08",
+      "optional_reference": false,
+      "sources": {
+        "synessay": 1194
+      }
+    },
+    {
+      "path": "data/ielts/writing_task_1.json",
+      "type": "writing_prompt",
+      "records": 26,
+      "sha256": "a136468ed52c836519a851633bbce27dd4e6dbac4cbb6c0fbd79a4fb92055c69",
+      "optional_reference": false,
+      "sources": {
+        "original": 24,
+        "ielts_ai": 2
+      }
+    },
+    {
+      "path": "data/ielts/writing_task_2.json",
+      "type": "writing_prompt",
+      "records": 158,
+      "sha256": "f383af9d09d04034f90511ba0ef4be22dcb687b086cd1188b3233d30c5985469",
+      "optional_reference": false,
+      "sources": {
+        "original": 36,
+        "ielts_ai": 2,
+        "synessay": 120
+      }
+    },
+    {
+      "path": "data/practice/paraphrasing.json",
+      "type": "paraphrase",
+      "records": 12,
+      "sha256": "e0903389b4fba009de6694ca9f164b5fcf0154fd1a8988eee564202ba1e4004c",
+      "optional_reference": false,
+      "sources": {
+        "original": 12
+      }
+    },
+    {
+      "path": "data/practice/translation_vi_en.json",
+      "type": "translation",
+      "records": 16,
+      "sha256": "69023ed8b706c504e0c4170a53d4c63b0c6eae0d20482011a6c897841765fb5e",
+      "optional_reference": false,
+      "sources": {
+        "original": 16
+      }
+    },
+    {
+      "path": "data/vocabulary/collocations.json",
+      "type": "collocation",
+      "records": 423,
+      "sha256": "7f315c979df12a42848803d27c5f597b96c05d4b0bf7f0340a021343b2149da7",
+      "optional_reference": false,
+      "sources": {
+        "englishcue": 423
+      }
+    },
+    {
+      "path": "data/vocabulary/confusing_words.json",
+      "type": "confusing_word",
+      "records": 120,
+      "sha256": "16449a2acb413377f682338fd388238c957d7b338de1a7d840be22529f83d640",
+      "optional_reference": false,
+      "sources": {
+        "englishcue": 120
+      }
+    },
+    {
+      "path": "data/vocabulary/dictionary_reference.json",
+      "type": "dictionary_entry",
+      "records": 26214,
+      "sha256": "d5737d488241ee8fa39c2bc976c0aa9420505e825b68733776edaf5d37b62e3b",
+      "optional_reference": true,
+      "sources": {
+        "linguabase": 26214
+      }
+    },
+    {
+      "path": "data/vocabulary/idioms.json",
+      "type": "idiom",
+      "records": 255,
+      "sha256": "afb04d5e4a424bc76a815e02196fcd209817e130b2e4771c50f0a7bce2ae431a",
+      "optional_reference": false,
+      "sources": {
+        "englishcue": 255
+      }
+    },
+    {
+      "path": "data/vocabulary/phrasal_verbs.json",
+      "type": "phrasal_verb",
+      "records": 327,
+      "sha256": "fcdb9ba72b264395a65b8e32583386c6b51d21560971563bb143c71eebfea430",
+      "optional_reference": false,
+      "sources": {
+        "englishcue": 327
+      }
+    },
+    {
+      "path": "data/vocabulary/topic_vocabulary.json",
+      "type": "vocabulary",
+      "records": 2525,
+      "sha256": "36d1fc3c5103ab9b51489973b54fdc7b8f7f0a08a4b8191728c91d124c419fd1",
+      "optional_reference": false,
+      "sources": {
+        "englishcue": 2525
+      }
+    },
+    {
+      "path": "data/vocabulary/verb_forms.json",
+      "type": "verb_form",
+      "records": 1000,
+      "sha256": "287ef891d2609eb0927153ba204f07d6403c8fa36929cc02a7216304c267ffbc",
+      "optional_reference": false,
+      "sources": {
+        "englishcue": 1000
+      }
+    }
+  ],
+  "source_counts": {
+    "ielts_ai": 4,
+    "elispeak": 40,
+    "englishcue": 5669,
+    "targeted": 1927,
+    "synessay": 1314,
+    "linguabase": 26214,
+    "original": 167
+  },
+  "deduplication": "SHA256 of type + normalized NFKC/casefold/whitespace content keys; exact only, not semantic; original prompts prioritized.",
+  "sources_file": "sources.json"
+}

@@ -203,7 +203,12 @@
 }
 
 @utility editor-lines {
-  background-image: linear-gradient(to bottom, transparent calc(2.1rem - 1px), var(--rule) calc(2.1rem - 1px), var(--rule) 2.1rem);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(2.1rem - 1px),
+    var(--rule) calc(2.1rem - 1px),
+    var(--rule) 2.1rem
+  );
   background-size: 100% 2.1rem;
   background-attachment: local;
   line-height: 2.1rem;

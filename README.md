@@ -1,26 +1,67 @@
-# Essay Atelier
+# Essay Atelier (Margin)
 
-Thiết kế một website luyện viết tiếng Anh trực tuyến, tập trung vào IELTS Writing Task 1, Task 2 và kỹ năng viết tiếng Anh học thuật. Người dùng có thể lựa chọn đề bài, luyện viết theo từng cấp độ, nhận chấm điểm bằng AI, phân tích lỗi ngữ pháp, từ vựng, cấu trúc câu và nhận gợi ý cải thiện bài viết theo tiêu chí IELTS.
+Nền tảng luyện viết tiếng Anh học thuật & IELTS Writing tích hợp **ShopAIKey Gemini Native API**, được thiết kế theo nguyên tắc **Local First · Dataset First · Cache First · AI Last** trên kiến trúc **NestJS + React Modular Monolith** (triển khai trên một **Render Free Web Service** duy nhất).
 
-Giao diện phải khác biệt hoàn toàn với VocabUp về màu sắc, bố cục, typography, hệ thống điều hướng và phong cách thiết kế. Hướng đến phong cách editorial hiện đại, tối giản nhưng cao cấp, lấy cảm hứng từ các ứng dụng soạn thảo chuyên nghiệp. Sử dụng nền trắng kem, xanh navy đậm, font chữ thanh lịch và nhiều khoảng trắng. Không gian luyện viết được thiết kế như một phòng làm việc cá nhân, với trình soạn thảo rộng rãi, bảng phân tích AI bên cạnh, đồng hồ đếm giờ và bộ đếm từ. Tích hợp thư viện đề thi, bài viết mẫu, lịch sử luyện tập và biểu đồ theo dõi sự tiến bộ. Tổng thể mang bản sắc thương hiệu độc lập, chuyên nghiệp và tạo cảm giác tập trung khi học.
+## Kiến trúc Giai đoạn 1 & Luồng xử lý AI
 
-This project was built with [Lovable](https://lovable.dev).
+- **Frontend (SPA):** React 19, Vite 8, TanStack Router, TanStack Query, Tailwind CSS v4, shadcn/ui, Recharts.
+- **Backend (NestJS Modular Monolith):**
+  - `ShopAiKeyGeminiService`: Gateway duy nhất gọi Gemini Native API qua ShopAIKey Proxy (`GET /v1beta/models`, `POST /v1beta/models/{model}:generateContent`) bằng `fetch` + `AbortController`, giới hạn concurrency (`SHOPAIKEY_MAX_CONCURRENCY=1`), timeout mặc định `45s`, Circuit Breaker và xử lý tương thích HTTP `400`.
+  - **Model Router:** `SHOPAIKEY_MODEL=auto` ưu tiên Gemini `flash-lite` / `flash` ổn định hỗ trợ `generateContent`; không tự chọn `pro`, `preview` hay model đa phương tiện.
+  - **Topic Repository & Dataset (`ielts-writing-dataset/`):** Preload index nhẹ khi NestJS khởi động (184 đề: 26 Task 1 + 158 Task 2) mà không nạp file lớn vào RAM và không bịa đặt trường thiếu.
+  - **In-Memory LRU Cache + Request Deduplication:** `IGradingResultCache` (`InMemoryLruGradingCache`) băm SHA-256 theo đề bài, bài viết, rubric, phiên bản prompt và model; loại bỏ request trùng đang chạy (`idempotencyKey` + hash).
+  - **AiTelemetryService:** Đo `promptPrepMs`, `providerCallMs`, `responseParseMs`, `totalLatencyMs`, token thực tế (`promptTokenCount`, `candidatesTokenCount`, `totalTokenCount`, `thoughtsTokenCount`) và phân biệt rõ token tiêu thụ mới với token lịch sử của cache hit.
 
-## Build with Lovable
+## Chạy và Kiểm thử Local (Giai đoạn 1 — Không cần Database)
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/73fab116-2f03-4758-822b-da962a2c8a9a).
+1. Cài đặt dependencies:
+   ```bash
+   npm install
+   ```
+2. Sao chép `.env.example` sang `.env` (nếu chưa có) và điền API key ShopAIKey vào `.env`:
+   ```env
+   SHOPAIKEY_API_KEY=your_shopaikey_api_key
+   SHOPAIKEY_BASE_URL=https://api.shopaikey.com
+   SHOPAIKEY_MODEL=auto
+   ```
+3. Kiểm tra kết nối ShopAIKey & danh sách model (không gọi `generateContent`):
+   ```bash
+   npm run ai:test
+   ```
+4. Kiểm tra model sinh nội dung thực tế (1 request ngắn trả về `{"ok": true}`):
+   ```bash
+   npm run ai:test:generate
+   ```
+5. Khởi động website local (Vite `:5173` proxy `/api` sang NestJS `:3000`):
+   ```bash
+   npm run dev
+   ```
+   Mở `http://localhost:5173/ai-test` (**AI Lab**) để kiểm tra kết nối, chọn model, chọn đề từ dataset và chấm thử bài viết.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Kiểm thử tự động & Build Production
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+npm test            # Chạy toàn bộ unit & integration tests (mock provider, 0 token)
+npm run typecheck   # Kiểm tra TypeScript cho cả frontend và backend
+npm run build       # Build dist/client và dist/server
+npm run start:prod  # Khởi động single-process NestJS phục vụ cả SPA lẫn /api/*
 ```
+
+## Triển khai trên Render Free (1 Web Service duy nhất)
+
+1. Kết nối Git repository vào Render Web Service (hoặc dùng `render.yaml`):
+   - **Build Command:** `npm ci && npm run build`
+   - **Start Command:** `npm run start:prod`
+   - **Health Check Path:** `/api/health` (chỉ kiểm tra app/DB, không gọi AI)
+2. Cấu hình Environment Variables trên Render:
+   - `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=10000`
+   - `SHOPAIKEY_API_KEY=<secret key>` (chỉ cấu hình ở backend, không dùng `VITE_*`)
+   - `SHOPAIKEY_BASE_URL=https://api.shopaikey.com`
+   - `SHOPAIKEY_MODEL=auto`
+   - `SHOPAIKEY_MAX_CONCURRENCY=1`, `SHOPAIKEY_TIMEOUT_MS=45000`
+   - `AI_TEST_PAGE_ENABLED=false` (hoặc bật khi có tài khoản admin + `JWT_SECRET` & `DATABASE_URL`)
+3. Khi cần lưu trữ bền vững (người dùng, lịch sử bài nộp, PostgreSQL Job Queue), bổ sung `DATABASE_URL` (Neon/Supabase) và chạy:
+   ```bash
+   npm run db:migrate
+   npm run dataset:import -- --dir ielts-writing-dataset
+   ```

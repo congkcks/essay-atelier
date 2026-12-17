@@ -1,0 +1,206 @@
+{
+  "retrieved_on": "2026-12-17",
+  "note": "Source snapshot byte hashes; some downloaded source files intentionally not redistributed. Refer to sources.json for URL and pinned revision. EnglishCue uses live URL exports.",
+  "files": [
+    {
+      "source_file": "coedit/README.md",
+      "bytes": 1875,
+      "sha256": "6ade266ee39776a2e283870eab9c0c5e4099d88eefe951711a110eb045014efd"
+    },
+    {
+      "source_file": "coedit/train.jsonl",
+      "bytes": 19695735,
+      "sha256": "2913249158d6a178dc638e870212ff8a432d128eb6b4bdbe969ee805e6063ce3"
+    },
+    {
+      "source_file": "coedit/validation.jsonl",
+      "bytes": 691947,
+      "sha256": "9827b75183d6d06d1e0a48cfb4d5c849a8ae2eec4e05a6f887c40824cf2c1dc9"
+    },
+    {
+      "source_file": "elispeak/LICENSE",
+      "bytes": 1066,
+      "sha256": "6f546bd13e558b693777c0e12d56b0725fc52a79ab7b8058af49a596e9c1fcb4"
+    },
+    {
+      "source_file": "elispeak/README.md",
+      "bytes": 2357,
+      "sha256": "41f9a3aa4fbdf4b214ce615c9155cae2f4bf77507861ee02e56c28ba9d1e9509"
+    },
+    {
+      "source_file": "elispeak/data/common-english-mistakes.jsonl",
+      "bytes": 14943,
+      "sha256": "7b73eb42ac98eac0e96932ef9c3aec4cd9acc55f575ea248b99bc76884c5f789"
+    },
+    {
+      "source_file": "englishcue/commonly-confused-english-words.json",
+      "bytes": 42024,
+      "sha256": "4cf5ef08caa5242c87ca1efd08daafa532b39e0715270ed50d584dfa5207cb28"
+    },
+    {
+      "source_file": "englishcue/english-collocations.json",
+      "bytes": 104135,
+      "sha256": "acefc6b02722563120739e9075d0f854c934662fc7e74290d55fcadb2d6770d3"
+    },
+    {
+      "source_file": "englishcue/english-grammar-mistakes-by-cefr-level.json",
+      "bytes": 345111,
+      "sha256": "42a626fd3eeea6f4332a86e93a779d7312312d8d6c0d211d3df182e629d6597c"
+    },
+    {
+      "source_file": "englishcue/english-idioms.json",
+      "bytes": 69232,
+      "sha256": "19fb6bdbc318dc931709e49fe875efde7425b62f688fe5dfb62ed4cd3b196c91"
+    },
+    {
+      "source_file": "englishcue/english-phrasal-verbs.json",
+      "bytes": 77750,
+      "sha256": "42b58fc4ec40cb7ea6cafb61430f7c1bdf8a6f3023bb5aae7abf19e675056ab8"
+    },
+    {
+      "source_file": "englishcue/english-verb-forms.json",
+      "bytes": 266660,
+      "sha256": "2720dfbc20ba4591b5420c6568d10e6f1ccc23a2d5980cd780d18f24a796e840"
+    },
+    {
+      "source_file": "englishcue/english-vocabulary-by-topic.json",
+      "bytes": 633248,
+      "sha256": "e16a70bdf0b4d06387bab2fe2efde692dc27dcde69f724a32988039f43950003"
+    },
+    {
+      "source_file": "ielts/LICENSE",
+      "bytes": 13029,
+      "sha256": "40acab5261dae07cb4538cc917d459a22bf9d2d1464ebf63f92f9e8f69a55f00"
+    },
+    {
+      "source_file": "ielts/README.md",
+      "bytes": 4848,
+      "sha256": "f1260bc6383a99944ac9a4522020a089cb489168af17e37e57fb1907eacc8e3e"
+    },
+    {
+      "source_file": "ielts/datasets/practice-drills/writing/ielts-writing-academic-band-8.0-test-001.jpeg",
+      "bytes": 1567514,
+      "sha256": "1b98e8d321eab39656780408185b1dee56dc44781642090a962e02ef45d34ad6"
+    },
+    {
+      "source_file": "ielts/datasets/practice-drills/writing/ielts-writing-academic-band-8.0-test-001.json",
+      "bytes": 2755,
+      "sha256": "b224dd12227759958b7c3b002effc5d3356dd5fd8095b941bb3719fe1b2368fb"
+    },
+    {
+      "source_file": "ielts/datasets/synthetic-official-mocks/writing/ielts-writing-academic-001.jpeg",
+      "bytes": 1879709,
+      "sha256": "98233ce588a73b151d8a8a9d89166878ad352d920d82cbb13e16f9aa092e780d"
+    },
+    {
+      "source_file": "ielts/datasets/synthetic-official-mocks/writing/ielts-writing-academic-001.json",
+      "bytes": 2373,
+      "sha256": "cd528c0f448d15b90f864c954544189eaabf61b67a598a544fffa86d22ab0f95"
+    },
+    {
+      "source_file": "linguabase/LICENSE",
+      "bytes": 7135,
+      "sha256": "989a406d23b9d21d9aaacf4c709f157e8cb7448f44dfdd6310e5dcab21fd246a"
+    },
+    {
+      "source_file": "linguabase/README.md",
+      "bytes": 15181,
+      "sha256": "4ad4623df026b008aaf949d0e93618914efa2faff6542d4031e8c28afd1f4a6a"
+    },
+    {
+      "source_file": "linguabase/definitions.core.parquet",
+      "bytes": 49484539,
+      "sha256": "28bb73b4c2fa0e4edb0cacfad3f2f529c595cbe2558bbbca2b7e87e299ae848e"
+    },
+    {
+      "source_file": "linguabase/vocabulary.core.parquet",
+      "bytes": 6224207,
+      "sha256": "493be8c1356ed195a91a985b1db60dcdead68467cb4441b72a44ef6295caa621"
+    },
+    {
+      "source_file": "synessay/LICENSE.md",
+      "bytes": 356,
+      "sha256": "9a64efdcea88a01cf1a461a5430cd0e13e6fdb809eb8f5fe2034b501546773da"
+    },
+    {
+      "source_file": "synessay/README.md",
+      "bytes": 11822,
+      "sha256": "e462059a7f7eb789e53576d986722e6b38fdbdff91d1b4a141c6c0600051175c"
+    },
+    {
+      "source_file": "synessay/annotations/quarantine.jsonl",
+      "bytes": 42451,
+      "sha256": "277139495cc1ce99da83993b832047bfe048e85957c01689bf2f9318ec0595e4"
+    },
+    {
+      "source_file": "synessay/annotations/synthetic_diagnostic.jsonl",
+      "bytes": 468735,
+      "sha256": "35544f4e7bdea9aa2528b1729d190a30501826df57b106792771d145080db2c2"
+    },
+    {
+      "source_file": "synessay/annotations/synthetic_validation.jsonl",
+      "bytes": 423349,
+      "sha256": "b241c6dd60bfd207ffdef3fb7261d483c9cc4791b8fd3ec8236051f39db28945"
+    },
+    {
+      "source_file": "synessay/annotations/train.jsonl",
+      "bytes": 3613525,
+      "sha256": "494ade64e431933143e0331b8a9b3e7e589f5898323478f370f92703d14b74cf"
+    },
+    {
+      "source_file": "synessay/audit/quality.json",
+      "bytes": 1618,
+      "sha256": "5bb4eb0ad2fdc41494b3229774b201cc3bd343faaef7aa5066d017fe0168d3f4"
+    },
+    {
+      "source_file": "synessay/checksums.json",
+      "bytes": 1458,
+      "sha256": "28f8706021ea8caa142563afa744743148dd687cf6d0791a6c9a621c57a421ea"
+    },
+    {
+      "source_file": "synessay/data/quarantine.parquet",
+      "bytes": 27577,
+      "sha256": "104a83a3fc94112c0d1c9439544a93fef8640b167dd28ace31729d59d263a6e8"
+    },
+    {
+      "source_file": "synessay/data/synthetic_diagnostic.parquet",
+      "bytes": 142084,
+      "sha256": "5d4ee842d5f444a6aef8a44d253ccf9a6f334ce563b32c5162a878abc4c1bd36"
+    },
+    {
+      "source_file": "synessay/data/synthetic_validation.parquet",
+      "bytes": 118306,
+      "sha256": "d73fd902389ac3415b1b94cc32c30e005a0fdfe669f36520993ad86711dc326a"
+    },
+    {
+      "source_file": "synessay/data/train.parquet",
+      "bytes": 1011310,
+      "sha256": "dcb39b7f4a3c7f8f80fddad24a27142496af0284cac7e3ef4e2c7577d61653b1"
+    },
+    {
+      "source_file": "synessay/manifest.json",
+      "bytes": 476,
+      "sha256": "bac8dc1723dc277113201fa0ae1ddee7aa59c726f6a65f562b4b2dddee11ee45"
+    },
+    {
+      "source_file": "synessay/meta.json",
+      "bytes": 2706,
+      "sha256": "7dbfeb37c8b0ca991c50512920f4d9238216497b84ea39805a5ff4c3146624cb"
+    },
+    {
+      "source_file": "targeted/README.md",
+      "bytes": 5539,
+      "sha256": "5b44a45fe12d7b9b7c1920e286d568f6659edc1fa462475616bcf1e94cef9b1a"
+    },
+    {
+      "source_file": "targeted/data/train-00000-of-00001.parquet",
+      "bytes": 141687,
+      "sha256": "2022f2d34557b201a7f577e5eb699592664e1dc74110cceea8a47ce1cbab3796"
+    },
+    {
+      "source_file": "targeted/meta.json",
+      "bytes": 2287,
+      "sha256": "83023dd1ff9c66f76e108b4805a40e1988d6b8131b4c6a4c110b3546d3de1637"
+    }
+  ]
+}

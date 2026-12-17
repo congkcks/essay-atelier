@@ -1,0 +1,167 @@
+{
+  "ielts_ai": {
+    "name": "LuchoBazz / IELTS AI Dataset",
+    "url": "https://github.com/LuchoBazz/ielts-ai-dataset",
+    "license": "CC-BY-4.0",
+    "revision": "78f7ebf2b430114998aae6806cb92c1a4a475594",
+    "status": "included",
+    "note": "Synthetic mock questions; not official. Image file names corrected.",
+    "processing_counts": {
+      "candidates": 4,
+      "included": 4
+    },
+    "included_records": 4
+  },
+  "elispeak": {
+    "name": "Elispeak Common English Mistakes",
+    "url": "https://github.com/elispeak/elispeak-common-english-mistakes",
+    "license": "MIT",
+    "revision": "1552b3216ad47f15f64e36f4b38d8fcd9dd8e123",
+    "status": "included",
+    "note": "Synthetic examples, no learner submissions according to README.",
+    "processing_counts": {
+      "candidates": 40,
+      "included": 40
+    },
+    "included_records": 40
+  },
+  "englishcue": {
+    "name": "EnglishCue",
+    "url": "https://englishcue.app/datasets",
+    "license": "CC-BY-4.0",
+    "status": "included",
+    "note": "Seven first-party exports; live snapshot 2026-12-17.",
+    "processing_counts": {
+      "candidates": 5683,
+      "included": 5669,
+      "duplicate": 14
+    },
+    "included_records": 5669
+  },
+  "targeted": {
+    "name": "martinsr / GEC Targeted Corrections ESL",
+    "url": "https://huggingface.co/datasets/martinsr/gec-targeted-corrections-esl",
+    "license": "MIT",
+    "revision": "cc2b557a020885dd9878d7a2746dadbdd2d8d1da",
+    "status": "included",
+    "note": "LLM-generated. MIT declared in dataset card, no separate LICENSE in repository.",
+    "processing_counts": {
+      "candidates": 1927,
+      "included": 1927,
+      "unchanged": 110
+    },
+    "included_records": 1927
+  },
+  "synessay": {
+    "name": "saugataroy / IELTS Task 2 Synthetic Rubric Scores v1",
+    "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+    "license": "CC-BY-4.0",
+    "revision": "067d907b930a8711a4c9888a2258ede3fb99b83e",
+    "status": "included",
+    "note": "Original synthetic prompts and responses. LLM labels only; 6 quarantine rows omitted.",
+    "processing_counts": {
+      "candidates": 1314,
+      "included": 1314
+    },
+    "included_records": 1314
+  },
+  "linguabase": {
+    "name": "Linguabase by IDEA.org",
+    "url": "https://huggingface.co/datasets/linguabase/linguabase",
+    "license": "CC0-1.0",
+    "revision": "c07b767cd80fb8203ed5016ef721c15459f7ad8a",
+    "status": "included",
+    "note": "Optional dictionary: common single words and short phrases by familiarity rank; not CEFR or IELTS-specific.",
+    "processing_counts": {
+      "candidates": 26214,
+      "included": 26214
+    },
+    "included_records": 26214
+  },
+  "original": {
+    "name": "Original practice authored for this project with ChatGPT",
+    "url": null,
+    "license": "original-project-content",
+    "status": "included",
+    "note": "Synthetic original educational content, not actual exam questions; no third-party source. Teacher review recommended.",
+    "processing_counts": {
+      "candidates": 167,
+      "included": 167
+    },
+    "included_records": 167
+  },
+  "coedit": {
+    "name": "Grammarly CoEdIT",
+    "url": "https://huggingface.co/datasets/grammarly/coedit",
+    "license": "Apache-2.0 (publisher declaration)",
+    "status": "excluded",
+    "note": "Downloaded both split files and counted, not redistributed: mixed underlying corpora and insufficient row-level provenance to confirm commercial reuse.",
+    "downloaded_rows": 70783,
+    "processing_counts": {},
+    "included_records": 0
+  },
+  "writing9_chillies": {
+    "name": "chillies IELTS Writing Task 2 Essays",
+    "url": "https://huggingface.co/datasets/chillies/ielts-writing-task2-essays",
+    "license": "CC-BY-4.0 (publisher declaration)",
+    "status": "excluded",
+    "note": "Crawled learner essays from Writing9; original author permissions not independently verified.",
+    "reported_rows": 8049,
+    "processing_counts": {},
+    "included_records": 0
+  },
+  "writing9_ndtran": {
+    "name": "ndtran0101 Writing9 IELTS Essays",
+    "url": "https://huggingface.co/datasets/ndtran0101/writing9-ielts-essays",
+    "license": "unknown",
+    "status": "excluded",
+    "note": "No reuse license identified; learner text.",
+    "processing_counts": {},
+    "included_records": 0
+  },
+  "evaluation": {
+    "name": "chillies IELTS Writing Task 2 Evaluation",
+    "url": "https://huggingface.co/datasets/chillies/IELTS-writing-task-2-evaluation/discussions/5",
+    "license": "permission required for commercial use",
+    "status": "excluded",
+    "note": "Publisher discussion requires permission and attribution.",
+    "processing_counts": {},
+    "included_records": 0
+  },
+  "practical": {
+    "name": "AbhinavPullat Practical English Grammar",
+    "url": "https://huggingface.co/datasets/AbhinavPullat/english-practical-grammar",
+    "license": "CC-BY-NC-4.0",
+    "status": "excluded",
+    "note": "Non-commercial restrictions.",
+    "processing_counts": {},
+    "included_records": 0
+  },
+  "jfleg": {
+    "name": "JHU JFLEG",
+    "url": "https://huggingface.co/datasets/jhu-clsp/jfleg",
+    "license": "CC-BY-NC-SA-4.0",
+    "status": "excluded",
+    "note": "Non-commercial restrictions.",
+    "processing_counts": {},
+    "included_records": 0
+  },
+  "euro": {
+    "name": "EuroGEC-7",
+    "url": "https://huggingface.co/datasets/NoeFlandre/EuroGEC-7",
+    "license": "MIT (publisher declaration)",
+    "status": "excluded",
+    "note": "Download returned HTTP 401; no records included.",
+    "processing_counts": {},
+    "included_records": 0
+  },
+  "multi": {
+    "name": "Multilingual GEC",
+    "url": "https://huggingface.co/datasets/juancavallotti/multilingual-gec",
+    "license": "Apache-2.0 (publisher declaration)",
+    "status": "excluded",
+    "note": "Mixed underlying source sentences including Tatoeba; attribution chain unclear.",
+    "processing_counts": {},
+    "included_records": 0
+  }
+}

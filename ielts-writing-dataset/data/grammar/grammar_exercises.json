@@ -1,0 +1,1022 @@
+[
+  {
+    "id": "grammar_exercise_4aef6706a6f826461ac2",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "A2",
+    "question": "The library ___ at nine every morning.",
+    "options": [
+      "opens",
+      "open",
+      "opening"
+    ],
+    "answer": "opens",
+    "explanation_vi": "Chủ ngữ số ít ngôi thứ ba ở hiện tại đơn đi với động từ thêm s/es.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_74f83196095cc081e2e8",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "A2",
+    "question": "My brother ___ the bus to work.",
+    "options": [
+      "take",
+      "taking",
+      "takes"
+    ],
+    "answer": "takes",
+    "explanation_vi": "Chủ ngữ số ít ngôi thứ ba ở hiện tại đơn đi với động từ thêm s/es.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_503ad79bf790934339c4",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "A2",
+    "question": "The museum ___ free tours on Fridays.",
+    "options": [
+      "offering",
+      "offers",
+      "offer"
+    ],
+    "answer": "offers",
+    "explanation_vi": "Chủ ngữ số ít ngôi thứ ba ở hiện tại đơn đi với động từ thêm s/es.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_0003d0f346c54d8b4a31",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "A2",
+    "question": "This machine ___ less electricity than the old one.",
+    "options": [
+      "uses",
+      "use",
+      "using"
+    ],
+    "answer": "uses",
+    "explanation_vi": "Chủ ngữ số ít ngôi thứ ba ở hiện tại đơn đi với động từ thêm s/es.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_002efe8045410370e6ad",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "A2",
+    "question": "The new policy ___ small businesses.",
+    "options": [
+      "affect",
+      "affecting",
+      "affects"
+    ],
+    "answer": "affects",
+    "explanation_vi": "Chủ ngữ số ít ngôi thứ ba ở hiện tại đơn đi với động từ thêm s/es.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_9941ce59515bf893bd30",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "A2",
+    "question": "Each participant ___ a registration form.",
+    "options": [
+      "receiving",
+      "receives",
+      "receive"
+    ],
+    "answer": "receives",
+    "explanation_vi": "Chủ ngữ số ít ngôi thứ ba ở hiện tại đơn đi với động từ thêm s/es.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_90188a5e034c267ded5c",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "B1",
+    "question": "These measures ___ households reduce waste.",
+    "options": [
+      "help",
+      "helps",
+      "helping"
+    ],
+    "answer": "help",
+    "explanation_vi": "Chủ ngữ số nhiều đi với dạng động từ nguyên mẫu ở hiện tại đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_335ee3979bb84dbdf1b1",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "B1",
+    "question": "Many residents ___ public transport.",
+    "options": [
+      "prefers",
+      "preferring",
+      "prefer"
+    ],
+    "answer": "prefer",
+    "explanation_vi": "Chủ ngữ số nhiều đi với dạng động từ nguyên mẫu ở hiện tại đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_dd6975966c53f1093683",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "B1",
+    "question": "The results ___ a clear improvement.",
+    "options": [
+      "showing",
+      "show",
+      "shows"
+    ],
+    "answer": "show",
+    "explanation_vi": "Chủ ngữ số nhiều đi với dạng động từ nguyên mẫu ở hiện tại đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_c277b846967eb9b20179",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "B1",
+    "question": "Several factors ___ the final decision.",
+    "options": [
+      "influence",
+      "influences",
+      "influencing"
+    ],
+    "answer": "influence",
+    "explanation_vi": "Chủ ngữ số nhiều đi với dạng động từ nguyên mẫu ở hiện tại đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_2fa0fc9671261e9cc89c",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "B1",
+    "question": "Both options ___ careful consideration.",
+    "options": [
+      "requires",
+      "requiring",
+      "require"
+    ],
+    "answer": "require",
+    "explanation_vi": "Chủ ngữ số nhiều đi với dạng động từ nguyên mẫu ở hiện tại đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_27778ce873c5ace7ea70",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "subject_verb_agreement",
+    "level": "B1",
+    "question": "Most students ___ feedback regularly.",
+    "options": [
+      "receiving",
+      "receive",
+      "receives"
+    ],
+    "answer": "receive",
+    "explanation_vi": "Chủ ngữ số nhiều đi với dạng động từ nguyên mẫu ở hiện tại đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_b2817653a30f8cc48183",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "articles",
+    "level": "A2",
+    "question": "She is ___ architect.",
+    "options": [
+      "an",
+      "a",
+      "any"
+    ],
+    "answer": "an",
+    "explanation_vi": "Dùng a trước âm phụ âm, an trước âm nguyên âm khi nói đến một danh từ đếm được số ít chưa xác định.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_34411f17ae424170e058",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "articles",
+    "level": "A2",
+    "question": "He bought ___ bicycle yesterday.",
+    "options": [
+      "an",
+      "any",
+      "a"
+    ],
+    "answer": "a",
+    "explanation_vi": "Dùng a trước âm phụ âm, an trước âm nguyên âm khi nói đến một danh từ đếm được số ít chưa xác định.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_cf7ef196439a6f812567",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "articles",
+    "level": "A2",
+    "question": "We need ___ umbrella.",
+    "options": [
+      "any",
+      "an",
+      "a"
+    ],
+    "answer": "an",
+    "explanation_vi": "Dùng a trước âm phụ âm, an trước âm nguyên âm khi nói đến một danh từ đếm được số ít chưa xác định.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_b4abfacb89dbb79bb7fe",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "articles",
+    "level": "A2",
+    "question": "It took ___ hour to finish.",
+    "options": [
+      "an",
+      "a",
+      "any"
+    ],
+    "answer": "an",
+    "explanation_vi": "Dùng a trước âm phụ âm, an trước âm nguyên âm khi nói đến một danh từ đếm được số ít chưa xác định.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_df9a265e202ff3edf1b4",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "articles",
+    "level": "A2",
+    "question": "They found ___ European supplier.",
+    "options": [
+      "an",
+      "any",
+      "a"
+    ],
+    "answer": "a",
+    "explanation_vi": "Dùng a trước âm phụ âm, an trước âm nguyên âm khi nói đến một danh từ đếm được số ít chưa xác định.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_d27ceda908751774cbef",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "articles",
+    "level": "A2",
+    "question": "He gave me ___ useful suggestion.",
+    "options": [
+      "any",
+      "a",
+      "an"
+    ],
+    "answer": "a",
+    "explanation_vi": "Dùng a trước âm phụ âm, an trước âm nguyên âm khi nói đến một danh từ đếm được số ít chưa xác định.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_37ed0fd9203ddedb5580",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "past_simple",
+    "level": "A2",
+    "question": "The council ___ the new centre yesterday.",
+    "options": [
+      "opened",
+      "opens",
+      "opening"
+    ],
+    "answer": "opened",
+    "explanation_vi": "Mốc thời gian đã kết thúc: dùng quá khứ đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_162fbc091ceac34a6038",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "past_simple",
+    "level": "A2",
+    "question": "Last year, the company ___ its office.",
+    "options": [
+      "moves",
+      "moving",
+      "moved"
+    ],
+    "answer": "moved",
+    "explanation_vi": "Mốc thời gian đã kết thúc: dùng quá khứ đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_3aef2436922ca8037fe5",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "past_simple",
+    "level": "A2",
+    "question": "We ___ the exhibition last Saturday.",
+    "options": [
+      "visiting",
+      "visited",
+      "visit"
+    ],
+    "answer": "visited",
+    "explanation_vi": "Mốc thời gian đã kết thúc: dùng quá khứ đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_cc2636a7e5ff5fd3764a",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "past_simple",
+    "level": "A2",
+    "question": "In 2018, the town ___ a cycle lane.",
+    "options": [
+      "built",
+      "builds",
+      "building"
+    ],
+    "answer": "built",
+    "explanation_vi": "Mốc thời gian đã kết thúc: dùng quá khứ đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_bb6d30b36cf8dea3ce2b",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "past_simple",
+    "level": "A2",
+    "question": "She ___ the course two months ago.",
+    "options": [
+      "completes",
+      "completing",
+      "completed"
+    ],
+    "answer": "completed",
+    "explanation_vi": "Mốc thời gian đã kết thúc: dùng quá khứ đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_e7ee15ac118ea4164235",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "past_simple",
+    "level": "A2",
+    "question": "The school ___ the project last week.",
+    "options": [
+      "launching",
+      "launched",
+      "launches"
+    ],
+    "answer": "launched",
+    "explanation_vi": "Mốc thời gian đã kết thúc: dùng quá khứ đơn.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_5fcef8209f53673ea567",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "modal_verbs",
+    "level": "B1",
+    "question": "The government should ___ public transport.",
+    "options": [
+      "improve",
+      "improves",
+      "to improve"
+    ],
+    "answer": "improve",
+    "explanation_vi": "Sau động từ khuyết thiếu như should, must, can, might, dùng động từ nguyên mẫu không to.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_0fb9736a4c7f55f6e33c",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "modal_verbs",
+    "level": "B1",
+    "question": "Schools can ___ access to books.",
+    "options": [
+      "expands",
+      "to expand",
+      "expand"
+    ],
+    "answer": "expand",
+    "explanation_vi": "Sau động từ khuyết thiếu như should, must, can, might, dùng động từ nguyên mẫu không to.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_802a69cee4432f5ac470",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "modal_verbs",
+    "level": "B1",
+    "question": "We must ___ the deadline.",
+    "options": [
+      "to meet",
+      "meet",
+      "meets"
+    ],
+    "answer": "meet",
+    "explanation_vi": "Sau động từ khuyết thiếu như should, must, can, might, dùng động từ nguyên mẫu không to.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_c190fc49c8c83efd1404",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "modal_verbs",
+    "level": "B1",
+    "question": "This change might ___ costs.",
+    "options": [
+      "reduce",
+      "reduces",
+      "to reduce"
+    ],
+    "answer": "reduce",
+    "explanation_vi": "Sau động từ khuyết thiếu như should, must, can, might, dùng động từ nguyên mẫu không to.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_70df774311c76c73a4f7",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "modal_verbs",
+    "level": "B1",
+    "question": "Residents could ___ their suggestions online.",
+    "options": [
+      "submits",
+      "to submit",
+      "submit"
+    ],
+    "answer": "submit",
+    "explanation_vi": "Sau động từ khuyết thiếu như should, must, can, might, dùng động từ nguyên mẫu không to.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_c7ad138f7923bf46783c",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "modal_verbs",
+    "level": "B1",
+    "question": "Companies should ___ personal information.",
+    "options": [
+      "to protect",
+      "protect",
+      "protects"
+    ],
+    "answer": "protect",
+    "explanation_vi": "Sau động từ khuyết thiếu như should, must, can, might, dùng động từ nguyên mẫu không to.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_b966b6587680fa41f516",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "passive_voice",
+    "level": "B1",
+    "question": "The forms are ___ every Friday.",
+    "options": [
+      "checked",
+      "check",
+      "checking"
+    ],
+    "answer": "checked",
+    "explanation_vi": "Câu bị động dùng be + quá khứ phân từ; chọn be theo thì và chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_6b027aaacbaf5f12299c",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "passive_voice",
+    "level": "B1",
+    "question": "The bridge was ___ in 2010.",
+    "options": [
+      "complete",
+      "completing",
+      "completed"
+    ],
+    "answer": "completed",
+    "explanation_vi": "Câu bị động dùng be + quá khứ phân từ; chọn be theo thì và chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_755355fcda67c1649da9",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "passive_voice",
+    "level": "B1",
+    "question": "The containers are ___ before reuse.",
+    "options": [
+      "washing",
+      "washed",
+      "wash"
+    ],
+    "answer": "washed",
+    "explanation_vi": "Câu bị động dùng be + quá khứ phân từ; chọn be theo thì và chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_e8c9edac28d8d8fd5d7f",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "passive_voice",
+    "level": "B1",
+    "question": "The documents were ___ yesterday.",
+    "options": [
+      "signed",
+      "sign",
+      "signing"
+    ],
+    "answer": "signed",
+    "explanation_vi": "Câu bị động dùng be + quá khứ phân từ; chọn be theo thì và chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_4d8d2e3a81c2c7ec491b",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "passive_voice",
+    "level": "B1",
+    "question": "The samples will be ___ tomorrow.",
+    "options": [
+      "test",
+      "testing",
+      "tested"
+    ],
+    "answer": "tested",
+    "explanation_vi": "Câu bị động dùng be + quá khứ phân từ; chọn be theo thì và chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_5b823a3d97ba61fd0b6d",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "passive_voice",
+    "level": "B1",
+    "question": "The results have been ___ online.",
+    "options": [
+      "publishing",
+      "published",
+      "publish"
+    ],
+    "answer": "published",
+    "explanation_vi": "Câu bị động dùng be + quá khứ phân từ; chọn be theo thì và chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_41fd7f090a2a9af26ca8",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "conditionals",
+    "level": "B2",
+    "question": "If we had left earlier, we ___ the train.",
+    "options": [
+      "would have caught",
+      "will catch",
+      "would catch"
+    ],
+    "answer": "would have caught",
+    "explanation_vi": "Điều kiện loại 3: if + had + quá khứ phân từ; mệnh đề chính would have + quá khứ phân từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_06972b819030e2373a19",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "conditionals",
+    "level": "B2",
+    "question": "If she had checked the form, she ___ the mistake.",
+    "options": [
+      "will notice",
+      "would notice",
+      "would have noticed"
+    ],
+    "answer": "would have noticed",
+    "explanation_vi": "Điều kiện loại 3: if + had + quá khứ phân từ; mệnh đề chính would have + quá khứ phân từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_0f7ed2c4245a873630ec",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "conditionals",
+    "level": "B2",
+    "question": "If they had planned better, they ___ less money.",
+    "options": [
+      "would spend",
+      "would have spent",
+      "will spend"
+    ],
+    "answer": "would have spent",
+    "explanation_vi": "Điều kiện loại 3: if + had + quá khứ phân từ; mệnh đề chính would have + quá khứ phân từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_01c91dd2a2d074b48bfb",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "conditionals",
+    "level": "B2",
+    "question": "If I had known, I ___ you.",
+    "options": [
+      "would have called",
+      "will call",
+      "would call"
+    ],
+    "answer": "would have called",
+    "explanation_vi": "Điều kiện loại 3: if + had + quá khứ phân từ; mệnh đề chính would have + quá khứ phân từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_fe4048d9f424aba66469",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "conditionals",
+    "level": "B2",
+    "question": "If the team had practised, it ___ better.",
+    "options": [
+      "will perform",
+      "would perform",
+      "would have performed"
+    ],
+    "answer": "would have performed",
+    "explanation_vi": "Điều kiện loại 3: if + had + quá khứ phân từ; mệnh đề chính would have + quá khứ phân từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_a53f21b6d39967384347",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "conditionals",
+    "level": "B2",
+    "question": "If he had saved the file, he ___ his work.",
+    "options": [
+      "would not lose",
+      "would not have lost",
+      "will not lose"
+    ],
+    "answer": "would not have lost",
+    "explanation_vi": "Điều kiện loại 3: if + had + quá khứ phân từ; mệnh đề chính would have + quá khứ phân từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_1e42ed147a2e11b32439",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "relative_clauses",
+    "level": "B1",
+    "question": "The student ___ laptop broke borrowed mine.",
+    "options": [
+      "whose",
+      "who",
+      "which"
+    ],
+    "answer": "whose",
+    "explanation_vi": "Dùng whose để chỉ quan hệ sở hữu trong mệnh đề quan hệ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_10b1a5e5334aec2aea7e",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "relative_clauses",
+    "level": "B1",
+    "question": "The company ___ offices flooded moved temporarily.",
+    "options": [
+      "who",
+      "which",
+      "whose"
+    ],
+    "answer": "whose",
+    "explanation_vi": "Dùng whose để chỉ quan hệ sở hữu trong mệnh đề quan hệ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_8bb36d2b78dad4f004bb",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "relative_clauses",
+    "level": "B1",
+    "question": "The writer ___ book won the award attended the ceremony.",
+    "options": [
+      "which",
+      "whose",
+      "who"
+    ],
+    "answer": "whose",
+    "explanation_vi": "Dùng whose để chỉ quan hệ sở hữu trong mệnh đề quan hệ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_a9642239418cf7645841",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "relative_clauses",
+    "level": "B1",
+    "question": "The neighbour ___ garden was damaged contacted the council.",
+    "options": [
+      "whose",
+      "who",
+      "which"
+    ],
+    "answer": "whose",
+    "explanation_vi": "Dùng whose để chỉ quan hệ sở hữu trong mệnh đề quan hệ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_63a979010b2912ab80ac",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "relative_clauses",
+    "level": "B1",
+    "question": "The researcher ___ findings were published gave a lecture.",
+    "options": [
+      "who",
+      "which",
+      "whose"
+    ],
+    "answer": "whose",
+    "explanation_vi": "Dùng whose để chỉ quan hệ sở hữu trong mệnh đề quan hệ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_175da1d416c1af2596e7",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "prepositions",
+    "level": "B1",
+    "question": "She is responsible ___ the budget.",
+    "options": [
+      "for",
+      "on",
+      "at"
+    ],
+    "answer": "for",
+    "explanation_vi": "Ghi nhớ giới từ cố định đi với từng động từ hoặc tính từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_e874ddfa5e83ce537251",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "prepositions",
+    "level": "B1",
+    "question": "They depend ___ public funding.",
+    "options": [
+      "at",
+      "for",
+      "on"
+    ],
+    "answer": "on",
+    "explanation_vi": "Ghi nhớ giới từ cố định đi với từng động từ hoặc tính từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_fcfa7e7899b0b766b861",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "prepositions",
+    "level": "B1",
+    "question": "He is interested ___ renewable energy.",
+    "options": [
+      "at",
+      "in",
+      "on"
+    ],
+    "answer": "in",
+    "explanation_vi": "Ghi nhớ giới từ cố định đi với từng động từ hoặc tính từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_d36a21fcf4104e69458b",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "prepositions",
+    "level": "B1",
+    "question": "The outcome depends ___ several factors.",
+    "options": [
+      "on",
+      "in",
+      "to"
+    ],
+    "answer": "on",
+    "explanation_vi": "Ghi nhớ giới từ cố định đi với từng động từ hoặc tính từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_a905e198fadbd0c18720",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "prepositions",
+    "level": "B1",
+    "question": "We apologise ___ the delay.",
+    "options": [
+      "to",
+      "at",
+      "for"
+    ],
+    "answer": "for",
+    "explanation_vi": "Ghi nhớ giới từ cố định đi với từng động từ hoặc tính từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_ae711b1b469506c4c940",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "prepositions",
+    "level": "B1",
+    "question": "The project focuses ___ rural communities.",
+    "options": [
+      "to",
+      "on",
+      "at"
+    ],
+    "answer": "on",
+    "explanation_vi": "Ghi nhớ giới từ cố định đi với từng động từ hoặc tính từ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_d8254dbbc9d2dd1f50e5",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "inversion",
+    "level": "C1",
+    "question": "Never ___ such a rapid change before.",
+    "options": [
+      "have we seen",
+      "we have seen",
+      "we saw"
+    ],
+    "answer": "have we seen",
+    "explanation_vi": "Sau cụm phủ định/giới hạn đứng đầu câu, dùng đảo ngữ trợ động từ + chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_c9220a3606bb0f3d6f94",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "inversion",
+    "level": "C1",
+    "question": "Rarely ___ such a clear result.",
+    "options": [
+      "we obtain",
+      "we do obtain",
+      "do we obtain"
+    ],
+    "answer": "do we obtain",
+    "explanation_vi": "Sau cụm phủ định/giới hạn đứng đầu câu, dùng đảo ngữ trợ động từ + chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_0355c68221bc0af12061",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "inversion",
+    "level": "C1",
+    "question": "Not until Monday ___ the results.",
+    "options": [
+      "they receive",
+      "did they receive",
+      "they received"
+    ],
+    "answer": "did they receive",
+    "explanation_vi": "Sau cụm phủ định/giới hạn đứng đầu câu, dùng đảo ngữ trợ động từ + chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_76af5bea391cce9dbbb7",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "inversion",
+    "level": "C1",
+    "question": "Seldom ___ in this area.",
+    "options": [
+      "does it snow",
+      "it snows",
+      "it does snow"
+    ],
+    "answer": "does it snow",
+    "explanation_vi": "Sau cụm phủ định/giới hạn đứng đầu câu, dùng đảo ngữ trợ động từ + chủ ngữ.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_fcaebf68a16e3637c271",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "parallel_structure",
+    "level": "C1",
+    "question": "The plan aims to reduce costs, improve safety and ___ efficiency.",
+    "options": [
+      "increase",
+      "increasing",
+      "increased"
+    ],
+    "answer": "increase",
+    "explanation_vi": "Các thành phần song song cần thống nhất cấu trúc ngữ pháp.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_bb1e9a46733185ba51b0",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "parallel_structure",
+    "level": "C1",
+    "question": "The job requires collecting data, checking figures and ___ reports.",
+    "options": [
+      "write",
+      "written",
+      "writing"
+    ],
+    "answer": "writing",
+    "explanation_vi": "Các thành phần song song cần thống nhất cấu trúc ngữ pháp.",
+    "synthetic": true
+  },
+  {
+    "id": "grammar_exercise_fcb4b251bcf385c2dab9",
+    "type": "grammar_exercise",
+    "source_id": "original",
+    "license": "original-project-content",
+    "category": "parallel_structure",
+    "level": "C1",
+    "question": "The course teaches students to analyse evidence, develop arguments and ___ clearly.",
+    "options": [
+      "written",
+      "write",
+      "writing"
+    ],
+    "answer": "write",
+    "explanation_vi": "Các thành phần song song cần thống nhất cấu trúc ngữ pháp.",
+    "synthetic": true
+  }
+]

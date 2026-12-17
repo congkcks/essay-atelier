@@ -1,0 +1,924 @@
+[
+  {
+    "id": "writing_prompt_d9b138467a6ad89a7db3",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Household recycling",
+    "question_type": "line",
+    "prompt": "The line chart below shows household recycling. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "line",
+      "unit": "percent",
+      "labels": [
+        "2010",
+        "2015",
+        "2020",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "North",
+          "values": [
+            22,
+            31,
+            42,
+            55
+          ]
+        },
+        {
+          "name": "South",
+          "values": [
+            35,
+            40,
+            43,
+            49
+          ]
+        },
+        {
+          "name": "East",
+          "values": [
+            15,
+            25,
+            37,
+            51
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_8e39e3d100f1cf0fb100",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Library membership by age",
+    "question_type": "bar",
+    "prompt": "The bar chart below shows library membership by age. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "bar",
+      "unit": "members",
+      "labels": [
+        "2015",
+        "2020",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "Under 18",
+          "values": [
+            1200,
+            1500,
+            1900
+          ]
+        },
+        {
+          "name": "18–39",
+          "values": [
+            2200,
+            2100,
+            2400
+          ]
+        },
+        {
+          "name": "40+",
+          "values": [
+            1800,
+            2300,
+            2700
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_f2482ce524983ab8fcce",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Commuting choices",
+    "question_type": "bar",
+    "prompt": "The bar chart below shows commuting choices. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "bar",
+      "unit": "percent",
+      "labels": [
+        "City A",
+        "City B",
+        "City C"
+      ],
+      "series": [
+        {
+          "name": "Car",
+          "values": [
+            50,
+            32,
+            40
+          ]
+        },
+        {
+          "name": "Bus",
+          "values": [
+            25,
+            38,
+            30
+          ]
+        },
+        {
+          "name": "Walking/cycling",
+          "values": [
+            25,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_ab51ba1f84151c20436f",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Monthly rainfall",
+    "question_type": "line",
+    "prompt": "The line chart below shows monthly rainfall. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "line",
+      "unit": "mm",
+      "labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun"
+      ],
+      "series": [
+        {
+          "name": "Hilltown",
+          "values": [
+            30,
+            45,
+            60,
+            90,
+            120,
+            140
+          ]
+        },
+        {
+          "name": "Coasttown",
+          "values": [
+            75,
+            65,
+            60,
+            55,
+            50,
+            45
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_3f2efe8c320d7212fc33",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Annual household spending",
+    "question_type": "table",
+    "prompt": "The table below shows information about annual household spending. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "table",
+      "unit": "USD",
+      "labels": [
+        "2012",
+        "2018",
+        "2024"
+      ],
+      "series": [
+        {
+          "name": "Housing",
+          "values": [
+            7200,
+            8500,
+            10200
+          ]
+        },
+        {
+          "name": "Food",
+          "values": [
+            3500,
+            4100,
+            4600
+          ]
+        },
+        {
+          "name": "Transport",
+          "values": [
+            2100,
+            2500,
+            2800
+          ]
+        },
+        {
+          "name": "Leisure",
+          "values": [
+            1800,
+            2000,
+            2400
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_d87105644bce99bb8614",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Electric bicycle sales",
+    "question_type": "line",
+    "prompt": "The line chart below shows electric bicycle sales. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "line",
+      "unit": "units",
+      "labels": [
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "series": [
+        {
+          "name": "Shop A",
+          "values": [
+            240,
+            310,
+            380,
+            520,
+            650
+          ]
+        },
+        {
+          "name": "Shop B",
+          "values": [
+            380,
+            420,
+            410,
+            450,
+            480
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_d4cb92ed75fc7539d449",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Water use by sector",
+    "question_type": "bar",
+    "prompt": "The bar chart below shows water use by sector. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "bar",
+      "unit": "percent",
+      "labels": [
+        "2005",
+        "2015",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "Agriculture",
+          "values": [
+            65,
+            60,
+            52
+          ]
+        },
+        {
+          "name": "Industry",
+          "values": [
+            20,
+            23,
+            25
+          ]
+        },
+        {
+          "name": "Households",
+          "values": [
+            15,
+            17,
+            23
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_f62b629d3a6830892bb3",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Course enrolment",
+    "question_type": "table",
+    "prompt": "The table below shows information about course enrolment. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "table",
+      "unit": "students",
+      "labels": [
+        "Spring",
+        "Summer",
+        "Autumn"
+      ],
+      "series": [
+        {
+          "name": "Design",
+          "values": [
+            80,
+            65,
+            110
+          ]
+        },
+        {
+          "name": "Computing",
+          "values": [
+            150,
+            125,
+            175
+          ]
+        },
+        {
+          "name": "Languages",
+          "values": [
+            120,
+            95,
+            135
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_649a62129d812de3f87c",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Sources of library funding",
+    "question_type": "pie",
+    "prompt": "The pie charts below show information about sources of library funding. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "pie",
+      "unit": "percent",
+      "labels": [
+        "2010",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "Government",
+          "values": [
+            60,
+            45
+          ]
+        },
+        {
+          "name": "Donations",
+          "values": [
+            15,
+            25
+          ]
+        },
+        {
+          "name": "Membership",
+          "values": [
+            10,
+            10
+          ]
+        },
+        {
+          "name": "Other",
+          "values": [
+            15,
+            20
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_cccdefcf8154e8a9cbaa",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Household energy sources",
+    "question_type": "pie",
+    "prompt": "The pie charts below show information about household energy sources. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "pie",
+      "unit": "percent",
+      "labels": [
+        "2000",
+        "2025"
+      ],
+      "series": [
+        {
+          "name": "Gas",
+          "values": [
+            50,
+            35
+          ]
+        },
+        {
+          "name": "Electricity",
+          "values": [
+            30,
+            42
+          ]
+        },
+        {
+          "name": "Oil",
+          "values": [
+            15,
+            8
+          ]
+        },
+        {
+          "name": "Solar/other",
+          "values": [
+            5,
+            15
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_5382e2fa3103eca46287",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Online orders by month",
+    "question_type": "line",
+    "prompt": "The line chart below shows online orders by month. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "line",
+      "unit": "orders",
+      "labels": [
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "series": [
+        {
+          "name": "Books",
+          "values": [
+            500,
+            540,
+            620,
+            650,
+            700,
+            820
+          ]
+        },
+        {
+          "name": "Electronics",
+          "values": [
+            700,
+            650,
+            620,
+            800,
+            1100,
+            1300
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_c9e0f607d07cd4b7319f",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Public facility attendance",
+    "question_type": "bar",
+    "prompt": "The bar chart below shows public facility attendance. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "bar",
+      "unit": "visits",
+      "labels": [
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "series": [
+        {
+          "name": "Museum",
+          "values": [
+            12000,
+            15500,
+            19000
+          ]
+        },
+        {
+          "name": "Gallery",
+          "values": [
+            9000,
+            11000,
+            13000
+          ]
+        },
+        {
+          "name": "Sports centre",
+          "values": [
+            20000,
+            19500,
+            22000
+          ]
+        }
+      ]
+    },
+    "hint_vi": "Nêu xu hướng chung và so sánh số liệu nổi bật; không suy đoán nguyên nhân."
+  },
+  {
+    "id": "writing_prompt_35ce704ce1190255a96f",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Making recycled paper",
+    "question_type": "process",
+    "prompt": "The diagram below illustrates the process of making recycled paper. Summarise the information by selecting and reporting the main features.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "process",
+      "steps": [
+        "Collect used paper",
+        "Remove staples and contaminants",
+        "Mix paper with water to form pulp",
+        "Screen the pulp",
+        "Press and dry the sheets",
+        "Cut and package the paper"
+      ]
+    },
+    "hint_vi": "Mô tả thứ tự bước; dùng bị động khi tác nhân không quan trọng."
+  },
+  {
+    "id": "writing_prompt_711c4f6a907f115b85dd",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Collecting rainwater for a garden",
+    "question_type": "process",
+    "prompt": "The diagram below illustrates the process of collecting rainwater for a garden. Summarise the information by selecting and reporting the main features.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "process",
+      "steps": [
+        "Rain falls onto the roof",
+        "Gutters carry water to a filter",
+        "Filtered water enters a storage tank",
+        "A pump sends water to the garden",
+        "Excess water flows to a drainage area"
+      ]
+    },
+    "hint_vi": "Mô tả thứ tự bước; dùng bị động khi tác nhân không quan trọng."
+  },
+  {
+    "id": "writing_prompt_a9880eb143c82f5ee907",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Preparing dried fruit",
+    "question_type": "process",
+    "prompt": "The diagram below illustrates the process of preparing dried fruit. Summarise the information by selecting and reporting the main features.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "process",
+      "steps": [
+        "Wash and sort ripe fruit",
+        "Slice the fruit evenly",
+        "Place slices on drying trays",
+        "Dry with warm circulating air",
+        "Cool and package the slices"
+      ]
+    },
+    "hint_vi": "Mô tả thứ tự bước; dùng bị động khi tác nhân không quan trọng."
+  },
+  {
+    "id": "writing_prompt_18aae6557516cf17cc24",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Producing reusable glass bottles",
+    "question_type": "process",
+    "prompt": "The diagram below illustrates the process of producing reusable glass bottles. Summarise the information by selecting and reporting the main features.",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "figure": {
+      "kind": "process",
+      "steps": [
+        "Collect used glass",
+        "Sort by colour",
+        "Clean and crush the glass",
+        "Melt the fragments",
+        "Mould new bottles",
+        "Cool and inspect the bottles"
+      ]
+    },
+    "hint_vi": "Mô tả thứ tự bước; dùng bị động khi tác nhân không quan trọng."
+  },
+  {
+    "id": "writing_prompt_b015c572ba81f2d64429",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Library booking",
+    "question_type": "letter",
+    "prompt": "You reserved a study room at a public library, but it was unavailable when you arrived. Write to the library manager. In your letter: Explain what happened; Describe how it affected your plans; Request a solution.",
+    "bullet_points": [
+      "Explain what happened",
+      "Describe how it affected your plans",
+      "Request a solution"
+    ],
+    "register": "formal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_7fa9bdc536e4054fea8b",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Visiting a friend",
+    "question_type": "letter",
+    "prompt": "A friend has invited you to spend a weekend in their town. Write to your friend. In your letter: Thank them for the invitation; Suggest activities you could do; Ask about travel arrangements.",
+    "bullet_points": [
+      "Thank them for the invitation",
+      "Suggest activities you could do",
+      "Ask about travel arrangements"
+    ],
+    "register": "informal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_6c74e65f1e900fe6ded7",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Work training",
+    "question_type": "letter",
+    "prompt": "Your workplace offers a course that you would like to attend. Write to your supervisor. In your letter: Explain why the course interests you; Describe how it could benefit your team; Ask for permission to attend.",
+    "bullet_points": [
+      "Explain why the course interests you",
+      "Describe how it could benefit your team",
+      "Ask for permission to attend"
+    ],
+    "register": "semi_formal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_df1811e0488d8ef250c0",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Neighbourhood event",
+    "question_type": "letter",
+    "prompt": "You helped organise a community event and want to thank a neighbour. Write to your neighbour. In your letter: Describe the event; Explain how their help made a difference; Invite them to another activity.",
+    "bullet_points": [
+      "Describe the event",
+      "Explain how their help made a difference",
+      "Invite them to another activity"
+    ],
+    "register": "informal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_26af19691baf4e3c0107",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Accommodation repair",
+    "question_type": "letter",
+    "prompt": "You have noticed a problem with the heating system in your rented apartment. Write to your landlord. In your letter: Describe the problem; Explain its impact; Ask for a repair appointment.",
+    "bullet_points": [
+      "Describe the problem",
+      "Explain its impact",
+      "Ask for a repair appointment"
+    ],
+    "register": "semi_formal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_cb1f9deee267d4137501",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Course information",
+    "question_type": "letter",
+    "prompt": "You are considering an evening language course. Write to the course coordinator. In your letter: Explain your learning goals; Ask about class times and fees; Request information about placement tests.",
+    "bullet_points": [
+      "Explain your learning goals",
+      "Ask about class times and fees",
+      "Request information about placement tests"
+    ],
+    "register": "formal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_1df8f78523c5c4ad6658",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Lost item",
+    "question_type": "letter",
+    "prompt": "You left an item on a coach during a recent trip. Write to the transport company. In your letter: Describe the trip; Describe the item; Ask how you can retrieve it.",
+    "bullet_points": [
+      "Describe the trip",
+      "Describe the item",
+      "Ask how you can retrieve it"
+    ],
+    "register": "formal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_ae445a5156b789ef04cc",
+    "type": "writing_prompt",
+    "source_id": "original",
+    "license": "original-project-content",
+    "task": 1,
+    "exam_module": "general",
+    "topic": "Changing plans",
+    "question_type": "letter",
+    "prompt": "You cannot attend a family gathering you had agreed to join. Write to a relative. In your letter: Apologise; Explain why your plans changed; Suggest another time to meet.",
+    "bullet_points": [
+      "Apologise",
+      "Explain why your plans changed",
+      "Suggest another time to meet"
+    ],
+    "register": "informal",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true
+  },
+  {
+    "id": "writing_prompt_b92ddc2c427db84cf384",
+    "type": "writing_prompt",
+    "source_id": "ielts_ai",
+    "license": "CC-BY-4.0",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Writing Task 1: Renewable Electricity Generation",
+    "prompt": "The line graph below shows the percentage of electricity generated from renewable sources in four different regions (Europe, North America, Asia, and South America) between 2000 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "question_type": "line",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "upstream_id": "f758809a-334b-43b8-a38a-0975cbdd785c",
+    "source_file": "datasets/practice-drills/writing/ielts-writing-academic-band-8.0-test-001.json",
+    "figure": {
+      "kind": "line",
+      "description": "A line graph titled 'Electricity Generation from Renewable Sources (2000-2020)'. The y-axis is labeled 'Percentage of Total Electricity' and ranges from 0% to 50% in increments of 10%. The x-axis represents years from 2000 to 2020 in 5-year increments (2000, 2005, 2010, 2015, 2020). There are four distinct lines representing four regions: Europe (blue solid line), South America (green dashed line), North America (red dotted line), and Asia (orange dash-dot line). Europe starts at 15% in 2000, rises steadily to 25% in 2010, and accelerates its growth to reach 45% by 2020. South America starts as the highest at 35% in 2000, dips slightly to 30% in 2010, and recovers to 40% in 2020. North America starts at 10% in 2000, remains relatively flat until 2010, and then rises to 20% by 2020. Asia begins at 5% in 2000, increases slowly to 10% in 2015, and reaches 15% in 2020. A legend is placed in the top-left corner. The background is white with light grey horizontal grid lines.",
+      "image_path": "assets/task1/ielts-writing-academic-band-8.0-test-001.jpeg"
+    }
+  },
+  {
+    "id": "writing_prompt_e36ebf6a025779beaaf1",
+    "type": "writing_prompt",
+    "source_id": "ielts_ai",
+    "license": "CC-BY-4.0",
+    "task": 1,
+    "exam_module": "academic",
+    "topic": "Writing Task 1: Renewable Energy Production",
+    "prompt": "The bar chart below shows the percentage of electricity generated from renewable energy sources in four different countries between 2010 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "question_type": "bar",
+    "min_words": 150,
+    "time_limit_minutes": 20,
+    "synthetic": true,
+    "upstream_id": "e1f395fc-8f64-414c-a2ba-7896bb200427",
+    "source_file": "datasets/synthetic-official-mocks/writing/ielts-writing-academic-001.json",
+    "figure": {
+      "kind": "bar",
+      "description": "A grouped bar chart titled 'Percentage of Electricity Generated from Renewable Sources (2010 - 2020)'. The y-axis represents the percentage of total electricity generated, ranging from 0% to 60% with increments of 10%. The x-axis represents three specific years: 2010, 2015, and 2020. A legend indicates four countries represented by different colored bars: Iceland (blue), Norway (green), Sweden (yellow), and Finland (red). In 2010, the data points are approximately: Iceland at 20%, Norway at 15%, Sweden at 8%, and Finland at 5%. In 2015, the values increase to: Iceland at 35%, Norway at 25%, Sweden at 18%, and Finland at 12%. By 2020, the values further rise to: Iceland at 55%, Norway at 40%, Sweden at 32%, and Finland at 20%. The visual layout clearly displays a consistent upward trend for all four countries across the decade.",
+      "image_path": "assets/task1/ielts-writing-academic-001.jpeg"
+    }
+  }
+]

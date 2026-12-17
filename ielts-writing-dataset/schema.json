@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ielts-writing-dataset:record:1",
+  "title": "IELTS writing practice record",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "source_id",
+    "license"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z_]+_[0-9a-f]{20}$"
+    },
+    "type": {
+      "enum": [
+        "writing_prompt",
+        "essay",
+        "grammar_exercise",
+        "error_correction",
+        "translation",
+        "paraphrase",
+        "dictionary_entry",
+        "collocation",
+        "idiom",
+        "phrasal_verb",
+        "confusing_word",
+        "vocabulary",
+        "verb_form"
+      ]
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "level": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "explanation_en": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "explanation_vi": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "synthetic": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "writing_prompt"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "task",
+          "prompt",
+          "exam_module",
+          "question_type",
+          "min_words",
+          "time_limit_minutes",
+          "synthetic"
+        ],
+        "properties": {
+          "task": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exam_module": {
+            "enum": [
+              "academic",
+              "general",
+              "academic_or_general"
+            ]
+          },
+          "question_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_words": {
+            "enum": [
+              150,
+              250
+            ]
+          },
+          "time_limit_minutes": {
+            "enum": [
+              20,
+              40
+            ]
+          },
+          "synthetic": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "essay"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "prompt_id",
+          "prompt",
+          "essay",
+          "word_count",
+          "criterion_scores",
+          "criterion_mean",
+          "score_origin",
+          "human_verified",
+          "split",
+          "reference_candidate"
+        ],
+        "properties": {
+          "prompt_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "essay": {
+            "type": "string",
+            "minLength": 1
+          },
+          "word_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "criterion_scores": {
+            "type": "object",
+            "required": [
+              "TR",
+              "CC",
+              "LR",
+              "GRA"
+            ],
+            "properties": {
+              "TR": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9
+              },
+              "CC": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9
+              },
+              "LR": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9
+              },
+              "GRA": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9
+              }
+            }
+          },
+          "criterion_mean": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "score_origin": {
+            "const": "llm_judgment"
+          },
+          "human_verified": {
+            "const": false
+          },
+          "split": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference_candidate": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "grammar_exercise"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "question",
+          "options",
+          "answer",
+          "category",
+          "explanation_vi"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "explanation_vi": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "error_correction"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "incorrect",
+          "correct",
+          "category"
+        ],
+        "properties": {
+          "incorrect": {
+            "type": "string",
+            "minLength": 1
+          },
+          "correct": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "translation"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "sentence_vi",
+          "accepted_answers"
+        ],
+        "properties": {
+          "sentence_vi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accepted_answers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "paraphrase"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "sentence",
+          "accepted_answers"
+        ],
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accepted_answers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "dictionary_entry"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "term",
+          "definition",
+          "familiarity_rank",
+          "usage"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "familiarity_rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "usage": {
+            "const": "reference_only"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "collocation"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "term",
+          "meaning",
+          "example"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "idiom"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "term",
+          "meaning",
+          "example"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "phrasal_verb"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "term",
+          "meaning",
+          "example"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "confusing_word"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "term",
+          "meaning",
+          "example"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "vocabulary"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "term",
+          "meaning",
+          "example"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "verb_form"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "term",
+          "past_simple",
+          "past_participle",
+          "ing_form",
+          "third_person"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "past_simple": {
+            "type": "string",
+            "minLength": 1
+          },
+          "past_participle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ing_form": {
+            "type": "string",
+            "minLength": 1
+          },
+          "third_person": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}

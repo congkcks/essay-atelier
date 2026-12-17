@@ -1,0 +1,146 @@
+[
+  {
+    "id": "paraphrase_7e21406ba862a15f1d21",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The number of passengers increased sharply.",
+    "accepted_answers": [
+      "There was a sharp increase in the number of passengers."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_416529b3b74eb9e5160e",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The council built a new bridge in 2020.",
+    "accepted_answers": [
+      "A new bridge was built by the council in 2020."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_d3d30fd7928a3e4fd5a9",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "Although rents are high, many students live in the city.",
+    "accepted_answers": [
+      "Despite high rents, many students live in the city."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_3b843a87ea50a0b46877",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The two towns have similar population sizes.",
+    "accepted_answers": [
+      "The populations of the two towns are roughly the same size."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_8ed6a620bf1b7f5b63a2",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The cost fell gradually over the period.",
+    "accepted_answers": [
+      "There was a gradual decline in the cost over the period."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_542c4440c168dc8a0ca0",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "People often use bicycles because they are inexpensive.",
+    "accepted_answers": [
+      "The low cost of bicycles is a common reason people use them."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_c078f70840782dc5db98",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The company introduced the system to reduce delays.",
+    "accepted_answers": [
+      "The company introduced the system in order to reduce delays."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_eae940f392d179867acf",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The results suggest that the policy was effective.",
+    "accepted_answers": [
+      "The findings indicate that the policy worked."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_26de89d082d4f074484c",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The survey included more women than men.",
+    "accepted_answers": [
+      "Women outnumbered men in the survey."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_286b18e11ee6b712e85e",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "It is difficult for some residents to access healthcare.",
+    "accepted_answers": [
+      "Some residents face difficulties accessing healthcare."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_98fe693cf42095559a07",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The percentage remained unchanged between 2015 and 2020.",
+    "accepted_answers": [
+      "The percentage was stable from 2015 to 2020."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "paraphrase_0a5a4e374595a9879907",
+    "type": "paraphrase",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence": "The project will benefit both employers and employees.",
+    "accepted_answers": [
+      "Both employers and employees will benefit from the project."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  }
+]

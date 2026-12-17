@@ -1,0 +1,194 @@
+[
+  {
+    "id": "translation_dc63e50cfd720ea8bc89",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Chính phủ nên đầu tư vào giao thông công cộng.",
+    "accepted_answers": [
+      "The government should invest in public transport."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_482434a43f31d4523daf",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Giá nhà đã tăng đáng kể trong mười năm qua.",
+    "accepted_answers": [
+      "House prices have increased significantly over the past ten years."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_bc434cdb4f77b6f9719d",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Nhiều người làm việc tại nhà để tiết kiệm thời gian.",
+    "accepted_answers": [
+      "Many people work from home to save time."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_46bf3d798756e57585af",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Biểu đồ cho thấy sự giảm dần về lượng nước tiêu thụ.",
+    "accepted_answers": [
+      "The chart shows a gradual decrease in water consumption."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_34af0816eaac66d706ad",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Mặc dù chi phí cao, dự án vẫn tiếp tục.",
+    "accepted_answers": [
+      "Although the costs were high, the project continued."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_57a8a2ba8a5a070827d9",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Nếu có thêm thời gian, tôi sẽ tham gia hoạt động tình nguyện.",
+    "accepted_answers": [
+      "If I had more time, I would volunteer."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_4dbc3f27d94c6bbddb05",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Giáo dục có thể giúp giảm bất bình đẳng.",
+    "accepted_answers": [
+      "Education can help reduce inequality."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_413a26b6df2fd77174c2",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Thành phố này cần nhiều không gian xanh hơn.",
+    "accepted_answers": [
+      "This city needs more green spaces."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_dfdcef28d59d2db0b112",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Năng lượng tái tạo đóng vai trò quan trọng trong nền kinh tế.",
+    "accepted_answers": [
+      "Renewable energy plays an important role in the economy."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_a9811d94085488d00565",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Tỷ lệ học sinh đi xe buýt tăng từ 20% lên 35%.",
+    "accepted_answers": [
+      "The proportion of pupils travelling by bus rose from 20% to 35%."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_3e5e6ead158dcfa71f5d",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Các doanh nghiệp nhỏ thường gặp khó khăn khi thuê nhân viên.",
+    "accepted_answers": [
+      "Small businesses often struggle to recruit employees."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_3c3750d46acb1c8bd42a",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Cần có thêm nghiên cứu trước khi đưa ra quyết định.",
+    "accepted_answers": [
+      "Further research is needed before a decision is made."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_4c1e3c13d58573f3c317",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Một số người cho rằng công nghệ làm giảm sự tương tác trực tiếp.",
+    "accepted_answers": [
+      "Some people argue that technology reduces face-to-face interaction."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_fbad6c7de55f58129079",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Thư viện mới được mở vào tháng trước.",
+    "accepted_answers": [
+      "The new library was opened last month."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_e7c1f71a3ec0db71af75",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Chất lượng dịch vụ quan trọng hơn giá cả đối với một số khách hàng.",
+    "accepted_answers": [
+      "Service quality is more important than price to some customers."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  },
+  {
+    "id": "translation_32afc6093cffaf95e93a",
+    "type": "translation",
+    "source_id": "original",
+    "license": "original-project-content",
+    "sentence_vi": "Ngày càng có nhiều người lựa chọn phương tiện thân thiện với môi trường.",
+    "accepted_answers": [
+      "An increasing number of people are choosing environmentally friendly transport."
+    ],
+    "grading": "reference_only",
+    "synthetic": true
+  }
+]
