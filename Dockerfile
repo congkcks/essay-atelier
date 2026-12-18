@@ -26,6 +26,8 @@ COPY vite.config.ts tsconfig.json tsconfig.server.json index.html components.jso
 COPY public ./public
 COPY src ./src
 COPY server/src ./server/src
+# Required at Vite build time by src/routes/policies.tsx (imports ATTRIBUTION.md?url&no-inline)
+COPY ielts-writing-dataset/licenses ./ielts-writing-dataset/licenses
 
 RUN npm run build
 
