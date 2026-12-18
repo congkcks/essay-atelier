@@ -6,6 +6,7 @@ import {
   Injectable,
   Module,
   NotFoundException,
+  Optional,
   Param,
   Query,
   Req,
@@ -13,12 +14,16 @@ import {
 } from "@nestjs/common";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 import { JwtAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
+import { LocalDatasetService } from "../dataset/local-dataset.service";
 import { DatabaseService } from "../db/database.service";
 import { submissions, writingPrompts } from "../db/schema";
 
 @Injectable()
 export class SubmissionsService {
-  constructor(private readonly dbService: DatabaseService) {}
+  constructor(
+    private readonly dbService: DatabaseService,
+    @Optional() private readonly localDataset?: LocalDatasetService,
+  ) {}
 
   async listForUser(
     userId: string,
@@ -26,6 +31,9 @@ export class SubmissionsService {
   ) {
     const page = Math.max(1, params.page ?? 1);
     const limit = Math.min(50, Math.max(1, params.limit ?? 15));
+    if (!this.dbService.isConfigured) {
+      return { items: [], pagination: { page, limit, total: 0, totalPages: 1 } };
+    }
     const offset = (page - 1) * limit;
 
     const conditions = [eq(submissions.userId, userId)];
@@ -43,6 +51,7 @@ export class SubmissionsService {
         .select({
           id: submissions.id,
           promptId: submissions.promptId,
+          customPrompt: submissions.customPrompt,
           versionNumber: submissions.versionNumber,
           wordCount: submissions.wordCount,
           durationSeconds: submissions.durationSeconds,
@@ -62,22 +71,51 @@ export class SubmissionsService {
           promptText: writingPrompts.prompt,
         })
         .from(submissions)
-        .innerJoin(writingPrompts, eq(submissions.promptId, writingPrompts.id))
+        .leftJoin(writingPrompts, eq(submissions.promptId, writingPrompts.id))
         .where(whereClause)
         .orderBy(desc(submissions.createdAt))
         .limit(limit)
         .offset(offset),
     ]);
 
+    const enriched = await Promise.all(
+      rows.map(async (r) => {
+        const local = this.localDataset
+          ? await this.localDataset.getTopicById(r.promptId).catch(() => null)
+          : null;
+        const custom = (r.customPrompt ?? null) as {
+          title?: string;
+          prompt?: string;
+          task?: number;
+          topic?: string;
+          questionType?: string;
+        } | null;
+        return {
+          id: r.id,
+          promptId: r.promptId,
+          versionNumber: r.versionNumber,
+          wordCount: r.wordCount,
+          durationSeconds: r.durationSeconds,
+          gradingMode: r.gradingMode,
+          status: r.status,
+          cacheHit: r.cacheHit,
+          createdAt: r.createdAt,
+          gradedAt: r.gradedAt,
+          task: local?.task ?? custom?.task ?? r.task ?? 2,
+          topic: local?.title ?? local?.category ?? custom?.title ?? custom?.topic ?? r.topic ?? "Free Writing",
+          questionType: local?.questionType ?? custom?.questionType ?? r.questionType ?? "free",
+          promptText: local?.prompt ?? custom?.prompt ?? r.promptText ?? "",
+          overallBand: r.overallBand ? Number(r.overallBand) : null,
+          taskScore: r.taskScore ? Number(r.taskScore) : null,
+          coherenceScore: r.coherenceScore ? Number(r.coherenceScore) : null,
+          lexicalScore: r.lexicalScore ? Number(r.lexicalScore) : null,
+          grammarScore: r.grammarScore ? Number(r.grammarScore) : null,
+        };
+      }),
+    );
+
     return {
-      items: rows.map((r) => ({
-        ...r,
-        overallBand: r.overallBand ? Number(r.overallBand) : null,
-        taskScore: r.taskScore ? Number(r.taskScore) : null,
-        coherenceScore: r.coherenceScore ? Number(r.coherenceScore) : null,
-        lexicalScore: r.lexicalScore ? Number(r.lexicalScore) : null,
-        grammarScore: r.grammarScore ? Number(r.grammarScore) : null,
-      })),
+      items: enriched,
       pagination: {
         page,
         limit,
@@ -129,6 +167,42 @@ export class SubmissionsService {
         .limit(10),
     ]);
 
+    const localPrompt = this.localDataset
+      ? await this.localDataset.getTopicById(row.promptId).catch(() => null)
+      : null;
+    const customPromptData = (row.customPrompt ?? null) as {
+      title?: string;
+      prompt?: string;
+      task?: number;
+      examModule?: string;
+      questionType?: string;
+      topic?: string;
+      minWords?: number;
+    } | null;
+
+    const resolvedPrompt = localPrompt
+      ? {
+          ...localPrompt,
+          topic: localPrompt.category,
+          cefrLevel: localPrompt.level ?? "B2",
+        }
+      : customPromptData
+        ? {
+            id: row.promptId,
+            title: customPromptData.title ?? "Bài viết tự do",
+            task: customPromptData.task ?? 2,
+            examModule: customPromptData.examModule ?? "academic_or_general",
+            topic: customPromptData.topic ?? "free-writing",
+            questionType: customPromptData.questionType ?? "free",
+            cefrLevel: "B2",
+            prompt: customPromptData.prompt ?? "",
+            minWords: customPromptData.minWords ?? 150,
+            timeLimitMinutes: customPromptData.task === 1 ? 20 : 40,
+            figure: null,
+            bulletPoints: null,
+          }
+        : (prompt[0] ?? null);
+
     return {
       submission: {
         ...row,
@@ -138,7 +212,7 @@ export class SubmissionsService {
         lexicalScore: row.lexicalScore ? Number(row.lexicalScore) : null,
         grammarScore: row.grammarScore ? Number(row.grammarScore) : null,
       },
-      prompt: prompt[0] ?? null,
+      prompt: resolvedPrompt,
       revisions: revisions.map((rv) => ({
         ...rv,
         overallBand: rv.overallBand ? Number(rv.overallBand) : null,

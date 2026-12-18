@@ -57,9 +57,10 @@ export function normalizeUsageMetadata(
   };
 }
 
-export function extractTextFromGeminiResponse(
+function extractCandidateParts(
   payload: GeminiGenerateContentResponse,
   model: string,
+  allowPartialOnMaxTokens: boolean,
 ): { text: string; finishReason: string } {
   if (payload.promptFeedback?.blockReason) {
     throw new ShopAiKeyError(
@@ -92,7 +93,7 @@ export function extractTextFromGeminiResponse(
     );
   }
 
-  if (finishReason === "MAX_TOKENS") {
+  if (finishReason === "MAX_TOKENS" && !allowPartialOnMaxTokens) {
     throw new ShopAiKeyError(
       "MAX_TOKENS_TRUNCATED",
       "Phản hồi AI bị cắt ngắn do chạm giới hạn maxOutputTokens.",
@@ -101,13 +102,20 @@ export function extractTextFromGeminiResponse(
   }
 
   const parts = candidate.content?.parts ?? [];
-  // Exclude thinking parts (part.thought === true) so reasoning tokens never pollute JSON output
+  // Exclude thinking parts (part.thought === true) so reasoning tokens never pollute output
   const textParts = parts
     .filter((p) => !p.thought && typeof p.text === "string")
     .map((p) => p.text as string);
 
   const combined = textParts.join("").trim();
   if (!combined) {
+    if (finishReason === "MAX_TOKENS") {
+      throw new ShopAiKeyError(
+        "MAX_TOKENS_TRUNCATED",
+        "Phản hồi AI bị cắt ngắn do chạm giới hạn maxOutputTokens trước khi sinh nội dung.",
+        { dispatched: true, model, finishReason },
+      );
+    }
     throw new ShopAiKeyError(
       "EMPTY_RESPONSE",
       "Response của Gemini không chứa nội dung văn bản hợp lệ.",
@@ -116,6 +124,20 @@ export function extractTextFromGeminiResponse(
   }
 
   return { text: combined, finishReason };
+}
+
+export function extractTextFromGeminiResponse(
+  payload: GeminiGenerateContentResponse,
+  model: string,
+): { text: string; finishReason: string } {
+  return extractCandidateParts(payload, model, false);
+}
+
+export function extractChatTextFromGeminiResponse(
+  payload: GeminiGenerateContentResponse,
+  model: string,
+): { text: string; finishReason: string } {
+  return extractCandidateParts(payload, model, true);
 }
 
 export function repairJsonString(rawText: string): string {

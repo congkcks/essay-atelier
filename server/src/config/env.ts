@@ -6,10 +6,12 @@ export interface AppConfig {
   host: string;
   appUrl: string;
   databaseUrl: string;
+  directUrl: string;
   dbPoolMax: number;
   dbSsl: boolean;
   jwtSecret: string;
   jwtExpiresIn: string;
+  jwtRefreshTtlDays: number;
   cookieSecure: boolean;
   shopAiKeyBaseUrl: string;
   shopAiKeyApiKey: string;
@@ -29,6 +31,8 @@ export interface AppConfig {
   aiTimeoutMs: number;
   aiMaxRetries: number;
   aiMaxConcurrency: number;
+  aiMaxOutputTokens: number;
+  aiTemperature: number;
   aiFastMaxTokens: number;
   aiDeepMaxTokens: number;
   aiExplainMaxTokens: number;
@@ -75,15 +79,20 @@ export function loadConfig(): AppConfig {
   ).replace(/\/+$/, "");
   const shopAiKeyApiKey = process.env.SHOPAIKEY_API_KEY?.trim() || "";
   const shopAiKeyModel = process.env.SHOPAIKEY_MODEL?.trim() || "auto";
-  const shopAiKeyTimeoutMs = Math.max(3000, intEnv("SHOPAIKEY_TIMEOUT_MS", 45000));
+  const shopAiKeyTimeoutMs = Math.max(
+    3000,
+    intEnv("SHOPAIKEY_TIMEOUT_MS", intEnv("AI_TIMEOUT_MS", 45000)),
+  );
   const shopAiKeyMaxConcurrency = Math.min(
     5,
-    Math.max(1, intEnv("SHOPAIKEY_MAX_CONCURRENCY", 1)),
+    Math.max(1, intEnv("SHOPAIKEY_MAX_CONCURRENCY", intEnv("AI_MAX_CONCURRENCY", 1))),
   );
   const shopAiKeyModelsCacheTtlMs = Math.max(
     10_000,
     intEnv("SHOPAIKEY_MODELS_CACHE_TTL_MS", 300_000),
   );
+  const aiMaxOutputTokens = Math.min(4096, Math.max(64, intEnv("AI_MAX_OUTPUT_TOKENS", 512)));
+  const aiTemperature = Math.min(2, Math.max(0, floatEnv("AI_TEMPERATURE", 0.2)));
   const gradingMaxOutputTokens = Math.min(
     1200,
     Math.max(128, intEnv("GRADING_MAX_OUTPUT_TOKENS", 600)),
@@ -97,12 +106,14 @@ export function loadConfig(): AppConfig {
     host: process.env.HOST?.trim() || "0.0.0.0",
     appUrl: process.env.APP_URL?.trim() || "http://localhost:3000",
     databaseUrl: process.env.DATABASE_URL?.trim() || "",
+    directUrl: process.env.DIRECT_URL?.trim() || "",
     dbPoolMax: Math.min(20, Math.max(1, intEnv("DB_POOL_MAX", 5))),
     dbSsl: boolEnv("DB_SSL", nodeEnv === "production"),
     jwtSecret:
       process.env.JWT_SECRET?.trim() ||
       (nodeEnv === "production" ? "" : "dev-only-insecure-secret-change-me-32chars"),
-    jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || "7d",
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || "15m",
+    jwtRefreshTtlDays: Math.min(90, Math.max(1, intEnv("JWT_REFRESH_TTL_DAYS", 14))),
     cookieSecure: boolEnv("COOKIE_SECURE", nodeEnv === "production"),
     shopAiKeyBaseUrl,
     shopAiKeyApiKey,
@@ -125,6 +136,8 @@ export function loadConfig(): AppConfig {
       5,
       Math.max(1, intEnv("AI_MAX_CONCURRENCY", shopAiKeyMaxConcurrency)),
     ),
+    aiMaxOutputTokens,
+    aiTemperature,
     aiFastMaxTokens: intEnv("AI_FAST_MAX_TOKENS", gradingMaxOutputTokens),
     aiDeepMaxTokens: intEnv("AI_DEEP_MAX_TOKENS", 850),
     aiExplainMaxTokens: intEnv("AI_EXPLAIN_MAX_TOKENS", 220),

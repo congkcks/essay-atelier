@@ -56,6 +56,7 @@ export function AnnotatedEssay({ content, spans, selectedId, onSelect }: Props) 
         key={sp.id}
         type="button"
         onClick={() => onSelect(sp.id)}
+        aria-pressed={isSelected}
         title={`Nhấn để xem sửa lỗi: ${sp.correction}`}
         className={`inline cursor-pointer rounded-xs px-0.5 text-left transition-all ${meta.markClass} ${
           isSelected ? "ring-2 ring-primary ring-offset-1" : "hover:opacity-85"
@@ -72,7 +73,7 @@ export function AnnotatedEssay({ content, spans, selectedId, onSelect }: Props) 
   }
 
   return (
-    <div className="whitespace-pre-wrap font-serif text-[17px] leading-[2.05rem] text-foreground">
+    <div className="whitespace-pre-wrap wrap-anywhere font-serif text-[17px] leading-[2.05rem] text-foreground">
       {nodes}
     </div>
   );

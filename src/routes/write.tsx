@@ -1,12 +1,17 @@
+import { IconTooltip } from "@/components/IconButton";
+import { promptHeading } from "@/lib/prompt-display";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  AlertTriangle,
   BookOpen,
   CheckCircle2,
   Clock,
   Loader2,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   Redo2,
@@ -17,16 +22,22 @@ import {
   Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { TaskFigure } from "@/components/TaskFigure";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import {
   ApiError,
   apiFetch,
+  apiStreamPost,
   ERROR_CODE_META,
   type LocalAnalysisResult,
+  type SubmissionRecord,
   type WritingPromptItem,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -37,26 +48,87 @@ export const Route = createFileRoute("/write")({
     promptId: typeof search["promptId"] === "string" ? search["promptId"] : undefined,
     fromSubmission:
       typeof search["fromSubmission"] === "string" ? search["fromSubmission"] : undefined,
+    task: typeof search["task"] === "string" ? search["task"] : undefined,
+    module: typeof search["module"] === "string" ? search["module"] : undefined,
+    mode: typeof search["mode"] === "string" ? search["mode"] : undefined,
+    continue: typeof search["continue"] === "string" ? search["continue"] : undefined,
   }),
   component: WritePage,
 });
 
 const STORAGE_PREFIX = "margin_draft_v1_";
 
+function findLatestLocalDraft(): { promptId: string; content: string; savedAt: number } | null {
+  try {
+    let best: { promptId: string; content: string; savedAt: number } | null = null;
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (!k || !k.startsWith(STORAGE_PREFIX)) continue;
+      const raw = window.localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as { content?: string; savedAt?: number };
+      if (!parsed.content?.trim()) continue;
+      const savedAt = Number(parsed.savedAt ?? 0);
+      if (!best || savedAt > best.savedAt) {
+        best = {
+          promptId: k.slice(STORAGE_PREFIX.length),
+          content: parsed.content,
+          savedAt,
+        };
+      }
+    }
+    return best;
+  } catch {
+    return null;
+  }
+}
+
 function WritePage() {
-  const { promptId: searchPromptId, fromSubmission } = Route.useSearch();
+  const {
+    promptId: searchPromptId,
+    fromSubmission,
+    task: searchTask,
+    module: searchModule,
+    mode: searchMode,
+    continue: continueFlag,
+  } = Route.useSearch();
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // Fetch default prompt list if promptId is not provided in URL
+  const isFreeMode = searchMode === "free";
+
+  // Continue latest draft if ?continue=1
+  const { data: latestDraftsData } = useQuery({
+    queryKey: ["drafts", "latest-continue", user?.id],
+    queryFn: () => apiFetch<{ items: Array<{ promptId: string }> }>("/api/drafts"),
+    enabled: Boolean(continueFlag === "1" && !searchPromptId && user),
+    staleTime: 10_000,
+  });
+
+  const localContinuePromptId =
+    continueFlag === "1" && !searchPromptId && typeof window !== "undefined"
+      ? findLatestLocalDraft()?.promptId
+      : undefined;
+
+  const resolvedContinueId = latestDraftsData?.items?.[0]?.promptId || localContinuePromptId;
+
+  // Fetch default prompt list filtered by task/module when promptId is not provided
+  const fallbackParams = new URLSearchParams({ limit: "6" });
+  if (searchTask) fallbackParams.set("task", searchTask);
+  if (searchModule) fallbackParams.set("examModule", searchModule);
+
   const { data: fallbackList } = useQuery({
-    queryKey: ["topics", "first"],
-    queryFn: () => apiFetch<{ items: WritingPromptItem[] }>("/api/topics?limit=6"),
-    enabled: !searchPromptId,
+    queryKey: ["topics", "first", fallbackParams.toString()],
+    queryFn: () =>
+      apiFetch<{ items: WritingPromptItem[] }>(`/api/topics?${fallbackParams.toString()}`),
+    enabled: !searchPromptId && !isFreeMode && !resolvedContinueId,
     staleTime: 120_000,
   });
 
-  const activePromptId = searchPromptId || fallbackList?.items?.[0]?.id || "";
+  const [freePromptId] = useState(() => `custom-free-${Date.now()}`);
+  const activePromptId = isFreeMode
+    ? freePromptId
+    : searchPromptId || resolvedContinueId || fallbackList?.items?.[0]?.id || "";
 
   const { data: promptData, isLoading: promptLoading } = useQuery({
     queryKey: ["topics", "detail", activePromptId, user?.id ?? "anon"],
@@ -71,10 +143,9 @@ function WritePage() {
           } | null;
         }
       >(`/api/topics/${activePromptId}`),
-    enabled: Boolean(activePromptId),
+    enabled: Boolean(activePromptId && !isFreeMode),
   });
 
-  // If revising from an existing submission
   const { data: parentSubData } = useQuery({
     queryKey: ["submissions", "parent", fromSubmission],
     queryFn: () =>
@@ -84,11 +155,19 @@ function WritePage() {
     enabled: Boolean(fromSubmission && user),
   });
 
+  const [customTitle, setCustomTitle] = useState("Bài viết tự do (Free Writing)");
+  const [customPromptText, setCustomPromptText] = useState(
+    "Write an essay discussing an issue or argument of your choice in academic English.",
+  );
+  const [customTask, setCustomTask] = useState<1 | 2>(2);
+
   const [content, setContent] = useState("");
   const [undoStack, setUndoStack] = useState<string[]>([]);
   const [redoStack, setRedoStack] = useState<string[]>([]);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
+  const [timerMode, setTimerMode] = useState<"exam" | "unlimited">("exam");
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [lastSavedLabel, setLastSavedLabel] = useState<string | null>(null);
   const [mode, setMode] = useState<"fast" | "deep">("fast");
@@ -107,13 +186,25 @@ function WritePage() {
   const [jobStatusText, setJobStatusText] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [lastSubmitMode, setLastSubmitMode] = useState<"local" | "fast" | "deep">("fast");
+  const [preliminaryScores, setPreliminaryScores] = useState<{
+    overall: number;
+    tr: number;
+    cc: number;
+    lr: number;
+    gra: number;
+    elapsedMs?: number;
+  } | null>(null);
+  const [streamStartAt, setStreamStartAt] = useState<number | null>(null);
+  const [streamSeconds, setStreamSeconds] = useState(0);
 
+  const submitLockRef = useRef(false);
   const initializedPromptRef = useRef<string | null>(null);
-  const dbSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [savingCloud, setSavingCloud] = useState(false);
+  const queryClient = useQueryClient();
 
-  // Restore draft (fromSubmission > DB draft > localStorage)
   useEffect(() => {
-    if (!activePromptId || !promptData) return;
+    if (!activePromptId || (!promptData && !isFreeMode)) return;
     const key = `${activePromptId}|${fromSubmission ?? ""}`;
     if (initializedPromptRef.current === key) return;
     initializedPromptRef.current = key;
@@ -135,7 +226,7 @@ function WritePage() {
       }
     }
 
-    const dbDraft = promptData.draft;
+    const dbDraft = promptData?.draft;
     if (dbDraft && dbDraft.content.trim()) {
       const dbTime = new Date(dbDraft.updatedAt).getTime();
       if (localDraft && localDraft.savedAt > dbTime && localDraft.content.trim()) {
@@ -152,11 +243,10 @@ function WritePage() {
       setElapsedSeconds(localDraft.elapsedSeconds || 0);
       setLastSavedLabel("Đã khôi phục bản nháp local");
     }
-  }, [activePromptId, promptData, parentSubData, fromSubmission]);
+  }, [activePromptId, promptData, parentSubData, fromSubmission, isFreeMode]);
 
-  // Restore active grading job on page reload (Branch 3 requirement)
   useEffect(() => {
-    if (!user || !activePromptId) return;
+    if (!user || !activePromptId || isFreeMode) return;
     apiFetch<{ items: Array<{ id: string; status: string }> }>(
       `/api/jobs/active?promptId=${encodeURIComponent(activePromptId)}`,
     )
@@ -168,13 +258,23 @@ function WritePage() {
         }
       })
       .catch(() => {});
-  }, [user, activePromptId]);
+  }, [user, activePromptId, isFreeMode]);
 
-  // Progressive polling when activeJobId is set
+  useEffect(() => {
+    if (!streamStartAt) {
+      setStreamSeconds(0);
+      return;
+    }
+    const id = setInterval(() => {
+      setStreamSeconds(Number(((Date.now() - streamStartAt) / 1000).toFixed(1)));
+    }, 100);
+    return () => clearInterval(id);
+  }, [streamStartAt]);
+
   useEffect(() => {
     if (!activeJobId) return;
     let cancelled = false;
-    let delay = 1200;
+    let delay = 650;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     const poll = async () => {
@@ -188,6 +288,7 @@ function WritePage() {
         if (st === "completed") {
           setActiveJobId(null);
           setJobStatusText(null);
+          setStreamStartAt(null);
           toast.success("Chấm bài hoàn tất!");
           void navigate({
             to: "/results/$submissionId",
@@ -198,6 +299,7 @@ function WritePage() {
         if (st === "failed" || st === "uncertain" || st === "cancelled") {
           setActiveJobId(null);
           setJobStatusText(null);
+          setStreamStartAt(null);
           setSubmitError(
             res.job.errorMessage || "Quá trình chấm bài gặp sự cố. Bạn có thể thử lại.",
           );
@@ -207,30 +309,28 @@ function WritePage() {
         setJobStatusText(
           st === "processing" ? "AI đang phân tích bài viết..." : "Đang xếp hàng xử lý...",
         );
-        delay = Math.min(4000, Math.round(delay * 1.35));
+        delay = Math.min(2000, Math.round(delay * 1.25));
         timer = setTimeout(poll, delay);
       } catch {
         if (!cancelled) {
-          timer = setTimeout(poll, 3000);
+          timer = setTimeout(poll, 1800);
         }
       }
     };
 
-    timer = setTimeout(poll, 900);
+    timer = setTimeout(poll, 650);
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
   }, [activeJobId, navigate]);
 
-  // Timer tick
   useEffect(() => {
     if (!timerRunning) return;
     const id = setInterval(() => setElapsedSeconds((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, [timerRunning]);
 
-  // Warn user before leaving with unsaved changes
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (isDirty) {
@@ -242,39 +342,56 @@ function WritePage() {
     return () => window.removeEventListener("beforeunload", handler);
   }, [isDirty]);
 
-  // Local immediate save + debounced DB sync
+  // LocalStorage-first autosave ONLY while typing (zero Supabase requests on keystroke!)
   const persistDraft = useCallback(
     (nextText: string, nextSecs: number) => {
       if (!activePromptId) return;
-      localStorage.setItem(
-        `${STORAGE_PREFIX}${activePromptId}`,
-        JSON.stringify({ content: nextText, elapsedSeconds: nextSecs, savedAt: Date.now() }),
-      );
-      setLastSavedLabel("Đã lưu local");
-
-      if (user) {
-        if (dbSyncTimerRef.current) clearTimeout(dbSyncTimerRef.current);
-        dbSyncTimerRef.current = setTimeout(() => {
-          apiFetch(`/api/drafts/${activePromptId}`, {
-            method: "PUT",
-            body: JSON.stringify({
-              content: nextText,
-              wordCount: countWords(nextText),
-              durationSeconds: nextSecs,
-            }),
-          })
-            .then(() => {
-              setIsDirty(false);
-              setLastSavedLabel("Đã đồng bộ tài khoản");
-            })
-            .catch(() => {});
-        }, 2000);
-      } else {
-        setIsDirty(false);
+      try {
+        localStorage.setItem(
+          `${STORAGE_PREFIX}${activePromptId}`,
+          JSON.stringify({ content: nextText, elapsedSeconds: nextSecs, savedAt: Date.now() }),
+        );
+        setLastSavedLabel("Đã lưu local");
+      } catch {
+        // Ignore storage quota errors
       }
+      setIsDirty(false);
     },
-    [activePromptId, user],
+    [activePromptId],
   );
+
+  // Explicit cloud save to Supabase only when user actively requests it
+  const handleExplicitCloudSave = async () => {
+    if (!activePromptId) return;
+    persistDraft(content, elapsedSeconds);
+    if (!user) {
+      toast.success("Đã lưu bản nháp vào trình duyệt (đăng nhập để đồng bộ lên tài khoản).");
+      return;
+    }
+    if (isFreeMode) {
+      toast.success("Đã lưu bản nháp vào trình duyệt.");
+      return;
+    }
+    setSavingCloud(true);
+    try {
+      await apiFetch(`/api/drafts/${activePromptId}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          content,
+          wordCount: countWords(content),
+          durationSeconds: elapsedSeconds,
+        }),
+      });
+      setLastSavedLabel("Đã lưu lên tài khoản");
+      toast.success("Đã lưu bản nháp lên tài khoản!");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Đã lưu local; chưa thể đồng bộ lên server.",
+      );
+    } finally {
+      setSavingCloud(false);
+    }
+  };
 
   const handleTextChange = (next: string) => {
     setUndoStack((prev) => [...prev.slice(-30), content]);
@@ -327,10 +444,9 @@ function WritePage() {
   };
 
   const handleLoadSample = async () => {
-    if (!activePromptId) return;
+    if (!activePromptId || isFreeMode) return;
     setSampleLoading(true);
     try {
-      // First check dataset samples (0 AI calls, works even without login)
       const ds = await apiFetch<{
         items: Array<{ essay: string; scores: { mean: number | null } }>;
       }>(`/api/topics/${activePromptId}/samples`);
@@ -371,114 +487,652 @@ function WritePage() {
       void navigate({ to: "/auth" });
       return;
     }
-    if (!activePromptId || isSubmitting || activeJobId) return;
+    if (!activePromptId || submitLockRef.current || isSubmitting || activeJobId) return;
 
-    setIsSubmitting(true);
-    setSubmitError(null);
-
-    try {
-      const res = await apiFetch<{
-        mode: string;
-        cacheHit: boolean;
-        deduplicated: boolean;
-        jobId?: string;
-        submissionId?: string;
-        submission?: { id: string };
-        localAnalysis: LocalAnalysisResult;
-      }>("/api/grading/submit", {
-        method: "POST",
-        body: JSON.stringify({
-          promptId: activePromptId,
-          content,
-          mode: submitMode,
-          durationSeconds: elapsedSeconds,
-          parentSubmissionId: fromSubmission,
-        }),
-      });
-
-      setLocalResult(res.localAnalysis);
-      setIsDirty(false);
-
-      if (res.submission && (res.cacheHit || submitMode === "local")) {
-        toast.success(
-          res.cacheHit
-            ? "Trùng bài đã chấm — trả kết quả từ cache (0 token AI)!"
-            : "Đã lưu kết quả phân tích cục bộ!",
-        );
-        void navigate({
-          to: "/results/$submissionId",
-          params: { submissionId: res.submission.id },
-        });
-        return;
-      }
-
-      if (res.jobId) {
-        setActiveJobId(res.jobId);
-        setJobStatusText(
-          res.deduplicated
-            ? "Bài viết này đang được xử lý (đã chống trùng lặp)..."
-            : "Đã gửi bài vào hàng đợi chấm AI...",
-        );
-      }
-    } catch (err) {
-      const msg = err instanceof ApiError ? err.message : "Không thể nộp bài. Vui lòng thử lại.";
+    // Fast client-side guard (<5ms): avoids firing doomed HTTP 400 requests and keeps essay intact
+    const currentWords = countWords(content);
+    if (!content.trim()) {
+      const msg = "Bài viết không được để trống. Hãy viết nội dung trước khi nộp chấm.";
       setSubmitError(msg);
       toast.error(msg);
+      return;
+    }
+    if (currentWords < 30) {
+      const msg = `Bài viết hiện có ${currentWords} từ, cần tối thiểu 30 từ để AI đánh giá chính xác.`;
+      setSubmitError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (currentWords > 1500) {
+      const msg = `Bài viết vượt quá giới hạn tối đa 1500 từ (hiện tại ${currentWords} từ).`;
+      setSubmitError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (isFreeMode && !customPromptText.trim()) {
+      const msg = "Vui lòng nhập đề bài cho chế độ Free Writing trước khi chấm.";
+      setSubmitError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    submitLockRef.current = true;
+    setLastSubmitMode(submitMode);
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setPreliminaryScores(null);
+    setStreamStartAt(Date.now());
+    setJobStatusText(
+      submitMode === "local"
+        ? "Đang phân tích và lưu bài viết..."
+        : "Đang kiểm tra dữ liệu và gửi bài tới AI...",
+    );
+
+    const payload = {
+      promptId: activePromptId,
+      content,
+      mode: submitMode,
+      durationSeconds: elapsedSeconds,
+      ...(fromSubmission?.trim() ? { parentSubmissionId: fromSubmission.trim() } : {}),
+      ...(isFreeMode
+        ? {
+            customPrompt: {
+              title: customTitle.trim() || "Bài viết tự do",
+              prompt: customPromptText.trim() || "Free writing essay",
+              task: customTask,
+              minWords: customTask === 1 ? 150 : 250,
+            },
+          }
+        : {}),
+    };
+
+    try {
+      let streamCompleted = false;
+      let streamJobId: string | null = null;
+      await apiStreamPost("/api/grading/submit-stream", payload, (event, data) => {
+        if (event === "job" && typeof data["jobId"] === "string") {
+          streamJobId = data["jobId"];
+        } else if (event === "progress") {
+          const label = typeof data["label"] === "string" ? data["label"] : null;
+          if (label) setJobStatusText(label);
+        } else if (event === "local_analysis" && data["localAnalysis"]) {
+          setLocalResult(data["localAnalysis"] as LocalAnalysisResult);
+        } else if (event === "preliminary_scores" && data["scores"]) {
+          const sc = data["scores"] as {
+            overall: number;
+            tr: number;
+            cc: number;
+            lr: number;
+            gra: number;
+          };
+          setPreliminaryScores({
+            ...sc,
+            elapsedMs: typeof data["elapsedMs"] === "number" ? data["elapsedMs"] : undefined,
+          });
+          setJobStatusText("Điểm Band tạm thời đã sẵn sàng — đang hoàn tất nhận xét chi tiết...");
+        } else if (event === "deduplicated" && typeof data["jobId"] === "string") {
+          streamCompleted = true;
+          setActiveJobId(data["jobId"]);
+          setJobStatusText("Bài viết này đang được xử lý (đang đồng bộ tiến trình hiện có)...");
+        } else if (event === "completed" && data["submission"]) {
+          streamCompleted = true;
+          const sub = data["submission"] as SubmissionRecord;
+          setIsDirty(false);
+          setStreamStartAt(null);
+          setJobStatusText(null);
+          // Pre-populate result query cache so /results/$submissionId renders instantaneously (0ms)
+          queryClient.setQueryData(["submission", sub.id], {
+            submission: sub,
+            prompt: data["prompt"] ?? promptData ?? null,
+            revisions: Array.isArray(data["revisions"]) ? data["revisions"] : [],
+          });
+          const elapsedSec =
+            typeof data["elapsedMs"] === "number" ? (data["elapsedMs"] / 1000).toFixed(1) : null;
+          toast.success(
+            data["cacheHit"]
+              ? "Trùng bài đã chấm — trả kết quả từ cache (0 token AI)!"
+              : submitMode === "local"
+                ? "Đã lưu kết quả phân tích cục bộ!"
+                : elapsedSec
+                  ? `Chấm bài hoàn tất trong ${elapsedSec}s!`
+                  : "Chấm bài hoàn tất!",
+          );
+          void navigate({
+            to: "/results/$submissionId",
+            params: { submissionId: sub.id },
+          });
+        } else if (event === "error") {
+          const msg =
+            typeof data["message"] === "string"
+              ? data["message"]
+              : "Quá trình chấm bài gặp sự cố. Bạn có thể thử lại.";
+          throw new ApiError(
+            typeof data["status"] === "number" ? data["status"] : 500,
+            msg,
+            typeof data["code"] === "string" ? data["code"] : undefined,
+            data,
+          );
+        }
+      });
+
+      if (!streamCompleted) {
+        if (streamJobId) {
+          // Stream disconnected early after backend job was created -> recover existing job cleanly
+          setActiveJobId(streamJobId);
+          setJobStatusText("Mất kết nối luồng — đang tự động lấy lại kết quả bài chấm hiện có...");
+          return;
+        }
+        throw new Error("Luồng phản hồi kết thúc trước khi nhận được kết quả chấm bài.");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Không thể nộp bài. Vui lòng thử lại.";
+      setSubmitError(msg);
+      setJobStatusText(null);
+      setStreamStartAt(null);
+      toast.error(msg);
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   const words = countWords(content);
-  const minWords = promptData?.minWords ?? 250;
-  const targetSecs = (promptData?.timeLimitMinutes ?? 40) * 60;
-  const remainingSecs = targetSecs - elapsedSeconds;
+  const minWords = isFreeMode
+    ? customTask === 1
+      ? 150
+      : 250
+    : (promptData?.minWords ?? (promptData?.task === 1 ? 150 : 250));
+  const targetSecs =
+    (isFreeMode ? (customTask === 1 ? 20 : 40) : (promptData?.timeLimitMinutes ?? 40)) * 60;
+  const displayClockSecs = timerMode === "exam" ? targetSecs - elapsedSeconds : elapsedSeconds;
+  const belowRecommended = words > 0 && words < minWords;
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      {/* Top Workspace Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b hairline pb-4">
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/topics">Đổi đề bài</Link>
-          </Button>
-          {promptData && (
+  const promptPane = (
+    <div className="space-y-4">
+      {isFreeMode ? (
+        <Card className="bg-paper">
+          <CardHeader className="pb-3">
+            <span className="eyebrow">Chế độ tự do · Free Writing</span>
+            <CardTitle className="font-serif text-xl">Tự nhập đề bài hoặc chủ đề</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="font-mono">
-                Task {promptData.task}
-              </Badge>
-              <span className="font-serif text-base font-semibold hidden sm:inline">
-                {promptData.topic}
+              <Button
+                type="button"
+                size="sm"
+                variant={customTask === 1 ? "default" : "outline"}
+                onClick={() => setCustomTask(1)}
+              >
+                Task 1 (≥150 từ)
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={customTask === 2 ? "default" : "outline"}
+                onClick={() => setCustomTask(2)}
+              >
+                Task 2 (≥250 từ)
+              </Button>
+            </div>
+            <Input
+              value={customTitle}
+              onChange={(e) => setCustomTitle(e.target.value)}
+              placeholder="Tiêu đề ngắn..."
+              className="bg-background"
+            />
+            <Textarea
+              rows={5}
+              value={customPromptText}
+              onChange={(e) => setCustomPromptText(e.target.value)}
+              placeholder="Nhập đề bài tiếng Anh của bạn..."
+              className="bg-background"
+            />
+          </CardContent>
+        </Card>
+      ) : promptLoading ? (
+        <Skeleton className="h-64 w-full rounded-lg" />
+      ) : promptData ? (
+        <Card className="bg-paper">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="eyebrow">
+                {promptData.examModule} · {promptData.questionType}
               </span>
+              <Badge variant="outline" className="font-mono text-[11px]">
+                {promptData.cefrLevel}
+              </Badge>
+            </div>
+            <CardTitle className="font-serif text-xl">{promptHeading(promptData)}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            <p className="leading-relaxed text-foreground whitespace-pre-line">
+              {promptData.prompt}
+            </p>
+
+            {promptData.bulletPoints && promptData.bulletPoints.length > 0 && (
+              <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                {promptData.bulletPoints.map((bp, i) => (
+                  <li key={i}>{bp}</li>
+                ))}
+              </ul>
+            )}
+
+            {promptData.figure && (
+              <TaskFigure figure={promptData.figure} topic={promptData.topic} />
+            )}
+
+            {promptData.hintVi && (
+              <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs leading-relaxed">
+                <span className="font-semibold text-primary">Gợi ý: </span>
+                {promptData.hintVi}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2 pt-2 border-t hairline">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs"
+                disabled={sampleLoading}
+                onClick={() => void handleLoadSample()}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                {sampleLoading ? "Đang tải..." : "Xem bài mẫu tham khảo"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="bg-paper">
+          <CardContent className="p-6 text-sm text-muted-foreground">
+            Chưa có đề bài khả dụng. Hãy chọn đề bài từ thư viện.
+          </CardContent>
+        </Card>
+      )}
+
+      {sampleEssay && (
+        <Card className="bg-paper">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-semibold">
+                Bài mẫu ({sampleEssay.source === "dataset" ? "Từ dataset" : "AI / Cache"})
+              </CardTitle>
+              {sampleEssay.criterionMean && (
+                <Badge variant="secondary" className="font-mono text-xs">
+                  Mean: {sampleEssay.criterionMean}
+                </Badge>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className="max-h-60 overflow-y-auto whitespace-pre-wrap font-serif text-sm leading-relaxed text-muted-foreground">
+              {sampleEssay.essay}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {localResult && (
+        <Card className="bg-paper">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-semibold">Phân tích bài viết</CardTitle>
+              <Badge variant="outline" className="font-mono text-xs">
+                {localResult.issues.length} gợi ý
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3 text-xs">
+            <div className="grid grid-cols-3 gap-2 text-center font-mono">
+              <div className="rounded border bg-background p-2">
+                <span className="block text-[10px] text-muted-foreground">Số câu</span>
+                <span className="font-semibold">{localResult.sentenceCount}</span>
+              </div>
+              <div className="rounded border bg-background p-2">
+                <span className="block text-[10px] text-muted-foreground">TB từ/câu</span>
+                <span className="font-semibold">{localResult.avgSentenceLength}</span>
+              </div>
+              <div className="rounded border bg-background p-2">
+                <span className="block text-[10px] text-muted-foreground">Đa dạng từ</span>
+                <span className="font-semibold">{localResult.lexicalDiversity}</span>
+              </div>
+            </div>
+
+            {localResult.repeatedWords.length > 0 && (
+              <div>
+                <span className="font-semibold text-foreground">Từ lặp nhiều: </span>
+                <span className="text-muted-foreground">
+                  {localResult.repeatedWords.map((r) => `${r.word} (${r.count})`).join(", ")}
+                </span>
+              </div>
+            )}
+
+            {localResult.issues.length > 0 ? (
+              <div className="space-y-2 max-h-56 overflow-y-auto">
+                {localResult.issues.map((iss) => (
+                  <div key={iss.id} className="rounded border bg-background p-2.5 space-y-1">
+                    <div className="flex items-center justify-between">
+                      <Badge
+                        variant="outline"
+                        className={`text-[10px] ${ERROR_CODE_META[iss.code].badgeClass}`}
+                      >
+                        {ERROR_CODE_META[iss.code].label}
+                      </Badge>
+                      <span className="text-[10px] text-muted-foreground">{iss.source}</span>
+                    </div>
+                    <p className="font-mono">
+                      <span className="line-through text-destructive">{iss.original}</span> →{" "}
+                      <span className="font-semibold text-success">{iss.correction}</span>
+                    </p>
+                    <p className="text-muted-foreground">{iss.explanationVi}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="flex items-center gap-1.5 text-success">
+                <CheckCircle2 className="h-4 w-4" /> Không phát hiện lỗi quy tắc cơ bản.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+
+  const editorPane = (
+    <div className="flex h-full min-w-0 flex-1 flex-col rounded-xl border bg-paper p-4 paper-shadow sm:p-6">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b hairline pb-3">
+        <div className="flex items-center gap-1">
+          <IconTooltip label="Hoàn tác">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={undoStack.length === 0}
+              onClick={handleUndo}
+              title="Hoàn tác"
+              aria-label="Hoàn tác"
+            >
+              <Undo2 className="h-4 w-4" />
+            </Button>
+          </IconTooltip>
+          <IconTooltip label="Làm lại">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={redoStack.length === 0}
+              onClick={handleRedo}
+              title="Làm lại"
+              aria-label="Làm lại"
+            >
+              <Redo2 className="h-4 w-4" />
+            </Button>
+          </IconTooltip>
+          <IconTooltip label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsFullscreen((v) => !v)}
+              title={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+              aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </Button>
+          </IconTooltip>
+        </div>
+
+        <label className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          Chế độ AI
+          <select
+            value={mode}
+            onChange={(e) => setMode(e.target.value as "fast" | "deep")}
+            disabled={Boolean(activeJobId || isSubmitting)}
+            className="h-8 max-w-full rounded-md border bg-background px-2.5 text-xs font-medium"
+          >
+            <option value="fast">Chấm nhanh</option>
+            <option value="deep">Phân tích chuyên sâu</option>
+          </select>
+        </label>
+      </div>
+
+      {belowRecommended && (
+        <div className="mb-3 flex items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>
+            Bài viết hiện có <strong>{words} từ</strong>, ngắn hơn mức khuyến nghị IELTS (
+            <strong>{minWords} từ</strong>). Bạn vẫn có thể nộp bài (tối thiểu 30 từ), nhưng điểm
+            Task Achievement/Response có thể bị ảnh hưởng.
+          </span>
+        </div>
+      )}
+
+      <textarea
+        aria-label="Khung soạn thảo bài viết tiếng Anh"
+        value={content}
+        onChange={(e) => handleTextChange(e.target.value)}
+        placeholder="Bắt đầu viết bài tiếng Anh tại đây…"
+        spellCheck={false}
+        className="min-h-[280px] w-full flex-1 resize-y bg-transparent font-serif text-[17px] editor-lines text-foreground placeholder:text-muted-foreground/60 sm:min-h-[420px]"
+      />
+
+      {submitError && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{submitError}</span>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 border-destructive/40 bg-background text-xs text-foreground hover:bg-destructive/10"
+            disabled={isSubmitting || Boolean(activeJobId)}
+            onClick={() => void handleSubmit(lastSubmitMode)}
+          >
+            Thử lại
+          </Button>
+        </div>
+      )}
+
+      {(isSubmitting || activeJobId) && jobStatusText && (
+        <div className="mt-3 space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-xs">
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-primary font-medium">
+              <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+              <span>{jobStatusText}</span>
+            </div>
+            <span className="font-mono text-[11px] text-muted-foreground">
+              {streamSeconds > 0 ? `${streamSeconds.toFixed(1)}s` : "Đang kết nối..."}
+            </span>
+          </div>
+
+          {preliminaryScores ? (
+            <div className="space-y-1.5 pt-1">
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                <div className="col-span-4 sm:col-span-1 rounded-md bg-primary px-2.5 py-2 text-primary-foreground text-center">
+                  <span className="block text-[10px] uppercase opacity-80">Band (Tạm thời)</span>
+                  <span className="font-mono text-lg font-semibold">
+                    {preliminaryScores.overall.toFixed(1)}
+                  </span>
+                </div>
+                {[
+                  { label: promptData?.task === 1 ? "TA" : "TR", val: preliminaryScores.tr },
+                  { label: "CC", val: preliminaryScores.cc },
+                  { label: "LR", val: preliminaryScores.lr },
+                  { label: "GRA", val: preliminaryScores.gra },
+                ].map((s) => (
+                  <div
+                    key={s.label}
+                    className="rounded-md border bg-background px-2.5 py-2 text-center"
+                  >
+                    <span className="block text-[10px] text-muted-foreground">{s.label}</span>
+                    <span className="font-mono text-base font-semibold text-primary">
+                      {s.val.toFixed(1)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Điểm có thể thay đổi khi phần nhận xét hoàn tất.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-12 w-full rounded-md" />
+              ))}
             </div>
           )}
         </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t hairline pt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={localLoading || !content.trim()}
+            onClick={() => void handleLocalCheck()}
+            className="gap-1.5"
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            {localLoading ? "Đang kiểm tra..." : "Kiểm tra nhanh (Miễn phí)"}
+          </Button>
+
+          {user && !isFreeMode && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={savingCloud || !content.trim()}
+              onClick={() => void handleExplicitCloudSave()}
+              className="gap-1.5"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {savingCloud ? "Đang lưu..." : "Lưu nháp lên tài khoản"}
+            </Button>
+          )}
+
+          {user && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isSubmitting || Boolean(activeJobId) || !content.trim()}
+              onClick={() => void handleSubmit("local")}
+            >
+              Lưu bài (0 AI)
+            </Button>
+          )}
+        </div>
+
+        <Button
+          type="button"
+          size="lg"
+          disabled={isSubmitting || Boolean(activeJobId) || !activePromptId}
+          onClick={() => void handleSubmit(mode)}
+          className="gap-2"
+        >
+          {isSubmitting || activeJobId ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Đang chấm bài...
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-4 w-4" />
+              {mode === "deep" ? "Chấm chuyên sâu AI" : "Chấm bài AI"}
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-50 overflow-y-auto bg-background px-4 py-4 sm:px-6"
+          : "mx-auto max-w-7xl px-4 py-6 sm:px-6"
+      }
+    >
+      {/* Top Workspace Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b hairline pb-4">
+        <div className="min-w-0 space-y-2">
+          <h1 className="font-serif text-base font-semibold">
+            {isFreeMode
+              ? "Viết tự do"
+              : promptData
+                ? promptHeading(promptData)
+                : "Phòng luyện viết"}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/topics">Đổi đề bài</Link>
+            </Button>
+            {!isFreeMode && (
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/write" search={{ mode: "free" }}>
+                  Viết tự do
+                </Link>
+              </Button>
+            )}
+          </div>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Chế độ đồng hồ"
+            value={timerMode}
+            onChange={(e) => setTimerMode(e.target.value as "exam" | "unlimited")}
+            className="h-8 rounded-md border bg-paper px-2 text-xs"
+          >
+            <option value="exam">Mô phỏng thi ({Math.round(targetSecs / 60)}p)</option>
+            <option value="unlimited">Luyện tập không giới hạn</option>
+          </select>
+
           <div className="flex items-center gap-1.5 rounded-md border bg-paper px-3 py-1 font-mono text-xs">
             <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className={remainingSecs < 0 ? "text-destructive font-semibold" : ""}>
-              {formatClock(remainingSecs)}
+            <span
+              className={
+                timerMode === "exam" && displayClockSecs < 0 ? "text-destructive font-semibold" : ""
+              }
+            >
+              {formatClock(displayClockSecs)}
             </span>
-            <button
-              type="button"
-              onClick={() => setTimerRunning((v) => !v)}
-              className="ml-1 text-primary hover:opacity-80"
-              title={timerRunning ? "Tạm dừng đồng hồ" : "Chạy đồng hồ"}
-            >
-              {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTimerRunning(false);
-                setElapsedSeconds(0);
-              }}
-              className="text-muted-foreground hover:text-foreground"
-              title="Đặt lại đồng hồ"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
+            <IconTooltip label={timerRunning ? "Tạm dừng đồng hồ" : "Chạy đồng hồ"}>
+              <button
+                type="button"
+                onClick={() => setTimerRunning((v) => !v)}
+                className="ml-1 grid size-8 place-items-center rounded-md text-primary hover:bg-secondary"
+                title={timerRunning ? "Tạm dừng đồng hồ" : "Chạy đồng hồ"}
+                aria-label={timerRunning ? "Tạm dừng đồng hồ" : "Chạy đồng hồ"}
+              >
+                {timerRunning ? (
+                  <Pause className="h-3.5 w-3.5" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </IconTooltip>
+            <IconTooltip label={"Đặt lại đồng hồ"}>
+              <button
+                type="button"
+                onClick={() => {
+                  setTimerRunning(false);
+                  setElapsedSeconds(0);
+                }}
+                className="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-secondary"
+                title="Đặt lại đồng hồ"
+                aria-label="Đặt lại đồng hồ"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </IconTooltip>
           </div>
 
           <div className="rounded-md border bg-paper px-3 py-1 font-mono text-xs">
@@ -496,281 +1150,29 @@ function WritePage() {
         </div>
       </div>
 
-      {/* Main Split Atelier */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        {/* Left: Prompt + Chart + Local Check + Sample */}
-        <div className="lg:col-span-5 space-y-4">
-          {promptLoading ? (
-            <Skeleton className="h-64 w-full rounded-lg" />
-          ) : promptData ? (
-            <Card className="bg-paper">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="eyebrow">
-                    {promptData.examModule} · {promptData.questionType}
-                  </span>
-                  <Badge variant="outline" className="font-mono text-[11px]">
-                    {promptData.cefrLevel}
-                  </Badge>
-                </div>
-                <CardTitle className="font-serif text-xl">{promptData.topic}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4 text-sm">
-                <p className="leading-relaxed text-foreground">{promptData.prompt}</p>
+      {/* Desktop: Resizable Split Pane */}
+      <div className="mt-6 hidden lg:block">
+        <ResizablePanelGroup orientation="horizontal" className="min-h-[620px] gap-4">
+          <ResizablePanel defaultSize={42} minSize={28}>
+            <div className="pr-2 h-full overflow-y-auto">{promptPane}</div>
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize={58} minSize={35}>
+            <div className="pl-2 h-full">{editorPane}</div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </div>
 
-                {promptData.bulletPoints && promptData.bulletPoints.length > 0 && (
-                  <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                    {promptData.bulletPoints.map((bp, i) => (
-                      <li key={i}>{bp}</li>
-                    ))}
-                  </ul>
-                )}
-
-                {promptData.figure && (
-                  <TaskFigure figure={promptData.figure} topic={promptData.topic} />
-                )}
-
-                {promptData.hintVi && (
-                  <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs leading-relaxed">
-                    <span className="font-semibold text-primary">Gợi ý: </span>
-                    {promptData.hintVi}
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-2 pt-2 border-t hairline">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 text-xs"
-                    disabled={sampleLoading}
-                    onClick={() => void handleLoadSample()}
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {sampleLoading ? "Đang tải..." : "Xem bài mẫu tham khảo"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="bg-paper">
-              <CardContent className="p-6 text-sm text-muted-foreground">
-                Chưa có đề bài khả dụng. Hãy chọn đề bài từ thư viện hoặc kiểm tra kết nối dữ liệu.
-              </CardContent>
-            </Card>
-          )}
-
-          {sampleEssay && (
-            <Card className="bg-paper">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-semibold">
-                    Bài mẫu ({sampleEssay.source === "dataset" ? "Từ dataset" : "AI / Cache"})
-                  </CardTitle>
-                  {sampleEssay.criterionMean && (
-                    <Badge variant="secondary" className="font-mono text-xs">
-                      Mean: {sampleEssay.criterionMean}
-                    </Badge>
-                  )}
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="max-h-60 overflow-y-auto whitespace-pre-wrap font-serif text-sm leading-relaxed text-muted-foreground">
-                  {sampleEssay.essay}
-                </p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Local Analysis Panel */}
-          {localResult && (
-            <Card className="bg-paper">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-semibold">
-                    Phân tích cục bộ (0 token AI)
-                  </CardTitle>
-                  <Badge variant="outline" className="font-mono text-xs">
-                    {localResult.issues.length} gợi ý
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3 text-xs">
-                <div className="grid grid-cols-3 gap-2 text-center font-mono">
-                  <div className="rounded border bg-background p-2">
-                    <span className="block text-[10px] text-muted-foreground">Số câu</span>
-                    <span className="font-semibold">{localResult.sentenceCount}</span>
-                  </div>
-                  <div className="rounded border bg-background p-2">
-                    <span className="block text-[10px] text-muted-foreground">TB từ/câu</span>
-                    <span className="font-semibold">{localResult.avgSentenceLength}</span>
-                  </div>
-                  <div className="rounded border bg-background p-2">
-                    <span className="block text-[10px] text-muted-foreground">Đa dạng từ</span>
-                    <span className="font-semibold">{localResult.lexicalDiversity}</span>
-                  </div>
-                </div>
-
-                {localResult.repeatedWords.length > 0 && (
-                  <div>
-                    <span className="font-semibold text-foreground">Từ lặp nhiều: </span>
-                    <span className="text-muted-foreground">
-                      {localResult.repeatedWords.map((r) => `${r.word} (${r.count})`).join(", ")}
-                    </span>
-                  </div>
-                )}
-
-                {localResult.issues.length > 0 ? (
-                  <div className="space-y-2 max-h-56 overflow-y-auto">
-                    {localResult.issues.map((iss) => (
-                      <div key={iss.id} className="rounded border bg-background p-2.5 space-y-1">
-                        <div className="flex items-center justify-between">
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] ${ERROR_CODE_META[iss.code].badgeClass}`}
-                          >
-                            {ERROR_CODE_META[iss.code].label}
-                          </Badge>
-                          <span className="text-[10px] text-muted-foreground">{iss.source}</span>
-                        </div>
-                        <p className="font-mono">
-                          <span className="line-through text-destructive">{iss.original}</span> →{" "}
-                          <span className="font-semibold text-success">{iss.correction}</span>
-                        </p>
-                        <p className="text-muted-foreground">{iss.explanationVi}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="flex items-center gap-1.5 text-success">
-                    <CheckCircle2 className="h-4 w-4" /> Không phát hiện lỗi quy tắc cơ bản.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </div>
-
-        {/* Right: Lined Paper Editor & Actions */}
-        <div className="lg:col-span-7 flex flex-col">
-          <div className="flex-1 rounded-xl border bg-paper p-4 sm:p-6 paper-shadow flex flex-col">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b hairline pb-3">
-              <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={undoStack.length === 0}
-                  onClick={handleUndo}
-                  title="Hoàn tác"
-                >
-                  <Undo2 className="h-4 w-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={redoStack.length === 0}
-                  onClick={handleRedo}
-                  title="Làm lại"
-                >
-                  <Redo2 className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <label className="text-xs text-muted-foreground" htmlFor="grading-mode-select">
-                  Chế độ AI:
-                </label>
-                <select
-                  id="grading-mode-select"
-                  value={mode}
-                  onChange={(e) => setMode(e.target.value as "fast" | "deep")}
-                  disabled={Boolean(activeJobId || isSubmitting)}
-                  className="h-8 rounded-md border bg-background px-2.5 text-xs font-medium"
-                >
-                  <option value="fast">Chấm nhanh (Mặc định · Tiết kiệm token)</option>
-                  <option value="deep">Phân tích chuyên sâu (Theo yêu cầu)</option>
-                </select>
-              </div>
-            </div>
-
-            <textarea
-              aria-label="Khung soạn thảo bài viết tiếng Anh"
-              value={content}
-              onChange={(e) => handleTextChange(e.target.value)}
-              placeholder="Bắt đầu viết bài luận tiếng Anh của bạn tại đây... (Hệ thống tự động lưu bản nháp và không gọi AI khi bạn đang gõ)"
-              spellCheck={false}
-              className="min-h-[420px] flex-1 w-full resize-y bg-transparent font-serif text-[17px] editor-lines text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
-            />
-
-            {submitError && (
-              <div className="mt-3 flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{submitError}</span>
-              </div>
-            )}
-
-            {activeJobId && jobStatusText && (
-              <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary/5 p-3 text-xs">
-                <div className="flex items-center gap-2 text-primary font-medium">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{jobStatusText}</span>
-                </div>
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  Nút chấm đang khóa để chống gửi trùng
-                </span>
-              </div>
-            )}
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t hairline pt-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={localLoading || !content.trim()}
-                  onClick={() => void handleLocalCheck()}
-                  className="gap-1.5"
-                >
-                  <Wand2 className="h-3.5 w-3.5" />
-                  {localLoading ? "Đang kiểm tra..." : "Kiểm tra nhanh (Miễn phí)"}
-                </Button>
-
-                {user && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={isSubmitting || Boolean(activeJobId) || !content.trim()}
-                    onClick={() => void handleSubmit("local")}
-                  >
-                    Lưu không dùng AI
-                  </Button>
-                )}
-              </div>
-
-              <Button
-                type="button"
-                size="lg"
-                disabled={isSubmitting || Boolean(activeJobId) || !activePromptId}
-                onClick={() => void handleSubmit(mode)}
-                className="gap-2"
-              >
-                {isSubmitting || activeJobId ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Đang chấm bài...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4" />
-                    {mode === "deep" ? "Chấm chuyên sâu AI" : "Chấm bài AI"}
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
+      {/* Mobile: Tabbed Layout */}
+      <div className="mt-5 lg:hidden">
+        <Tabs defaultValue="write">
+          <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsTrigger value="prompt">Đề bài &amp; Gợi ý</TabsTrigger>
+            <TabsTrigger value="write">Viết bài ({words} từ)</TabsTrigger>
+          </TabsList>
+          <TabsContent value="prompt">{promptPane}</TabsContent>
+          <TabsContent value="write">{editorPane}</TabsContent>
+        </Tabs>
       </div>
     </div>
   );

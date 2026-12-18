@@ -1,0 +1,3296 @@
+[
+  {
+    "id": "task2-c30b4f9a98d872ed",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "technology",
+    "title": "Standardised chargers and spare parts",
+    "prompt": "Manufacturers often use different chargers and spare parts for similar products. Why are common standards not used more widely, and what could encourage manufacturers to adopt them?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "causes-solutions",
+      "standardised chargers and spare parts"
+    ],
+    "sourcePromptGroup": "b01",
+    "topic": "standardised chargers and spare parts"
+  },
+  {
+    "id": "task2-315924a639c07ecf",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "technology",
+    "title": "Image provenance and editing labels online",
+    "prompt": "Internet platforms should clearly show where images came from and whether they have been substantially edited. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "opinion",
+      "image provenance and editing labels online"
+    ],
+    "sourcePromptGroup": "b36",
+    "topic": "image provenance and editing labels online"
+  },
+  {
+    "id": "task2-537acf52ebcb4f53",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "technology",
+    "title": "Refundable deposits for online delivery packaging",
+    "prompt": "Some online retailers ask customers to pay a refundable deposit for reusable delivery packaging, which is returned after the packaging is sent back. Do the advantages of this system outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "advantages-disadvantages",
+      "refundable deposits for online delivery packaging"
+    ],
+    "sourcePromptGroup": "b09",
+    "topic": "refundable deposits for online delivery packaging"
+  },
+  {
+    "id": "task2-d13d9c2fd20560ac",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "culture",
+    "title": "New uses for historic buildings",
+    "prompt": "Historic buildings are sometimes adapted for new uses, such as homes, workplaces or community facilities, instead of being kept only as monuments. Do the advantages of this approach outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "advantages-disadvantages",
+      "new uses for historic buildings"
+    ],
+    "sourcePromptGroup": "c34",
+    "topic": "new uses for historic buildings"
+  },
+  {
+    "id": "task2-406086ad6b7c6ad6",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "education",
+    "title": "Paid study leave for adult employees beyond current job needs",
+    "prompt": "Employers should give adult employees paid time away from work to study, even when the course is not directly related to their current job. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "opinion",
+      "paid study leave for adult employees beyond current job needs"
+    ],
+    "sourcePromptGroup": "a02",
+    "topic": "paid study leave for adult employees beyond current job needs"
+  },
+  {
+    "id": "task2-125865526cf9b1b8",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "culture",
+    "title": "Preserving family languages across generations",
+    "prompt": "In some families, children become unable to speak the language used by their grandparents. Why does this happen, and what can families do to keep this language in use across generations?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "causes-solutions",
+      "preserving family languages across generations"
+    ],
+    "sourcePromptGroup": "c22",
+    "topic": "preserving family languages across generations"
+  },
+  {
+    "id": "task2-52fbe186eaeb1031",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "family",
+    "title": "Public sharing and private family photo collections",
+    "prompt": "Many families share personal photographs on public social media pages rather than keeping them in private digital collections. Why do they choose public sharing? Should private storage be the default for family photographs?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "two-part",
+      "public sharing and private family photo collections"
+    ],
+    "sourcePromptGroup": "c39",
+    "topic": "public sharing and private family photo collections"
+  },
+  {
+    "id": "task2-6340e79e4e369ef9",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "technology",
+    "title": "Non-digital access to essential services",
+    "prompt": "Banks, utilities and public services increasingly require customers to complete essential transactions online. What difficulties can this create, and should these organisations be required to provide a non-digital alternative?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "two-part",
+      "non-digital access to essential services"
+    ],
+    "sourcePromptGroup": "b04",
+    "topic": "non-digital access to essential services"
+  },
+  {
+    "id": "task2-eaa0b42726a0f2e9",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "economy",
+    "title": "Renting rarely used equipment",
+    "prompt": "Some consumers now rent tools and other equipment that they use only occasionally instead of buying them. Why is this becoming more common, and should local authorities encourage this practice?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "economy",
+      "two-part",
+      "renting rarely used equipment"
+    ],
+    "sourcePromptGroup": "a03",
+    "topic": "renting rarely used equipment"
+  },
+  {
+    "id": "task2-9a5a4ba8f430ce15",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "government",
+    "title": "Citizens selected by lottery to advise local councils",
+    "prompt": "Some local councils appoint groups of citizens by lottery to advise them on important decisions. Do the advantages of this approach outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "government",
+      "advantages-disadvantages",
+      "citizens selected by lottery to advise local councils"
+    ],
+    "sourcePromptGroup": "a21",
+    "topic": "citizens selected by lottery to advise local councils"
+  },
+  {
+    "id": "task2-c787b7ebedfa603f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "work",
+    "title": "Rural travelling public-service teams versus permanent offices",
+    "prompt": "Some people believe rural communities should share travelling public-service teams that visit on scheduled days. Others favour permanent local offices, even where the population is small. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "discussion",
+      "rural travelling public-service teams versus permanent offices"
+    ],
+    "sourcePromptGroup": "a20",
+    "topic": "rural travelling public-service teams versus permanent offices"
+  },
+  {
+    "id": "task2-b2c2447f8c7d8ec7",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "technology",
+    "title": "Chronological social media feeds by default",
+    "prompt": "Social media platforms should show posts in chronological order by default, while allowing users to choose a personalised order if they prefer. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "opinion",
+      "chronological social media feeds by default"
+    ],
+    "sourcePromptGroup": "b16",
+    "topic": "chronological social media feeds by default"
+  },
+  {
+    "id": "task2-6ef29809e8c4efa6",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Space for independent shops in new housing developments",
+    "prompt": "Large new housing developments should be required to reserve space for small independent shops. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "space for independent shops in new housing developments"
+    ],
+    "sourcePromptGroup": "a27",
+    "topic": "space for independent shops in new housing developments"
+  },
+  {
+    "id": "task2-f359db36bb515fd2",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "society",
+    "title": "Redistributing usable objects before rubbish collection",
+    "prompt": "Many usable household objects are thrown away during rubbish collections. Why does this happen, and how could neighbourhood schemes help these objects find new users before collection day?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "causes-solutions",
+      "redistributing usable objects before rubbish collection"
+    ],
+    "sourcePromptGroup": "b01",
+    "topic": "redistributing usable objects before rubbish collection"
+  },
+  {
+    "id": "task2-3b5fb040f07c598a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "family",
+    "title": "Household incentives for off-peak electricity use",
+    "prompt": "Electricity suppliers increasingly offer households financial incentives to use appliances at quieter times of day. Do the advantages of this approach outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "advantages-disadvantages",
+      "household incentives for off-peak electricity use"
+    ],
+    "sourcePromptGroup": "b24",
+    "topic": "household incentives for off-peak electricity use"
+  },
+  {
+    "id": "task2-64c8dab5a7092aff",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "environment",
+    "title": "Saving street-lighting energy while preserving safety",
+    "prompt": "Why do some residents oppose reducing street lighting late at night, and how can cities save lighting energy without making streets less safe?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "environment",
+      "causes-solutions",
+      "saving street-lighting energy while preserving safety"
+    ],
+    "sourcePromptGroup": "b15",
+    "topic": "saving street-lighting energy while preserving safety"
+  },
+  {
+    "id": "task2-a481a54c384ce1d4",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Computer activity monitoring as a measure of productivity",
+    "prompt": "Some employers use records of employees’ computer activity to measure productivity. To what extent do you think this is an effective way to assess work?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "computer activity monitoring as a measure of productivity"
+    ],
+    "sourcePromptGroup": "a28",
+    "topic": "computer activity monitoring as a measure of productivity"
+  },
+  {
+    "id": "task2-b053fd92f5fff301",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "education",
+    "title": "Older pupils tutoring younger pupils at school",
+    "prompt": "Some schools ask older pupils to tutor younger pupils during the school day. Do the advantages of this practice outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "advantages-disadvantages",
+      "older pupils tutoring younger pupils at school"
+    ],
+    "sourcePromptGroup": "a26",
+    "topic": "older pupils tutoring younger pupils at school"
+  },
+  {
+    "id": "task2-a28eec0e9870fc64",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "economy",
+    "title": "Rent limits and new rental housing supply",
+    "prompt": "Some cities limit increases in rent for tenants who already occupy a home. How can this policy benefit existing tenants? What problems might it create for the supply of new rental homes?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "economy",
+      "two-part",
+      "rent limits and new rental housing supply"
+    ],
+    "sourcePromptGroup": "a04",
+    "topic": "rent limits and new rental housing supply"
+  },
+  {
+    "id": "task2-42b660b257305915",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "society",
+    "title": "Public funding for scientific replication",
+    "prompt": "Some people think public research funds should be used to repeat earlier scientific studies and check their results. Others believe the money should be spent on new research instead. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "discussion",
+      "public funding for scientific replication"
+    ],
+    "sourcePromptGroup": "c09",
+    "topic": "public funding for scientific replication"
+  },
+  {
+    "id": "task2-3c2b973882c75ff1",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "transport",
+    "title": "Short domestic flights versus improved rail",
+    "prompt": "Some people believe short domestic flights should be discontinued when good rail connections are available. Others think travellers should retain the choice between flying and taking the train. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "discussion",
+      "short domestic flights versus improved rail"
+    ],
+    "sourcePromptGroup": "b25",
+    "topic": "short domestic flights versus improved rail"
+  },
+  {
+    "id": "task2-e9bd517aba55b9ae",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "work",
+    "title": "Reducing meat options in workplace canteens",
+    "prompt": "Some workplace canteens are reducing the number of meat dishes they offer while keeping at least one meat option available. Do the advantages of this change outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "advantages-disadvantages",
+      "reducing meat options in workplace canteens"
+    ],
+    "sourcePromptGroup": "c26",
+    "topic": "reducing meat options in workplace canteens"
+  },
+  {
+    "id": "task2-3e77bbe1d0816bbb",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "work",
+    "title": "Office-to-home conversions and neighbourhood services",
+    "prompt": "Converting empty offices into homes can increase housing supply, but the surrounding area may have few everyday services. Why might residents struggle to access the services they need, and what can local authorities do to address this?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "causes-solutions",
+      "office-to-home conversions and neighbourhood services"
+    ],
+    "sourcePromptGroup": "a17",
+    "topic": "office-to-home conversions and neighbourhood services"
+  },
+  {
+    "id": "task2-e20e4fb4fc83c475",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "society",
+    "title": "Expected product lifespan labels",
+    "prompt": "Some people propose that products should display their expected lifespan alongside their purchase price. Do the advantages of this proposal outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "advantages-disadvantages",
+      "expected product lifespan labels"
+    ],
+    "sourcePromptGroup": "b01",
+    "topic": "expected product lifespan labels"
+  },
+  {
+    "id": "task2-1216ae77da2c053f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "family",
+    "title": "Shared kitchens in dense neighbourhoods",
+    "prompt": "Local governments should provide shared kitchens that residents of crowded urban neighbourhoods can book for preparing meals. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "opinion",
+      "shared kitchens in dense neighbourhoods"
+    ],
+    "sourcePromptGroup": "c36",
+    "topic": "shared kitchens in dense neighbourhoods"
+  },
+  {
+    "id": "task2-43898aeb52174209",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "education",
+    "title": "University admissions portfolios alongside examinations",
+    "prompt": "Some universities ask applicants to submit portfolios of projects or other work alongside their examination results. Do the advantages of using portfolios in admissions outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "advantages-disadvantages",
+      "university admissions portfolios alongside examinations"
+    ],
+    "sourcePromptGroup": "a16",
+    "topic": "university admissions portfolios alongside examinations"
+  },
+  {
+    "id": "task2-490f103fb4e99586",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "environment",
+    "title": "Progressive water tariffs with protected basic needs",
+    "prompt": "Households should receive enough water for basic needs at a low price, while paying progressively higher rates for additional consumption. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "environment",
+      "opinion",
+      "progressive water tariffs with protected basic needs"
+    ],
+    "sourcePromptGroup": "b20",
+    "topic": "progressive water tariffs with protected basic needs"
+  },
+  {
+    "id": "task2-d90ef10e7d5d8f38",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "transport",
+    "title": "Urban construction and traffic noise",
+    "prompt": "Why is noise from construction and traffic difficult to reduce in cities, and should local authorities impose stricter limits on it?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "two-part",
+      "urban construction and traffic noise"
+    ],
+    "sourcePromptGroup": "b35",
+    "topic": "urban construction and traffic noise"
+  },
+  {
+    "id": "task2-2fb9e4e3a3a9fb38",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "family",
+    "title": "Friendships across generations",
+    "prompt": "Adults often form close friendships mainly with people of a similar age. Why can friendships between different generations be difficult to maintain, and what could communities do to encourage them?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "causes-solutions",
+      "friendships across generations"
+    ],
+    "sourcePromptGroup": "c32",
+    "topic": "friendships across generations"
+  },
+  {
+    "id": "task2-3605ef48e3c1fae5",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "society",
+    "title": "Public funding for initial advice on everyday legal disputes",
+    "prompt": "Many people find it difficult to obtain advice about everyday legal disputes, such as problems with a landlord or a purchase. Why might this be difficult, and should public money provide free initial legal advice?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "two-part",
+      "public funding for initial advice on everyday legal disputes"
+    ],
+    "sourcePromptGroup": "a35",
+    "topic": "public funding for initial advice on everyday legal disputes"
+  },
+  {
+    "id": "task2-f8f05ecf64425c22",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "economy",
+    "title": "Smaller restaurant portions and proportional prices",
+    "prompt": "It has been suggested that restaurants should offer smaller versions of their main dishes at proportionately lower prices. Do the advantages of this approach outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "economy",
+      "advantages-disadvantages",
+      "smaller restaurant portions and proportional prices"
+    ],
+    "sourcePromptGroup": "c10",
+    "topic": "smaller restaurant portions and proportional prices"
+  },
+  {
+    "id": "task2-6c3d9ad7f0f6c2af",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "technology",
+    "title": "Guaranteed software support periods",
+    "prompt": "Electronic devices should be sold with a clear guarantee stating how many years their software will be supported. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "opinion",
+      "guaranteed software support periods"
+    ],
+    "sourcePromptGroup": "b01",
+    "topic": "guaranteed software support periods"
+  },
+  {
+    "id": "task2-7bc9b994110426d6",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "transport",
+    "title": "Separate cycling lanes versus shared streets",
+    "prompt": "Some people believe cyclists need lanes physically separated from motor traffic. Others favour streets designed for cyclists and drivers to share the same space. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "discussion",
+      "separate cycling lanes versus shared streets"
+    ],
+    "sourcePromptGroup": "b17",
+    "topic": "separate cycling lanes versus shared streets"
+  },
+  {
+    "id": "task2-6e0a983acbbc8830",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Understandable and adjustable recommendation settings",
+    "prompt": "Online platforms should explain their recommendation settings in plain language and make those settings easy for users to change. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "understandable and adjustable recommendation settings"
+    ],
+    "sourcePromptGroup": "b16",
+    "topic": "understandable and adjustable recommendation settings"
+  },
+  {
+    "id": "task2-de4c4c44c36e5cef",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "family",
+    "title": "Street design for walking to neighbourhood services",
+    "prompt": "When redesigning neighbourhood streets, authorities should prioritise walking access to everyday services over the movement of cars. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "opinion",
+      "street design for walking to neighbourhood services"
+    ],
+    "sourcePromptGroup": "b28",
+    "topic": "street design for walking to neighbourhood services"
+  },
+  {
+    "id": "task2-584789aa31966e5a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "work",
+    "title": "Employee choice versus employer direction in professional development",
+    "prompt": "Some businesses let employees choose their own professional development courses, while others decide what training each employee should receive. Discuss both approaches and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "discussion",
+      "employee choice versus employer direction in professional development"
+    ],
+    "sourcePromptGroup": "a02",
+    "topic": "employee choice versus employer direction in professional development"
+  },
+  {
+    "id": "task2-9f59b0d3b8e1d6f5",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "family",
+    "title": "Manageable risks in outdoor childhood play",
+    "prompt": "Parents should allow children to take manageable physical risks during outdoor play, such as climbing or balancing, rather than trying to prevent every possible accident. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "opinion",
+      "manageable risks in outdoor childhood play"
+    ],
+    "sourcePromptGroup": "c11",
+    "topic": "manageable risks in outdoor childhood play"
+  },
+  {
+    "id": "task2-ec7e4cc6a5d1ea4e",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "education",
+    "title": "Distance travelled by school sports teams",
+    "prompt": "School sports teams should compete mainly with nearby schools instead of travelling long distances for competitions. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "opinion",
+      "distance travelled by school sports teams"
+    ],
+    "sourcePromptGroup": "c40",
+    "topic": "distance travelled by school sports teams"
+  },
+  {
+    "id": "task2-44be167b11451dd9",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "family",
+    "title": "Repairable household appliances",
+    "prompt": "Many household electrical devices are replaced while they could still be repaired. Why does this happen, and what could manufacturers and local authorities do to reduce this waste?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "causes-solutions",
+      "repairable household appliances"
+    ],
+    "sourcePromptGroup": "b01",
+    "topic": "repairable household appliances"
+  },
+  {
+    "id": "task2-9d3653f49c55621b",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "government",
+    "title": "Council support for night classes for newcomers",
+    "prompt": "Night classes are sometimes offered to people who have recently moved to an area. Why might these classes be useful, and should local councils help to fund them?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "government",
+      "two-part",
+      "council support for night classes for newcomers"
+    ],
+    "sourcePromptGroup": "a29",
+    "topic": "council support for night classes for newcomers"
+  },
+  {
+    "id": "task2-ba9463d2a95e51b4",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "society",
+    "title": "Age-mixed housing versus housing reserved for older residents",
+    "prompt": "Some people favour housing developments that mix residents of different ages, while others support developments reserved for older residents. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "discussion",
+      "age-mixed housing versus housing reserved for older residents"
+    ],
+    "sourcePromptGroup": "a37",
+    "topic": "age-mixed housing versus housing reserved for older residents"
+  },
+  {
+    "id": "task2-23873b631e95f6b3",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "society",
+    "title": "Public funding for uncertain science",
+    "prompt": "Governments sometimes fund scientific projects whose practical benefits are uncertain and may not appear for many years. Do the advantages of using public money in this way outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "advantages-disadvantages",
+      "public funding for uncertain science"
+    ],
+    "sourcePromptGroup": "c04",
+    "topic": "public funding for uncertain science"
+  },
+  {
+    "id": "task2-724e8d3ffdaf8519",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "health",
+    "title": "Local peers and celebrities in health communication",
+    "prompt": "Some people think public health messages are more effective when delivered by trusted local residents. Others believe national celebrities are better at reaching and persuading the public. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "discussion",
+      "local peers and celebrities in health communication"
+    ],
+    "sourcePromptGroup": "c37",
+    "topic": "local peers and celebrities in health communication"
+  },
+  {
+    "id": "task2-9f267f49d281cd84",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Uncertainty in public science programmes",
+    "prompt": "Science programmes for a general audience should explain what scientists remain uncertain about, even when this makes the programme more complicated. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "uncertainty in public science programmes"
+    ],
+    "sourcePromptGroup": "c17",
+    "topic": "uncertainty in public science programmes"
+  },
+  {
+    "id": "task2-6b89d956c7537dd3",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "work",
+    "title": "Restrictions on unpaid working internships",
+    "prompt": "Some people propose that unpaid internships should be limited to short periods of observing experienced staff, and that interns doing regular work should always be paid. Would the advantages of this restriction outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "advantages-disadvantages",
+      "restrictions on unpaid working internships"
+    ],
+    "sourcePromptGroup": "a08",
+    "topic": "restrictions on unpaid working internships"
+  },
+  {
+    "id": "task2-dc8b60d98b4cedab",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "technology",
+    "title": "Digital assistants making routine purchasing decisions",
+    "prompt": "Some consumers allow digital assistants to choose and order everyday products for them. Do the advantages of delegating these purchasing decisions outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "advantages-disadvantages",
+      "digital assistants making routine purchasing decisions"
+    ],
+    "sourcePromptGroup": "b39",
+    "topic": "digital assistants making routine purchasing decisions"
+  },
+  {
+    "id": "task2-699fea8118752634",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Funding low-attendance traditional festivals",
+    "prompt": "Some traditional local festivals now attract very few visitors. Should local authorities continue to spend public money preserving these festivals?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "funding low-attendance traditional festivals"
+    ],
+    "sourcePromptGroup": "c08",
+    "topic": "funding low-attendance traditional festivals"
+  },
+  {
+    "id": "task2-7b95cfbb06b20e84",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "health",
+    "title": "Recipient choice in food charity distribution",
+    "prompt": "Some food charities allow people to choose the items they receive instead of giving everyone a fixed food parcel. Do the advantages of offering this choice outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "advantages-disadvantages",
+      "recipient choice in food charity distribution"
+    ],
+    "sourcePromptGroup": "c20",
+    "topic": "recipient choice in food charity distribution"
+  },
+  {
+    "id": "task2-a8ae2f443d800287",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "work",
+    "title": "Managers periodically performing frontline work",
+    "prompt": "Some organisations require managers to spend several days each year doing the frontline jobs performed by their staff. Do the advantages of this practice outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "advantages-disadvantages",
+      "managers periodically performing frontline work"
+    ],
+    "sourcePromptGroup": "a19",
+    "topic": "managers periodically performing frontline work"
+  },
+  {
+    "id": "task2-b2e3f8ed529d0000",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "technology",
+    "title": "Online meetings replacing overseas business travel",
+    "prompt": "Many companies are replacing overseas business meetings with meetings held online. Why is this happening, and is it a positive or negative development for businesses?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "two-part",
+      "online meetings replacing overseas business travel"
+    ],
+    "sourcePromptGroup": "b10",
+    "topic": "online meetings replacing overseas business travel"
+  },
+  {
+    "id": "task2-f6af6e85e0bf4413",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "education",
+    "title": "Status of apprenticeships relative to university degrees",
+    "prompt": "In some communities, apprenticeships are regarded as less valuable than university degrees. Why does this difference in status exist, and what could schools and employers do to address it?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "causes-solutions",
+      "status of apprenticeships relative to university degrees"
+    ],
+    "sourcePromptGroup": "a13",
+    "topic": "status of apprenticeships relative to university degrees"
+  },
+  {
+    "id": "task2-460df06decb724c7",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "society",
+    "title": "Athletes speaking on social issues",
+    "prompt": "Professional athletes are increasingly expected to speak publicly about social issues as well as sport. Why do people have this expectation? Is this a positive or negative development?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "two-part",
+      "athletes speaking on social issues"
+    ],
+    "sourcePromptGroup": "c12",
+    "topic": "athletes speaking on social issues"
+  },
+  {
+    "id": "task2-7790a39de74c8575",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "health",
+    "title": "Simple and detailed food labels",
+    "prompt": "Some people think food packages should use simple symbols to show nutritional quality. Others prefer detailed numerical information about the contents. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "discussion",
+      "simple and detailed food labels"
+    ],
+    "sourcePromptGroup": "c31",
+    "topic": "simple and detailed food labels"
+  },
+  {
+    "id": "task2-240c66646015466a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "education",
+    "title": "Compulsory adult education on debt and financial risk",
+    "prompt": "Some people suggest compulsory courses for adults on financial risk and debt. Why might this knowledge be useful in adult life? Should every adult be required to attend such a course?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "two-part",
+      "compulsory adult education on debt and financial risk"
+    ],
+    "sourcePromptGroup": "a09",
+    "topic": "compulsory adult education on debt and financial risk"
+  },
+  {
+    "id": "task2-d43590084766d6c0",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "health",
+    "title": "Mental health access priority for young adults",
+    "prompt": "Health services should give greater priority to making mental health support accessible to young adults than to expanding the same support for other age groups. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "opinion",
+      "mental health access priority for young adults"
+    ],
+    "sourcePromptGroup": "c21",
+    "topic": "mental health access priority for young adults"
+  },
+  {
+    "id": "task2-2460e6085d0ea314",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "education",
+    "title": "Students debating positions they do not personally support",
+    "prompt": "Schools should sometimes require students to argue in favour of opinions they personally disagree with during classroom debates. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "opinion",
+      "students debating positions they do not personally support"
+    ],
+    "sourcePromptGroup": "a34",
+    "topic": "students debating positions they do not personally support"
+  },
+  {
+    "id": "task2-5a911422dee31188",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "technology",
+    "title": "Right to refuse bundled digital services",
+    "prompt": "Consumers should have the right to refuse unwanted digital services in a package and pay only for the services they choose. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "opinion",
+      "right to refuse bundled digital services"
+    ],
+    "sourcePromptGroup": "b31",
+    "topic": "right to refuse bundled digital services"
+  },
+  {
+    "id": "task2-ec58f9dd57a6cb7c",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "work",
+    "title": "Extended career breaks for retaining experienced employees",
+    "prompt": "Some businesses offer experienced employees extended unpaid career breaks with the option of returning to work later. Do the advantages of this policy outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "advantages-disadvantages",
+      "extended career breaks for retaining experienced employees"
+    ],
+    "sourcePromptGroup": "a40",
+    "topic": "extended career breaks for retaining experienced employees"
+  },
+  {
+    "id": "task2-58a5c9f551c89e99",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "society",
+    "title": "Quiet and organised activity areas in public parks",
+    "prompt": "Public parks are used both by people seeking quiet and by groups holding organised activities. Why can these uses come into conflict, and should parks have separate areas for them?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "two-part",
+      "quiet and organised activity areas in public parks"
+    ],
+    "sourcePromptGroup": "a24",
+    "topic": "quiet and organised activity areas in public parks"
+  },
+  {
+    "id": "task2-ac05ca72d8ffb30f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Returning everyday cultural objects",
+    "prompt": "When museums are asked to return cultural objects to the communities they came from, everyday items should be given the same consideration as famous works of art. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "returning everyday cultural objects"
+    ],
+    "sourcePromptGroup": "c03",
+    "topic": "returning everyday cultural objects"
+  },
+  {
+    "id": "task2-c24f0ce688ecec76",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "education",
+    "title": "Employer funding for retraining after automation",
+    "prompt": "When employers replace workers with automated systems, they should pay the full cost of training those workers for new occupations. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "opinion",
+      "employer funding for retraining after automation"
+    ],
+    "sourcePromptGroup": "a02",
+    "topic": "employer funding for retraining after automation"
+  },
+  {
+    "id": "task2-eaf0a0493178530a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "culture",
+    "title": "Sports rewards for participation and winning",
+    "prompt": "Some people believe sports clubs should reward regular participation and effort, while others think rewards should be reserved for winning. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "discussion",
+      "sports rewards for participation and winning"
+    ],
+    "sourcePromptGroup": "c02",
+    "topic": "sports rewards for participation and winning"
+  },
+  {
+    "id": "task2-224a3d07e29f81dc",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "culture",
+    "title": "Patient participation in research priorities",
+    "prompt": "Some people believe patients should help decide which medical research projects receive public funding. Others think these decisions should be made only by scientific specialists. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "discussion",
+      "patient participation in research priorities"
+    ],
+    "sourcePromptGroup": "c35",
+    "topic": "patient participation in research priorities"
+  },
+  {
+    "id": "task2-9fc958715a2c634a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "family",
+    "title": "Libraries lending tools and household equipment",
+    "prompt": "Some local libraries have begun lending tools and household equipment as well as books. Do the advantages of this development outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "advantages-disadvantages",
+      "libraries lending tools and household equipment"
+    ],
+    "sourcePromptGroup": "a03",
+    "topic": "libraries lending tools and household equipment"
+  },
+  {
+    "id": "task2-f5da4b20ceb8c64d",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "society",
+    "title": "Edible plants in public gardens",
+    "prompt": "Some towns are considering growing fruit, vegetables and herbs in public gardens for local residents to collect. What benefits could this bring, and what problems would need to be addressed?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "two-part",
+      "edible plants in public gardens"
+    ],
+    "sourcePromptGroup": "c15",
+    "topic": "edible plants in public gardens"
+  },
+  {
+    "id": "task2-643a0e7bd28cbf5a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Retailer funding for unwanted clothing collection",
+    "prompt": "Clothing retailers should help finance the collection of unwanted garments, including items that customers bought from other shops. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "retailer funding for unwanted clothing collection"
+    ],
+    "sourcePromptGroup": "b27",
+    "topic": "retailer funding for unwanted clothing collection"
+  },
+  {
+    "id": "task2-d05e920d0956c44f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "transport",
+    "title": "Railway ticket pricing to reduce overcrowding",
+    "prompt": "Would charging different railway fares at different times help reduce overcrowding, and what problems might this pricing policy create for passengers?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "two-part",
+      "railway ticket pricing to reduce overcrowding"
+    ],
+    "sourcePromptGroup": "b38",
+    "topic": "railway ticket pricing to reduce overcrowding"
+  },
+  {
+    "id": "task2-0d18f35f942de334",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Publicly funded subscriptions to local journalism",
+    "prompt": "Local governments should use public money to provide residents with subscriptions to independent local news services. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "publicly funded subscriptions to local journalism"
+    ],
+    "sourcePromptGroup": "b13",
+    "topic": "publicly funded subscriptions to local journalism"
+  },
+  {
+    "id": "task2-0d2fd891e513f223",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "transport",
+    "title": "Bus access to healthcare versus commuter demand",
+    "prompt": "Some people think bus routes should prioritise access to hospitals and clinics. Others think routes should mainly follow the journeys made by the greatest number of commuters. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "discussion",
+      "bus access to healthcare versus commuter demand"
+    ],
+    "sourcePromptGroup": "b32",
+    "topic": "bus access to healthcare versus commuter demand"
+  },
+  {
+    "id": "task2-ac8ec5d98faad90e",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "transport",
+    "title": "Long-distance freight shifting to rail",
+    "prompt": "In many places, most goods travelling long distances are carried by road rather than rail. Why do businesses choose road transport, and how could they be encouraged to use rail more often?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "causes-solutions",
+      "long-distance freight shifting to rail"
+    ],
+    "sourcePromptGroup": "b08",
+    "topic": "long-distance freight shifting to rail"
+  },
+  {
+    "id": "task2-45ceead98baf4e19",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "technology",
+    "title": "Verified purchases as a requirement for online reviews",
+    "prompt": "Online shopping websites should allow product reviews only from people whose purchases have been verified. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "opinion",
+      "verified purchases as a requirement for online reviews"
+    ],
+    "sourcePromptGroup": "b22",
+    "topic": "verified purchases as a requirement for online reviews"
+  },
+  {
+    "id": "task2-523200a7beb82f49",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "economy",
+    "title": "Reader payments versus advertising-funded news",
+    "prompt": "Some people believe news audiences should pay directly for reporting. Others think news should remain free to readers and be funded by advertising. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "economy",
+      "discussion",
+      "reader payments versus advertising-funded news"
+    ],
+    "sourcePromptGroup": "b13",
+    "topic": "reader payments versus advertising-funded news"
+  },
+  {
+    "id": "task2-b715c5c122323132",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "family",
+    "title": "Neighbourhood collection points for deliveries",
+    "prompt": "Some cities encourage delivery companies to leave online orders at neighbourhood collection points instead of delivering each parcel to the customer's home. Do the advantages outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "advantages-disadvantages",
+      "neighbourhood collection points for deliveries"
+    ],
+    "sourcePromptGroup": "b21",
+    "topic": "neighbourhood collection points for deliveries"
+  },
+  {
+    "id": "task2-84c7f8a2ba430513",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "society",
+    "title": "Public housing allocation by lottery or assessed need",
+    "prompt": "When there are fewer public housing units than eligible applicants, some people favour a lottery, while others believe homes should be allocated according to assessed need. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "discussion",
+      "public housing allocation by lottery or assessed need"
+    ],
+    "sourcePromptGroup": "a12",
+    "topic": "public housing allocation by lottery or assessed need"
+  },
+  {
+    "id": "task2-c9204a9c22ebc1fd",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "health",
+    "title": "Small habits in public health campaigns",
+    "prompt": "Public health campaigns often encourage people to make ambitious changes to their daily lives, but many people soon give up. Why does this happen? How could campaigns use small everyday habits to help people make lasting changes?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "causes-solutions",
+      "small habits in public health campaigns"
+    ],
+    "sourcePromptGroup": "c07",
+    "topic": "small habits in public health campaigns"
+  },
+  {
+    "id": "task2-d8dd59674bb48d43",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "culture",
+    "title": "Competing historical interpretations in museums",
+    "prompt": "When presenting historical events, museums should show competing interpretations rather than provide a single authoritative account. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "opinion",
+      "competing historical interpretations in museums"
+    ],
+    "sourcePromptGroup": "c25",
+    "topic": "competing historical interpretations in museums"
+  },
+  {
+    "id": "task2-74210eccb8536350",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "society",
+    "title": "Free rehearsal permits in public spaces",
+    "prompt": "Some cities offer free permits for amateur performers to rehearse in selected public spaces. Do the advantages of this policy outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "advantages-disadvantages",
+      "free rehearsal permits in public spaces"
+    ],
+    "sourcePromptGroup": "c19",
+    "topic": "free rehearsal permits in public spaces"
+  },
+  {
+    "id": "task2-d75ff8803f94c6ab",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "work",
+    "title": "Family and professional elder care",
+    "prompt": "Some people believe that relatives should share responsibility for the day-to-day care of older family members. Others think this care is better provided by professional services. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "discussion",
+      "family and professional elder care"
+    ],
+    "sourcePromptGroup": "c06",
+    "topic": "family and professional elder care"
+  },
+  {
+    "id": "task2-3e0ebe5a95756358",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "technology",
+    "title": "Free business access to government weather data",
+    "prompt": "Weather data collected by government agencies should be freely available for businesses to use. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "opinion",
+      "free business access to government weather data"
+    ],
+    "sourcePromptGroup": "b23",
+    "topic": "free business access to government weather data"
+  },
+  {
+    "id": "task2-3fa799ba88f169fc",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "health",
+    "title": "Community sports facility priorities",
+    "prompt": "Some people think community sports facilities should be designed mainly for people who exercise casually. Others believe these facilities should give priority to training and organised competitions. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "discussion",
+      "community sports facility priorities"
+    ],
+    "sourcePromptGroup": "c02",
+    "topic": "community sports facility priorities"
+  },
+  {
+    "id": "task2-85ea28b9ffc51f3a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "society",
+    "title": "Young people deciding municipal spending",
+    "prompt": "Some towns allow young people below the usual voting age to decide how a small part of the municipal budget is spent. What benefits could this bring, and what concerns should local authorities consider?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "two-part",
+      "young people deciding municipal spending"
+    ],
+    "sourcePromptGroup": "a14",
+    "topic": "young people deciding municipal spending"
+  },
+  {
+    "id": "task2-86b620ed50756c00",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Access to comparable colleagues pay information",
+    "prompt": "Employees should be entitled to know how much colleagues doing similar work are paid. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "access to comparable colleagues pay information"
+    ],
+    "sourcePromptGroup": "a11",
+    "topic": "access to comparable colleagues pay information"
+  },
+  {
+    "id": "task2-bb02d9f00c47c301",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "health",
+    "title": "Ability and age groups in youth sport",
+    "prompt": "Some organisers group children in sports competitions according to their ability, while others use age groups. Discuss both approaches and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "discussion",
+      "ability and age groups in youth sport"
+    ],
+    "sourcePromptGroup": "c24",
+    "topic": "ability and age groups in youth sport"
+  },
+  {
+    "id": "task2-cfd4932a4f48e264",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "work",
+    "title": "Resident voting versus professional evaluation of local grants",
+    "prompt": "Some councils let residents vote on which local projects receive small public grants. Others ask professional evaluators to make these decisions. Discuss both approaches and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "discussion",
+      "resident voting versus professional evaluation of local grants"
+    ],
+    "sourcePromptGroup": "a14",
+    "topic": "resident voting versus professional evaluation of local grants"
+  },
+  {
+    "id": "task2-c244467aa07fd3bf",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "transport",
+    "title": "Childcare support versus commuting subsidies",
+    "prompt": "Companies with a limited budget for employee benefits should provide childcare support rather than subsidise employees’ journeys to work. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "opinion",
+      "childcare support versus commuting subsidies"
+    ],
+    "sourcePromptGroup": "a15",
+    "topic": "childcare support versus commuting subsidies"
+  },
+  {
+    "id": "task2-9fe10be916f18994",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "society",
+    "title": "Prominence of news corrections",
+    "prompt": "Some people say news organisations should give corrections the same prominence as the original reports. Others believe editors should decide how prominently to correct each mistake. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "discussion",
+      "prominence of news corrections"
+    ],
+    "sourcePromptGroup": "b07",
+    "topic": "prominence of news corrections"
+  },
+  {
+    "id": "task2-70add51a6c365c9d",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "government",
+    "title": "Higher property taxes on long-empty homes",
+    "prompt": "Some local authorities propose charging higher property taxes on homes that remain empty for long periods. Would the advantages of this policy outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "government",
+      "advantages-disadvantages",
+      "higher property taxes on long-empty homes"
+    ],
+    "sourcePromptGroup": "a31",
+    "topic": "higher property taxes on long-empty homes"
+  },
+  {
+    "id": "task2-f26ddda87d367fd6",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "family",
+    "title": "Community meals and neighbourhood loneliness",
+    "prompt": "In some neighbourhoods, people feel lonely even though they live close to many others. What causes this problem, and how could regular community meals help to address it?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "causes-solutions",
+      "community meals and neighbourhood loneliness"
+    ],
+    "sourcePromptGroup": "c16",
+    "topic": "community meals and neighbourhood loneliness"
+  },
+  {
+    "id": "task2-2de1d94ffb4ff1dc",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "environment",
+    "title": "Community ownership of renewable energy projects",
+    "prompt": "Some renewable energy projects are partly owned by the local communities in which they operate. Do the advantages of this arrangement outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "environment",
+      "advantages-disadvantages",
+      "community ownership of renewable energy projects"
+    ],
+    "sourcePromptGroup": "b30",
+    "topic": "community ownership of renewable energy projects"
+  },
+  {
+    "id": "task2-8c490f153294fb58",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "work",
+    "title": "Community use of public offices after hours",
+    "prompt": "Public office buildings should be made available to community groups during evenings and weekends, when government staff are not using them. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "opinion",
+      "community use of public offices after hours"
+    ],
+    "sourcePromptGroup": "a07",
+    "topic": "community use of public offices after hours"
+  },
+  {
+    "id": "task2-7f63bff8c80aad0f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "education",
+    "title": "Seminar participation and written university assessment",
+    "prompt": "Some university teachers give marks for how actively students participate in seminars, while others assess students only through written work. Discuss both approaches and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "discussion",
+      "seminar participation and written university assessment"
+    ],
+    "sourcePromptGroup": "a05",
+    "topic": "seminar participation and written university assessment"
+  },
+  {
+    "id": "task2-5af2036fa52deaa3",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "society",
+    "title": "Demonstrated practical skills versus formal qualifications in hiring",
+    "prompt": "Some employers give priority to applicants who demonstrate practical skills, while others rely more on formal qualifications. Discuss both approaches and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "discussion",
+      "demonstrated practical skills versus formal qualifications in hiring"
+    ],
+    "sourcePromptGroup": "a13",
+    "topic": "demonstrated practical skills versus formal qualifications in hiring"
+  },
+  {
+    "id": "task2-9825c88bff034a76",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "work",
+    "title": "Reducing homework for sleep and independent interests",
+    "prompt": "Schools should greatly reduce homework so that students have enough time to sleep and pursue their own interests. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "work",
+      "opinion",
+      "reducing homework for sleep and independent interests"
+    ],
+    "sourcePromptGroup": "a18",
+    "topic": "reducing homework for sleep and independent interests"
+  },
+  {
+    "id": "task2-bd79028b3420f50e",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "government",
+    "title": "Local tax priorities for maintenance and landmark projects",
+    "prompt": "Some residents want local taxes spent mainly on maintaining everyday infrastructure, such as pavements. Others favour major landmark projects that give a town a distinctive identity. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "government",
+      "discussion",
+      "local tax priorities for maintenance and landmark projects"
+    ],
+    "sourcePromptGroup": "a10",
+    "topic": "local tax priorities for maintenance and landmark projects"
+  },
+  {
+    "id": "task2-20ed9b03bcbe774c",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "culture",
+    "title": "Local arts grants for newcomers and institutions",
+    "prompt": "Some people think local arts grants should mainly support new artists. Others believe established arts organisations should receive priority. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "discussion",
+      "local arts grants for newcomers and institutions"
+    ],
+    "sourcePromptGroup": "c29",
+    "topic": "local arts grants for newcomers and institutions"
+  },
+  {
+    "id": "task2-aaabdb9c6641f220",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "society",
+    "title": "Green spaces on private commercial roofs",
+    "prompt": "Cities are encouraging owners of private commercial buildings to turn unused roofs into green spaces. Do the advantages of this approach outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "advantages-disadvantages",
+      "green spaces on private commercial roofs"
+    ],
+    "sourcePromptGroup": "b37",
+    "topic": "green spaces on private commercial roofs"
+  },
+  {
+    "id": "task2-dcbd70fb4dae33ac",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "culture",
+    "title": "Touchable museum replicas",
+    "prompt": "Museums should provide replicas of important objects that visitors can touch, while keeping the originals protected. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "opinion",
+      "touchable museum replicas"
+    ],
+    "sourcePromptGroup": "c13",
+    "topic": "touchable museum replicas"
+  },
+  {
+    "id": "task2-b30c09456596c2ee",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "culture",
+    "title": "Affordable rehearsal spaces for amateur musicians",
+    "prompt": "City authorities should provide affordable rehearsal spaces for amateur musicians, even when those musicians do not perform for the public. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "opinion",
+      "affordable rehearsal spaces for amateur musicians"
+    ],
+    "sourcePromptGroup": "c19",
+    "topic": "affordable rehearsal spaces for amateur musicians"
+  },
+  {
+    "id": "task2-f2e0f98ac29f24a5",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "society",
+    "title": "News coverage of solutions as well as problems",
+    "prompt": "Some people think news editors should give as much attention to possible solutions as they give to social problems. Others believe identifying problems is the main job of journalism. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "discussion",
+      "news coverage of solutions as well as problems"
+    ],
+    "sourcePromptGroup": "b19",
+    "topic": "news coverage of solutions as well as problems"
+  },
+  {
+    "id": "task2-85c1cfbca289611f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "education",
+    "title": "Household skills in secondary education",
+    "prompt": "Some people argue that secondary schools should reserve one lesson each week for practical household skills, such as basic repairs and meal planning. Others believe this time should be used for academic subjects. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "discussion",
+      "household skills in secondary education"
+    ],
+    "sourcePromptGroup": "a01",
+    "topic": "household skills in secondary education"
+  },
+  {
+    "id": "task2-f3271a3169996d79",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "culture",
+    "title": "Flexible start and finish times versus shared fixed hours",
+    "prompt": "Some employers allow staff to choose when their working day begins and ends. Others require everyone to attend the workplace during the same fixed hours. Discuss both approaches and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "culture",
+      "discussion",
+      "flexible start and finish times versus shared fixed hours"
+    ],
+    "sourcePromptGroup": "a23",
+    "topic": "flexible start and finish times versus shared fixed hours"
+  },
+  {
+    "id": "task2-7eed681178643945",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "education",
+    "title": "Compulsory school cooking lessons",
+    "prompt": "Some people believe that secondary schools should make practical cooking lessons compulsory, even if this reduces the time available for academic subjects. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "opinion",
+      "compulsory school cooking lessons"
+    ],
+    "sourcePromptGroup": "a01",
+    "topic": "compulsory school cooking lessons"
+  },
+  {
+    "id": "task2-a71c821035e47faa",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Advertising during public factual broadcasting",
+    "prompt": "Public broadcasters should strictly limit advertising during factual programmes, such as documentaries and news analysis. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "advertising during public factual broadcasting"
+    ],
+    "sourcePromptGroup": "b26",
+    "topic": "advertising during public factual broadcasting"
+  },
+  {
+    "id": "task2-e806b1a44b0d5a79",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "environment",
+    "title": "Resident environmental observations for science",
+    "prompt": "Scientists sometimes ask local residents to collect observations about their environment, such as recording wildlife or changes in streams. Do the advantages of involving residents in this work outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "environment",
+      "advantages-disadvantages",
+      "resident environmental observations for science"
+    ],
+    "sourcePromptGroup": "c30",
+    "topic": "resident environmental observations for science"
+  },
+  {
+    "id": "task2-9b205246ebf50d0d",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "health",
+    "title": "Youth sport and unhealthy product sponsorship",
+    "prompt": "Companies selling products high in sugar or salt sometimes sponsor sports competitions for young people. Why might these companies choose such events? Should organisers accept their sponsorship?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "two-part",
+      "youth sport and unhealthy product sponsorship"
+    ],
+    "sourcePromptGroup": "c33",
+    "topic": "youth sport and unhealthy product sponsorship"
+  },
+  {
+    "id": "task2-70215cc7643ff930",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "transport",
+    "title": "Distance-based versus flat public transport fares",
+    "prompt": "Some people think public transport passengers should pay according to the distance they travel. Others favour one flat fare for every journey. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "discussion",
+      "distance-based versus flat public transport fares"
+    ],
+    "sourcePromptGroup": "b11",
+    "topic": "distance-based versus flat public transport fares"
+  },
+  {
+    "id": "task2-f0116d5156cb972f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "education",
+    "title": "Specialist teachers shared across multiple school campuses",
+    "prompt": "Some public schools share specialist teachers across several campuses. What difficulties can this create, and how can schools address them?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "causes-solutions",
+      "specialist teachers shared across multiple school campuses"
+    ],
+    "sourcePromptGroup": "a38",
+    "topic": "specialist teachers shared across multiple school campuses"
+  },
+  {
+    "id": "task2-ed44c10a62160c53",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "society",
+    "title": "Unequal contributions and fair assessment of group projects",
+    "prompt": "In school group projects, some students contribute much more than others. Why does this happen, and how should teachers assess collaborative work fairly?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "causes-solutions",
+      "unequal contributions and fair assessment of group projects"
+    ],
+    "sourcePromptGroup": "a22",
+    "topic": "unequal contributions and fair assessment of group projects"
+  },
+  {
+    "id": "task2-e46a2c3313b6d803",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "environment",
+    "title": "Environmental labels for food ingredients",
+    "prompt": "Some consumers want food packaging to explain the environmental effects of producing its ingredients. Why can this information be difficult to provide? Should food producers be required to include it?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "environment",
+      "two-part",
+      "environmental labels for food ingredients"
+    ],
+    "sourcePromptGroup": "c05",
+    "topic": "environmental labels for food ingredients"
+  },
+  {
+    "id": "task2-b7723f2fc4b6c254",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "causes-solutions",
+    "category": "society",
+    "title": "Four-day weeks and continuous essential services",
+    "prompt": "A four-day working week is increasingly discussed, but essential services often need to operate seven days a week. Why can reducing employees’ working days create difficulties for these services, and how could these difficulties be addressed?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "causes-solutions",
+      "four-day weeks and continuous essential services"
+    ],
+    "sourcePromptGroup": "a06",
+    "topic": "four-day weeks and continuous essential services"
+  },
+  {
+    "id": "task2-a5e580f27c9448e0",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "technology",
+    "title": "Online public consultation versus neighbourhood meetings",
+    "prompt": "Some local authorities conduct public consultations online, while others rely on neighbourhood meetings. Discuss the advantages of each approach and give your own view on which should be preferred.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "discussion",
+      "online public consultation versus neighbourhood meetings"
+    ],
+    "sourcePromptGroup": "a33",
+    "topic": "online public consultation versus neighbourhood meetings"
+  },
+  {
+    "id": "task2-67f9199a7f6a3849",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "society",
+    "title": "Free access to publicly funded research",
+    "prompt": "Published findings from research paid for by public funds should be available to read without a journal subscription. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "opinion",
+      "free access to publicly funded research"
+    ],
+    "sourcePromptGroup": "c23",
+    "topic": "free access to publicly funded research"
+  },
+  {
+    "id": "task2-5356404c0ea93496",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "two-part",
+    "category": "health",
+    "title": "Evening preventive health appointments",
+    "prompt": "Some health services are considering evening appointments for preventive checks and advice. Why might these appointments attract people who do not attend during the day? Should evening appointments become a regular part of the service?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "two-part",
+      "evening preventive health appointments"
+    ],
+    "sourcePromptGroup": "c14",
+    "topic": "evening preventive health appointments"
+  },
+  {
+    "id": "task2-77c73a56a70a964b",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "society",
+    "title": "Street parking replaced with trees and drainage beds",
+    "prompt": "Some cities are replacing spaces for parking along streets with trees and planted beds that absorb rainwater. Do the advantages of this change outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "advantages-disadvantages",
+      "street parking replaced with trees and drainage beds"
+    ],
+    "sourcePromptGroup": "b05",
+    "topic": "street parking replaced with trees and drainage beds"
+  },
+  {
+    "id": "task2-36bbf907e31b6677",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "education",
+    "title": "Community projects as a university graduation requirement",
+    "prompt": "University students should be required to complete a project that benefits the local community before they can graduate. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "education",
+      "opinion",
+      "community projects as a university graduation requirement"
+    ],
+    "sourcePromptGroup": "a30",
+    "topic": "community projects as a university graduation requirement"
+  },
+  {
+    "id": "task2-0788b6bf3857a0d1",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "family",
+    "title": "Real-time household electricity displays",
+    "prompt": "Every household should be provided with a display showing how much electricity it is using in real time. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "family",
+      "opinion",
+      "real-time household electricity displays"
+    ],
+    "sourcePromptGroup": "b12",
+    "topic": "real-time household electricity displays"
+  },
+  {
+    "id": "task2-3ad1059b2240e804",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "transport",
+    "title": "Congestion charges funding suburban buses",
+    "prompt": "Some cities propose charging drivers to enter crowded central areas and using all the money collected to improve suburban bus routes. To what extent do you agree or disagree with this proposal?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "transport",
+      "opinion",
+      "congestion charges funding suburban buses"
+    ],
+    "sourcePromptGroup": "b02",
+    "topic": "congestion charges funding suburban buses"
+  },
+  {
+    "id": "task2-c6ec4f924d1f7f25",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "opinion",
+    "category": "technology",
+    "title": "Regular device-free time with relatives",
+    "prompt": "People should regularly set aside time with relatives during which nobody uses phones, tablets or computers. To what extent do you agree or disagree?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "technology",
+      "opinion",
+      "regular device-free time with relatives"
+    ],
+    "sourcePromptGroup": "c27",
+    "topic": "regular device-free time with relatives"
+  },
+  {
+    "id": "task2-99ccba4d30dbefb0",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "advantages-disadvantages",
+    "category": "health",
+    "title": "Longer medical appointments for prevention",
+    "prompt": "Some people suggest making routine medical appointments longer so that health professionals can spend more time advising patients about preventing future illness. Do the advantages of this approach outweigh the disadvantages?",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "health",
+      "advantages-disadvantages",
+      "longer medical appointments for prevention"
+    ],
+    "sourcePromptGroup": "c14",
+    "topic": "longer medical appointments for prevention"
+  },
+  {
+    "id": "task2-87c3a6e923140edc",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "society",
+    "title": "Personalised advertising to adults",
+    "prompt": "Some people believe personalised online advertising aimed at adults should be tightly restricted. Others think it helps adults find products they want. Discuss both views and give your own opinion.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "saugataroy",
+      "name": "saugataroy/ielts-task2-synthetic-v1",
+      "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice"
+    },
+    "tags": [
+      "society",
+      "discussion",
+      "personalised advertising to adults"
+    ],
+    "sourcePromptGroup": "b03",
+    "topic": "personalised advertising to adults"
+  },
+  {
+    "id": "task2-d62dbb511b7cde3e",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "transport",
+    "title": "Urban Traffic Solutions",
+    "prompt": "Some people think that the most effective way to reduce traffic congestion in cities is to make public transport free. Others believe that charging drivers a heavy fee for entering city centres is a better solution.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "luchobazz",
+      "name": "LuchoBazz/ielts-ai-dataset",
+      "url": "https://github.com/LuchoBazz/ielts-ai-dataset",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice",
+      "revision": "78f7ebf2b430114998aae6806cb92c1a4a475594"
+    },
+    "tags": [
+      "transport",
+      "discussion",
+      "transport"
+    ],
+    "topic": "transport"
+  },
+  {
+    "id": "task2-0fb467c0597ba7ec",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 2,
+    "writingType": "task2",
+    "type": "discussion",
+    "category": "economy",
+    "title": "Transition to a Cashless Society",
+    "prompt": "In many parts of the world, physical money is becoming increasingly obsolete as societies move towards fully digital payment systems. While some view this as a positive step towards a more secure and efficient economy, others believe it restricts personal freedom and disproportionately disadvantages vulnerable populations.\n\nDiscuss both these views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.",
+    "minWords": 250,
+    "recommendedMinutes": 40,
+    "source": {
+      "id": "luchobazz",
+      "name": "LuchoBazz/ielts-ai-dataset",
+      "url": "https://github.com/LuchoBazz/ielts-ai-dataset",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice",
+      "revision": "78f7ebf2b430114998aae6806cb92c1a4a475594"
+    },
+    "tags": [
+      "economy",
+      "discussion",
+      "economy"
+    ],
+    "topic": "economy"
+  }
+]

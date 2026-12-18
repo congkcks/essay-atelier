@@ -7,6 +7,7 @@ interface AuthContextValue {
   isLoading: boolean;
   refetchUser: () => Promise<void>;
   logout: () => Promise<void>;
+  logoutAll: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -27,10 +28,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     retry: false,
   });
 
-  const logout = async () => {
-    await apiFetch("/api/auth/logout", { method: "POST" });
+  const clearClientSession = async () => {
     queryClient.setQueryData(["auth", "me"], { user: null });
     await queryClient.invalidateQueries();
+  };
+
+  const logout = async () => {
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Ignore network errors when clearing session
+    }
+    await clearClientSession();
+  };
+
+  const logoutAll = async () => {
+    try {
+      await apiFetch("/api/auth/logout-all", { method: "POST" });
+    } catch {
+      // Ignore
+    }
+    await clearClientSession();
   };
 
   return (
@@ -42,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await refetch();
         },
         logout,
+        logoutAll,
       }}
     >
       {children}

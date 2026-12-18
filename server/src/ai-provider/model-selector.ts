@@ -207,8 +207,8 @@ export function selectModelFromList(
 }
 
 export function supportsThinkingBudgetConfig(modelId: string): boolean {
-  // Gemini 2.5 Flash / Flash-Lite models support thinkingConfig.thinkingBudget; older 1.5/2.0 models reject it with 400.
-  return /gemini-2\.5-flash/i.test(modelId);
+  // Gemini 2.5 and 3.x Flash / Flash-Lite models support thinkingConfig.thinkingBudget; older 1.5/2.0 models reject it with 400.
+  return /gemini-(?:2\.5|3(?:\.\d+)?)-flash/i.test(modelId);
 }
 
 export type ModelTaskMode = "quick" | "deep" | "test";

@@ -1,8 +1,10 @@
 import { Module } from "@nestjs/common";
 import { AdminModule } from "./admin/admin.module";
+import { AiModule } from "./ai/ai.module";
 import { AiLabModule } from "./ai-lab/ai-lab.module";
 import { AiProviderModule } from "./ai-provider/ai-provider.module";
 import { AuthModule } from "./auth/auth.module";
+import { BookmarksModule } from "./bookmarks/bookmarks.module";
 import { CacheModule } from "./cache/cache.module";
 import { DatabaseModule } from "./db/database.module";
 import { DatasetModule } from "./dataset/dataset.module";
@@ -22,12 +24,14 @@ import { WritingModule } from "./writing/writing.module";
   imports: [
     DatabaseModule,
     AuthModule,
+    BookmarksModule,
     UsersModule,
     TopicsModule,
     DatasetModule,
     DraftsModule,
     WritingModule,
     AiProviderModule,
+    AiModule,
     AiLabModule,
     CacheModule,
     QuotaModule,

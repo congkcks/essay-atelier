@@ -1,0 +1,1 @@
+Newly prepared original practice prompts, fictional numerical data and rendered charts in this package are offered for unrestricted reuse under CC0 1.0 to the extent rights exist. https://creativecommons.org/publicdomain/zero/1.0/

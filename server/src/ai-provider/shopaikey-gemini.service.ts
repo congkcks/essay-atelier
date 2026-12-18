@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { z } from "zod";
 import { loadConfig } from "../config/env";
 import {
+  extractChatTextFromGeminiResponse,
   extractTextFromGeminiResponse,
   normalizeUsageMetadata,
   parseAndValidateGeminiJson,
@@ -17,6 +18,7 @@ import {
 } from "./model-selector";
 import {
   ShopAiKeyError,
+  type GeminiChatCompletionResult,
   type GeminiCompletionResult,
   type GeminiGenerateContentRequest,
   type GeminiGenerateContentResponse,
@@ -371,6 +373,89 @@ export class ShopAiKeyGeminiService {
     return initial;
   }
 
+  private buildJsonRequestBody(
+    modelId: string,
+    caps: ModelCapabilityFlags,
+    params: {
+      systemInstruction?: string;
+      userPrompt: string;
+      temperature?: number;
+      maxOutputTokens?: number;
+      responseMimeType?: string;
+      responseSchema?: Record<string, unknown>;
+      thinkingBudget?: number;
+    },
+  ): GeminiGenerateContentRequest {
+    const cfg = loadConfig();
+    const generationConfig: NonNullable<GeminiGenerateContentRequest["generationConfig"]> = {
+      temperature: params.temperature ?? 0.1,
+      maxOutputTokens: params.maxOutputTokens ?? cfg.gradingMaxOutputTokens,
+    };
+
+    if (params.responseMimeType && caps.responseMimeType) {
+      generationConfig.responseMimeType = params.responseMimeType;
+    }
+    if (params.responseSchema && caps.responseSchema && caps.responseMimeType) {
+      generationConfig.responseSchema = params.responseSchema;
+    }
+    if (
+      typeof params.thinkingBudget === "number" &&
+      caps.thinkingConfig &&
+      supportsThinkingBudgetConfig(modelId)
+    ) {
+      generationConfig.thinkingConfig = { thinkingBudget: params.thinkingBudget };
+    }
+
+    const body: GeminiGenerateContentRequest = {
+      contents: [{ role: "user", parts: [{ text: params.userPrompt }] }],
+      generationConfig,
+    };
+    if (params.systemInstruction) {
+      body.systemInstruction = { parts: [{ text: params.systemInstruction }] };
+    }
+    return body;
+  }
+
+  private tryAdjustCapabilitiesOn400(
+    modelId: string,
+    caps: ModelCapabilityFlags,
+    errText: string,
+  ): boolean {
+    const lowerErr = errText.toLowerCase();
+    let adjusted = false;
+    if (
+      caps.responseSchema &&
+      (lowerErr.includes("responseschema") || lowerErr.includes("response_schema"))
+    ) {
+      caps.responseSchema = false;
+      adjusted = true;
+    }
+    if (
+      caps.responseMimeType &&
+      (lowerErr.includes("responsemimetype") || lowerErr.includes("response_mime_type"))
+    ) {
+      caps.responseMimeType = false;
+      caps.responseSchema = false;
+      adjusted = true;
+    }
+    if (
+      caps.thinkingConfig &&
+      (lowerErr.includes("thinkingconfig") ||
+        lowerErr.includes("thinking_config") ||
+        lowerErr.includes("thinkingbudget") ||
+        lowerErr.includes("thinking"))
+    ) {
+      caps.thinkingConfig = false;
+      adjusted = true;
+    }
+    if (adjusted) {
+      this.logger.warn(
+        `Model ${modelId} rejected optional generationConfig fields; retrying once with compatible payload`,
+      );
+    }
+    return adjusted;
+  }
+
   async generateContentJson<T>(params: {
     systemInstruction?: string;
     userPrompt: string;
@@ -397,35 +482,10 @@ export class ShopAiKeyGeminiService {
       const endpoint = `${baseUrl}/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
       const caps = this.getCapabilities(modelId);
 
-      // Allow at most 1 pre-generation HTTP 400 compatibility adjustment if proxy rejects optional Gemini fields
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        const generationConfig: NonNullable<GeminiGenerateContentRequest["generationConfig"]> = {
-          temperature: params.temperature ?? 0.1,
-          maxOutputTokens: params.maxOutputTokens ?? cfg.gradingMaxOutputTokens,
-        };
-
-        if (params.responseMimeType && caps.responseMimeType) {
-          generationConfig.responseMimeType = params.responseMimeType;
-        }
-        if (params.responseSchema && caps.responseSchema && caps.responseMimeType) {
-          generationConfig.responseSchema = params.responseSchema;
-        }
-        if (
-          typeof params.thinkingBudget === "number" &&
-          caps.thinkingConfig &&
-          supportsThinkingBudgetConfig(modelId)
-        ) {
-          generationConfig.thinkingConfig = { thinkingBudget: params.thinkingBudget };
-        }
-
-        const body: GeminiGenerateContentRequest = {
-          contents: [{ role: "user", parts: [{ text: params.userPrompt }] }],
-          generationConfig,
-        };
-        if (params.systemInstruction) {
-          body.systemInstruction = { parts: [{ text: params.systemInstruction }] };
-        }
-
+      // Allow 1 HTTP 400 compatibility adjustment, plus 1 transient retry for 5xx/network errors
+      let transientRetries = 0;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const body = this.buildJsonRequestBody(modelId, caps, params);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), cfg.shopAiKeyTimeoutMs);
         const callStart = Date.now();
@@ -445,44 +505,17 @@ export class ShopAiKeyGeminiService {
 
           if (!res.ok) {
             const errText = await res.text();
-            const lowerErr = errText.toLowerCase();
-
-            // Detect unsupported optional Gemini generationConfig parameters on HTTP 400 only
-            if (res.status === 400 && attempt === 1) {
-              let adjusted = false;
-              if (
-                caps.responseSchema &&
-                (lowerErr.includes("responseschema") || lowerErr.includes("response_schema"))
-              ) {
-                caps.responseSchema = false;
-                adjusted = true;
-              }
-              if (
-                caps.responseMimeType &&
-                (lowerErr.includes("responsemimetype") || lowerErr.includes("response_mime_type"))
-              ) {
-                caps.responseMimeType = false;
-                caps.responseSchema = false;
-                adjusted = true;
-              }
-              if (
-                caps.thinkingConfig &&
-                (lowerErr.includes("thinkingconfig") ||
-                  lowerErr.includes("thinking_config") ||
-                  lowerErr.includes("thinkingbudget") ||
-                  lowerErr.includes("thinking"))
-              ) {
-                caps.thinkingConfig = false;
-                adjusted = true;
-              }
-
-              if (adjusted) {
+            if (res.status === 400 && !compatibilityFallbackUsed) {
+              if (this.tryAdjustCapabilitiesOn400(modelId, caps, errText)) {
                 compatibilityFallbackUsed = true;
-                this.logger.warn(
-                  `Model ${modelId} rejected optional generationConfig fields; retrying once with compatible payload`,
-                );
                 continue;
               }
+            }
+
+            if ((res.status >= 500 || res.status === 429) && transientRetries < Math.min(1, cfg.aiMaxRetries)) {
+              transientRetries++;
+              await new Promise((r) => setTimeout(r, 350));
+              continue;
             }
 
             const mapped = this.mapHttpError(
@@ -513,6 +546,7 @@ export class ShopAiKeyGeminiService {
             model: modelId,
             httpStatus: res.status,
             latencyMs,
+            ttftMs: latencyMs,
             providerCallMs,
             responseParseMs,
             finishReason,
@@ -522,6 +556,12 @@ export class ShopAiKeyGeminiService {
         } catch (err) {
           clearTimeout(timer);
           if (err instanceof ShopAiKeyError) throw err;
+
+          if (!(err instanceof Error && err.name === "AbortError") && transientRetries < 1) {
+            transientRetries++;
+            await new Promise((r) => setTimeout(r, 300));
+            continue;
+          }
 
           this.recordProviderFailure();
 
@@ -549,4 +589,407 @@ export class ShopAiKeyGeminiService {
       this.releaseSlot();
     }
   }
+
+  /**
+   * Streams Gemini JSON output via ShopAIKey `:streamGenerateContent?alt=sse`, firing
+   * real-time callbacks as chunks arrive, and transparently handles non-SSE JSON responses
+   * or falls back to `:generateContent` if a stream terminates cleanly before completion.
+   */
+  async generateContentStreamJson<T>(params: {
+    systemInstruction?: string;
+    userPrompt: string;
+    schema: z.ZodType<T>;
+    model?: string;
+    taskMode?: ModelTaskMode;
+    temperature?: number;
+    maxOutputTokens?: number;
+    responseMimeType?: string;
+    responseSchema?: Record<string, unknown>;
+    thinkingBudget?: number;
+    onFirstChunk?: (ttftMs: number) => void;
+    onPartialText?: (accumulatedText: string, elapsedMs: number) => void;
+  }): Promise<GeminiCompletionResult<T>> {
+    const cfg = loadConfig();
+    const { apiKey, baseUrl } = this.assertApiKeyConfigured();
+    this.assertCircuitClosed();
+    const resolved = await this.resolveModel(params.model, params.taskMode ?? "quick");
+    const modelId = resolved.model.id;
+
+    await this.acquireSlot(cfg.shopAiKeyMaxConcurrency);
+    const startTime = Date.now();
+    let compatibilityFallbackUsed = false;
+    let shouldFallbackToSync = false;
+
+    try {
+      const endpoint = `${baseUrl}/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse`;
+      const caps = this.getCapabilities(modelId);
+
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        const body = this.buildJsonRequestBody(modelId, caps, params);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), cfg.shopAiKeyTimeoutMs);
+        const callStart = Date.now();
+        let httpConnected = false;
+        let tokensReceived = false;
+        let lastUsage: GeminiGenerateContentResponse["usageMetadata"] | undefined;
+
+        try {
+          const res = await this.fetchFn(endpoint, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              Accept: "text/event-stream, application/json",
+            },
+            body: JSON.stringify(body),
+            signal: controller.signal,
+          });
+
+          if (!res.ok) {
+            clearTimeout(timer);
+            const errText = await res.text();
+            if (res.status === 400 && attempt === 1) {
+              if (this.tryAdjustCapabilitiesOn400(modelId, caps, errText)) {
+                compatibilityFallbackUsed = true;
+                continue;
+              }
+            }
+            if (res.status === 404 || res.status === 405 || res.status === 501) {
+              shouldFallbackToSync = true;
+              break;
+            }
+            const mapped = this.mapHttpError(
+              res.status,
+              errText,
+              modelId,
+              res.headers.get("retry-after"),
+            );
+            if (mapped.code === "PROVIDER_ERROR" || mapped.code === "RATE_LIMIT") {
+              this.recordProviderFailure();
+            }
+            throw new ShopAiKeyError(mapped.code, mapped.message, {
+              ...mapped.options,
+              streamPhase: "stream_connect",
+              tokensReceived: false,
+            });
+          }
+
+          // Stream HTTP 200 accepted by provider: from this point on, NEVER auto-fallback to avoid double billing.
+          httpConnected = true;
+
+          const contentType = (res.headers.get("content-type") || "").toLowerCase();
+          if (!res.body || (!contentType.includes("text/event-stream") && contentType.includes("application/json"))) {
+            clearTimeout(timer);
+            const providerCallMs = Date.now() - callStart;
+            const parseStart = Date.now();
+            const payload = (await res.json()) as GeminiGenerateContentResponse;
+            lastUsage = payload.usageMetadata;
+            tokensReceived = true;
+            const { text, finishReason } = extractTextFromGeminiResponse(payload, modelId);
+            const ttftMs = Date.now() - startTime;
+            params.onFirstChunk?.(ttftMs);
+            params.onPartialText?.(text, ttftMs);
+            const data = parseAndValidateGeminiJson(text, params.schema, modelId, finishReason);
+            const usage = normalizeUsageMetadata(lastUsage);
+            const responseParseMs = Date.now() - parseStart;
+            const latencyMs = Date.now() - startTime;
+            this.recordProviderSuccess();
+            return {
+              data,
+              rawText: text,
+              model: modelId,
+              httpStatus: res.status,
+              latencyMs,
+              ttftMs,
+              providerCallMs,
+              responseParseMs,
+              finishReason,
+              usage,
+              compatibilityFallbackUsed,
+            };
+          }
+
+          // Parse SSE stream progressively
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let accumulatedText = "";
+          let finishReason = "UNKNOWN";
+          let ttftMs: number | undefined;
+          let blockedReason: string | undefined;
+
+          try {
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split("\n");
+              buffer = lines.pop() ?? "";
+
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith("data:")) continue;
+                const dataStr = trimmed.slice(5).trim();
+                if (!dataStr || dataStr === "[DONE]") continue;
+                try {
+                  const chunk = JSON.parse(dataStr) as GeminiGenerateContentResponse;
+                  if (chunk.promptFeedback?.blockReason) {
+                    blockedReason = chunk.promptFeedback.blockReason;
+                  }
+                  const cand = chunk.candidates?.[0];
+                  if (cand?.finishReason) finishReason = cand.finishReason;
+                  if (chunk.usageMetadata) {
+                    lastUsage = chunk.usageMetadata;
+                    tokensReceived = true;
+                  }
+                  const partText = (cand?.content?.parts ?? [])
+                    .filter((p) => !p.thought && typeof p.text === "string")
+                    .map((p) => p.text as string)
+                    .join("");
+                  if (partText) {
+                    tokensReceived = true;
+                    accumulatedText += partText;
+                    const nowMs = Date.now() - startTime;
+                    if (ttftMs === undefined) {
+                      ttftMs = nowMs;
+                      params.onFirstChunk?.(ttftMs);
+                    }
+                    params.onPartialText?.(accumulatedText, nowMs);
+                  }
+                } catch {
+                  // Ignore partial non-JSON SSE heartbeat/comment lines
+                }
+              }
+            }
+          } finally {
+            clearTimeout(timer);
+          }
+
+          const providerCallMs = Date.now() - callStart;
+          if (blockedReason) {
+            throw new ShopAiKeyError(
+              "SAFETY_BLOCKED",
+              `Yêu cầu bị chặn bởi bộ lọc an toàn của provider (${blockedReason}).`,
+              {
+                dispatched: true,
+                model: modelId,
+                finishReason: blockedReason,
+                streamPhase: tokensReceived ? "mid_stream" : "stream_connect",
+                tokensReceived,
+                partialUsage: normalizeUsageMetadata(lastUsage),
+              },
+            );
+          }
+
+          const parseStart = Date.now();
+          const data = parseAndValidateGeminiJson(accumulatedText, params.schema, modelId, finishReason);
+          const usage = normalizeUsageMetadata(lastUsage);
+          const responseParseMs = Date.now() - parseStart;
+          const latencyMs = Date.now() - startTime;
+
+          this.recordProviderSuccess();
+
+          return {
+            data,
+            rawText: accumulatedText,
+            model: modelId,
+            httpStatus: res.status,
+            latencyMs,
+            ttftMs: ttftMs ?? latencyMs,
+            providerCallMs,
+            responseParseMs,
+            finishReason,
+            usage,
+            compatibilityFallbackUsed,
+          };
+        } catch (err) {
+          clearTimeout(timer);
+          const partialUsage = lastUsage ? normalizeUsageMetadata(lastUsage) : undefined;
+          const failurePhase = tokensReceived ? "mid_stream" : "stream_connect";
+
+          if (err instanceof ShopAiKeyError) {
+            // Preserve accurate stream phase & partial token usage; NEVER re-bill by falling back after stream accepted
+            throw new ShopAiKeyError(err.code, err.message, {
+              ...err.options,
+              dispatched: err.options?.dispatched ?? httpConnected,
+              model: err.options?.model ?? modelId,
+              streamPhase: err.options?.streamPhase ?? failurePhase,
+              tokensReceived: err.options?.tokensReceived ?? tokensReceived,
+              partialUsage: err.options?.partialUsage ?? partialUsage,
+            });
+          }
+
+          this.recordProviderFailure();
+
+          if (err instanceof Error && err.name === "AbortError") {
+            throw new ShopAiKeyError(
+              "TIMEOUT",
+              `Yêu cầu streamGenerateContent tới model "${modelId}" vượt quá thời gian chờ (${cfg.shopAiKeyTimeoutMs}ms).`,
+              {
+                dispatched: true,
+                model: modelId,
+                streamPhase: failurePhase,
+                tokensReceived,
+                partialUsage,
+              },
+            );
+          }
+
+          // Stream broke mid-transfer after server accepted stream -> fail safely without double-billing fallback
+          if (httpConnected || tokensReceived) {
+            throw new ShopAiKeyError(
+              "STREAM_INTERRUPTED",
+              `Luồng phản hồi AI bị gián đoạn giữa chừng sau khi kết nối: ${err instanceof Error ? err.message : String(err)}`,
+              {
+                dispatched: true,
+                model: modelId,
+                streamPhase: "mid_stream",
+                tokensReceived,
+                partialUsage,
+              },
+            );
+          }
+
+          // Pre-connect failure (before stream HTTP 200) can safely fall back once to standard endpoint
+          if (attempt === 1) {
+            shouldFallbackToSync = true;
+            break;
+          }
+
+          throw new ShopAiKeyError(
+            "NETWORK_ERROR",
+            `Lỗi kết nối mạng khi stream từ ShopAIKey: ${err instanceof Error ? err.message : String(err)}`,
+            { dispatched: false, model: modelId, streamPhase: "stream_connect", tokensReceived: false },
+          );
+        }
+      }
+    } finally {
+      this.releaseSlot();
+    }
+
+    if (shouldFallbackToSync) {
+      this.logger.warn(`SSE stream fallback to standard generateContent on model ${modelId}`);
+      return this.generateContentJson(params);
+    }
+
+    throw new ShopAiKeyError("BAD_REQUEST", "Không thể thực hiện yêu cầu streamGenerateContent.", {
+      dispatched: true,
+      model: modelId,
+    });
+  }
+
+  async generateContentText(params: {
+    systemInstruction?: string;
+    contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }>;
+    model?: string;
+    temperature?: number;
+    maxOutputTokens?: number;
+  }): Promise<GeminiChatCompletionResult> {
+    const cfg = loadConfig();
+    const { apiKey, baseUrl } = this.assertApiKeyConfigured();
+    this.assertCircuitClosed();
+    const resolved = await this.resolveModel(params.model, "quick");
+    const modelId = resolved.model.id;
+
+    await this.acquireSlot(cfg.shopAiKeyMaxConcurrency);
+    const startTime = Date.now();
+
+    try {
+      const endpoint = `${baseUrl}/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+      const body: GeminiGenerateContentRequest = {
+        contents: params.contents,
+        generationConfig: {
+          temperature: params.temperature ?? cfg.aiTemperature,
+          maxOutputTokens: params.maxOutputTokens ?? cfg.aiMaxOutputTokens,
+        },
+      };
+      if (params.systemInstruction?.trim()) {
+        body.systemInstruction = { parts: [{ text: params.systemInstruction.trim() }] };
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), cfg.shopAiKeyTimeoutMs);
+      const callStart = Date.now();
+
+      try {
+        const res = await this.fetchFn(endpoint, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        const providerCallMs = Date.now() - callStart;
+
+        if (!res.ok) {
+          const errText = await res.text();
+          const mapped = this.mapHttpError(
+            res.status,
+            errText,
+            modelId,
+            res.headers.get("retry-after"),
+          );
+          if (mapped.code === "PROVIDER_ERROR" || mapped.code === "RATE_LIMIT") {
+            this.recordProviderFailure();
+          }
+          throw mapped;
+        }
+
+        const payload = (await res.json()) as GeminiGenerateContentResponse;
+        const { text, finishReason } = extractChatTextFromGeminiResponse(payload, modelId);
+        const usage = normalizeUsageMetadata(payload.usageMetadata);
+        const latencyMs = Date.now() - startTime;
+
+        this.recordProviderSuccess();
+
+        return {
+          text,
+          model: modelId,
+          httpStatus: res.status,
+          latencyMs,
+          providerCallMs,
+          finishReason,
+          generateContentCalls: 1,
+          usage,
+          debug: {
+            endpoint,
+            requestBody: body,
+            responseBody: {
+              modelVersion: payload.modelVersion,
+              finishReason,
+              usageMetadata: payload.usageMetadata,
+              candidatesCount: Array.isArray(payload.candidates) ? payload.candidates.length : 0,
+              replyPreview: text.slice(0, 500),
+            },
+          },
+        };
+      } catch (err) {
+        clearTimeout(timer);
+        if (err instanceof ShopAiKeyError) throw err;
+
+        this.recordProviderFailure();
+
+        if (err instanceof Error && err.name === "AbortError") {
+          throw new ShopAiKeyError(
+            "TIMEOUT",
+            `Yêu cầu generateContent tới model "${modelId}" vượt quá thời gian chờ (${cfg.shopAiKeyTimeoutMs}ms).`,
+            { dispatched: true, model: modelId },
+          );
+        }
+
+        throw new ShopAiKeyError(
+          "NETWORK_ERROR",
+          `Lỗi kết nối mạng khi gọi generateContent: ${err instanceof Error ? err.message : String(err)}`,
+          { dispatched: false, model: modelId },
+        );
+      }
+    } finally {
+      this.releaseSlot();
+    }
+  }
 }
+
+export { ShopAiKeyGeminiService as ShopAIKeyProvider };

@@ -1,9 +1,9 @@
-import { Body, Controller, Get, Patch, Req, UseGuards } from "@nestjs/common";
-import { Injectable } from "@nestjs/common";
+import { Body, Controller, Get, Injectable, Optional, Patch, Req, UseGuards } from "@nestjs/common";
 import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min, MinLength } from "class-validator";
 import { eq } from "drizzle-orm";
 import { JwtAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
 import { AuthService } from "../auth/auth.service";
+import { CacheService } from "../cache/cache.module";
 import { DatabaseService } from "../db/database.service";
 import { users } from "../db/schema";
 
@@ -35,6 +35,7 @@ export class UsersService {
   constructor(
     private readonly dbService: DatabaseService,
     private readonly authService: AuthService,
+    @Optional() private readonly cacheService?: CacheService,
   ) {}
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
@@ -49,6 +50,10 @@ export class UsersService {
       .set(patch)
       .where(eq(users.id, userId))
       .returning();
+
+    if (updated && dto.cefrLevel !== undefined) {
+      this.cacheService?.setCachedUserCefr(userId, updated.cefrLevel);
+    }
 
     return updated ? this.authService.toSafeDto(updated) : null;
   }

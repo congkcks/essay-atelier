@@ -15,9 +15,18 @@ describe("App routing", () => {
       "/history",
       "/dashboard",
       "/practice",
+      "/english-practice",
+      "/grammar-checker",
+      "/score-calculator",
+      "/tools",
+      "/settings",
+      "/guide",
+      "/support",
+      "/policies",
       "/auth",
       "/admin",
       "/ai-test",
+      "/ai-playground",
       "/results/test-id",
     ]) {
       const matches = router.matchRoutes(path);

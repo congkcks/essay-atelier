@@ -30,6 +30,26 @@ export const users = pgTable(
   (t) => [uniqueIndex("users_email_uidx").on(t.email)],
 );
 
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    refreshTokenHash: text("refresh_token_hash").notNull(),
+    userAgent: text("user_agent"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("sessions_refresh_hash_uidx").on(t.refreshTokenHash),
+    index("sessions_user_revoked_idx").on(t.userId, t.revokedAt),
+  ],
+);
+
 export const writingPrompts = pgTable(
   "writing_prompts",
   {
@@ -193,9 +213,9 @@ export const submissions = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    promptId: text("prompt_id")
-      .notNull()
-      .references(() => writingPrompts.id, { onDelete: "cascade" }),
+    promptId: text("prompt_id").notNull(),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    customPrompt: jsonb("custom_prompt"),
     parentSubmissionId: uuid("parent_submission_id"),
     versionNumber: integer("version_number").notNull().default(1),
     content: text("content").notNull(),
@@ -349,3 +369,21 @@ export const systemSettings = pgTable("system_settings", {
   value: jsonb("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const bookmarks = pgTable(
+  "bookmarks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    promptId: text("prompt_id")
+      .notNull()
+      .references(() => writingPrompts.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("bookmarks_user_prompt_uidx").on(t.userId, t.promptId),
+    index("bookmarks_user_created_idx").on(t.userId, t.createdAt),
+  ],
+);

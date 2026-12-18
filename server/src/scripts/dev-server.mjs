@@ -27,9 +27,13 @@ const tscWatch = spawn(
   { stdio: "inherit" },
 );
 
-const nodeWatch = spawn(process.execPath, ["--watch", serverEntry], {
-  stdio: "inherit",
-});
+const nodeWatch = spawn(
+  process.execPath,
+  ["--watch-path=" + path.join(rootDir, "dist", "server"), serverEntry],
+  {
+    stdio: "inherit",
+  },
+);
 
 function shutdown(signal) {
   tscWatch.kill(signal);

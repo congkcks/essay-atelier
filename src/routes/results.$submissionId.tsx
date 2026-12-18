@@ -1,8 +1,18 @@
+import {
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  ResponsiveContainer,
+} from "recharts";
+import { promptHeading } from "@/lib/prompt-display";
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Feather,
   HelpCircle,
@@ -44,6 +54,12 @@ function ResultsPage() {
   const [revisedText, setRevisedText] = useState("");
   const [regradeLoading, setRegradeLoading] = useState(false);
   const [revisionCheckMsg, setRevisionCheckMsg] = useState<string | null>(null);
+  const [sampleEssay, setSampleEssay] = useState<{
+    essay: string;
+    source: string;
+    criterionMean: number | null;
+  } | null>(null);
+  const [sampleLoading, setSampleLoading] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["submission", submissionId],
@@ -60,6 +76,10 @@ function ResultsPage() {
         }>;
       }>(`/api/submissions/${submissionId}`),
     enabled: Boolean(user),
+    refetchInterval: (query) => {
+      const st = query.state.data?.submission?.status;
+      return st === "pending" || st === "processing" ? 1000 : false;
+    },
   });
 
   if (!user) {
@@ -219,11 +239,17 @@ function ResultsPage() {
 
   const handleFullRegrade = async () => {
     const contentToGrade = editingMode ? revisedText : sub.content;
+    const words = contentToGrade.trim().split(/\s+/).filter(Boolean).length;
+    if (words < 30) {
+      toast.error(`Bài viết hiện có ${words} từ, cần tối thiểu 30 từ để chấm lại.`);
+      return;
+    }
     setRegradeLoading(true);
     try {
       const res = await apiFetch<{
         cacheHit: boolean;
         jobId?: string;
+        submissionId?: string;
         submission?: { id: string };
       }>("/api/grading/submit", {
         method: "POST",
@@ -244,6 +270,12 @@ function ResultsPage() {
           to: "/results/$submissionId",
           params: { submissionId: res.submission.id },
         });
+      } else if (res.submissionId) {
+        toast.info("Đang chấm lại toàn bài...");
+        void navigate({
+          to: "/results/$submissionId",
+          params: { submissionId: res.submissionId },
+        });
       } else if (res.jobId) {
         toast.info("Đang chấm lại toàn bài...");
         void navigate({
@@ -255,6 +287,60 @@ function ResultsPage() {
       toast.error(err instanceof Error ? err.message : "Không thể chấm lại.");
     } finally {
       setRegradeLoading(false);
+    }
+  };
+
+  const handleLoadSample = async () => {
+    setSampleLoading(true);
+    try {
+      if (!sub.promptId.startsWith("custom-free-")) {
+        try {
+          const ds = await apiFetch<{
+            items: Array<{ essay: string; scores: { mean: number | null } }>;
+          }>(`/api/topics/${sub.promptId}/samples`);
+          if (ds.items.length > 0) {
+            setSampleEssay({
+              essay: ds.items[0]!.essay,
+              source: "dataset",
+              criterionMean: ds.items[0]!.scores.mean,
+            });
+            return;
+          }
+        } catch {
+          // Proceed to backend /api/grading/sample-essay lookup/generation
+        }
+      }
+      const res = await apiFetch<{
+        source: string;
+        sample: { essay: string; criterionMean: number | null };
+      }>("/api/grading/sample-essay", {
+        method: "POST",
+        body: JSON.stringify({
+          promptId: sub.promptId,
+          targetBand: user.targetBand || 7.5,
+          ...(prompt
+            ? {
+                customPrompt: {
+                  prompt: prompt.prompt,
+                  task: prompt.task,
+                  examModule: prompt.examModule,
+                  questionType: prompt.questionType,
+                  topic: prompt.topic,
+                  minWords: prompt.minWords,
+                },
+              }
+            : {}),
+        }),
+      });
+      setSampleEssay({
+        essay: res.sample.essay,
+        source: res.source,
+        criterionMean: res.sample.criterionMean,
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Không thể tải bài mẫu.");
+    } finally {
+      setSampleLoading(false);
     }
   };
 
@@ -272,19 +358,14 @@ function ResultsPage() {
             <Badge variant="outline" className="font-mono">
               Chế độ:{" "}
               {sub.gradingMode === "local"
-                ? "Cục bộ (0 token)"
+                ? "Cục bộ"
                 : sub.gradingMode === "deep"
                   ? "Chuyên sâu AI"
                   : "Nhanh AI"}
             </Badge>
-            {sub.cacheHit && (
-              <Badge className="bg-success/15 text-success border-success/30">
-                Cache Hit · 0 AI token
-              </Badge>
-            )}
           </div>
           <h1 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold">
-            {prompt?.topic ?? "Kết quả chấm bài"}
+            {prompt ? promptHeading(prompt) : "Kết quả chấm bài"}
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
             {sub.wordCount} từ · Lưu ý: Điểm AI là ước lượng học thuật phục vụ luyện tập, không phải
@@ -320,18 +401,55 @@ function ResultsPage() {
         </div>
       </div>
 
+      {/* Progressive State when AI grading is still in flight */}
+      {(sub.status === "pending" || sub.status === "processing") && !ai && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-primary">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>
+                {sub.status === "processing"
+                  ? "Giám khảo AI đang chấm điểm và tổng hợp nhận xét chi tiết..."
+                  : "Bài viết đang chờ xử lý..."}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-24 w-full rounded-lg" />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {sub.status === "failed" && !ai && (
+        <Card className="border-destructive/40 bg-destructive/10">
+          <CardContent className="p-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-destructive">
+              Quá trình chấm AI cho phiên bản này gặp sự cố. Bạn có thể bấm thử chấm lại mà không
+              cần viết lại bài.
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={regradeLoading}
+              onClick={() => void handleFullRegrade()}
+            >
+              <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Chấm lại
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Score Strip (if AI graded) */}
       {ai && (
-        <div className="grid gap-3 sm:grid-cols-5">
-          <Card className="bg-primary text-primary-foreground">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <Card className="col-span-2 bg-primary text-primary-foreground md:col-span-1">
             <CardContent className="p-4 flex flex-col justify-between h-full">
               <span className="text-[11px] uppercase tracking-wider opacity-80">
                 Band ước lượng
               </span>
               <p className="mt-2 font-mono text-4xl font-semibold">{formatBand(sub.overallBand)}</p>
-              <span className="mt-1 text-[11px] opacity-80">
-                {sub.modelUsed ? `Model: ${sub.modelUsed}` : ""}
-              </span>
             </CardContent>
           </Card>
 
@@ -340,25 +458,104 @@ function ResultsPage() {
             { label: "Coherence & Cohesion", score: sub.coherenceScore, comment: ai.comments.cc },
             { label: "Lexical Resource", score: sub.lexicalScore, comment: ai.comments.lr },
             { label: "Grammatical Range", score: sub.grammarScore, comment: ai.comments.gra },
-          ].map((c) => (
-            <Card key={c.label} className="bg-paper">
-              <CardContent className="p-4 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-muted-foreground">{c.label}</span>
-                  <span className="font-mono text-lg font-semibold text-primary">
-                    {formatBand(c.score)}
-                  </span>
-                </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">{c.comment}</p>
-              </CardContent>
-            </Card>
-          ))}
+          ].map((c) => {
+            const pct = Math.min(100, Math.max(0, Math.round(((c.score ?? 0) / 9) * 100)));
+            return (
+              <Card key={c.label} className="bg-paper">
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex flex-wrap items-start justify-between gap-1">
+                    <span className="text-xs font-medium text-muted-foreground">{c.label}</span>
+                    <span className="font-mono text-lg font-semibold text-primary">
+                      {formatBand(c.score)}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+                    <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{c.comment}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
+      )}
+
+      {ai && (
+        <Card className="bg-paper">
+          <CardContent className="grid items-center gap-4 p-4 md:grid-cols-12">
+            <div className="h-52 min-w-0 md:col-span-5">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart
+                  data={[
+                    { subject: taskType === "task1" ? "TA" : "TR", score: sub.taskScore ?? 0 },
+                    { subject: "CC", score: sub.coherenceScore ?? 0 },
+                    { subject: "LR", score: sub.lexicalScore ?? 0 },
+                    { subject: "GRA", score: sub.grammarScore ?? 0 },
+                  ]}
+                >
+                  <PolarGrid />
+                  <PolarAngleAxis
+                    dataKey="subject"
+                    tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                  />
+                  <PolarRadiusAxis
+                    domain={[0, 9]}
+                    tick={{ fontSize: 10, fill: "var(--muted-foreground)" }}
+                  />
+                  <Radar
+                    dataKey="score"
+                    stroke="var(--chart-1)"
+                    fill="var(--chart-1)"
+                    fillOpacity={0.25}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="space-y-2 text-xs md:col-span-7">
+              <p className="eyebrow">Bài mẫu và chấm lại</p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={sampleLoading}
+                  onClick={() => void handleLoadSample()}
+                  className="gap-1.5"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  {sampleLoading ? "Đang tải bài mẫu..." : "Xem bài mẫu tham khảo"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={regradeLoading}
+                  onClick={() => void handleFullRegrade()}
+                  className="gap-1.5"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Chấm lại toàn bài
+                </Button>
+              </div>
+              {sampleEssay && (
+                <div className="mt-2 rounded-md border bg-background p-3 space-y-1.5">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+                    <span>
+                      Bài mẫu {sampleEssay.source === "dataset" ? "từ thư viện" : "do AI tạo"}
+                    </span>
+                    {sampleEssay.criterionMean && <span>Mean: {sampleEssay.criterionMean}</span>}
+                  </div>
+                  <p className="max-h-40 overflow-y-auto whitespace-pre-wrap font-serif text-xs leading-relaxed text-foreground">
+                    {sampleEssay.essay}
+                  </p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Main Split: Annotated Essay + Inspection / Revision */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-4">
+        <div className="min-w-0 lg:col-span-7 space-y-4">
           <Card className="bg-paper paper-shadow">
             <CardHeader className="flex flex-row items-center justify-between pb-3 border-b hairline">
               <div>
@@ -400,7 +597,7 @@ function ResultsPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Button variant="outline" size="sm" onClick={() => void handleCheckRevision()}>
                       <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-                      Kiểm tra đã sửa (0 token)
+                      Kiểm tra đoạn đã sửa
                     </Button>
                     <Button
                       size="sm"
@@ -483,7 +680,7 @@ function ResultsPage() {
         </div>
 
         {/* Right: Error Inspector & Error List */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="min-w-0 lg:col-span-5 space-y-4">
           {activeError ? (
             <Card className="bg-paper border-primary/30">
               <CardHeader className="pb-2">
@@ -593,8 +790,8 @@ function ResultsPage() {
 
           {sub.gradingMode === "fast" && (
             <Card className="bg-paper">
-              <CardContent className="p-4 flex items-center justify-between gap-3">
-                <div className="text-xs">
+              <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-sm">
                   <p className="font-semibold">Muốn phân tích sâu từng đoạn &amp; từ vựng?</p>
                   <p className="text-muted-foreground">Chỉ kích hoạt khi bạn chủ động yêu cầu.</p>
                 </div>

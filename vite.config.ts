@@ -4,6 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
+let socialOrigin: string | undefined;
+
 export default defineConfig({
   plugins: [
     tanstackRouter({
@@ -12,6 +14,24 @@ export default defineConfig({
       routesDirectory: "./src/routes",
       generatedRouteTree: "./src/routeTree.gen.ts",
     }),
+    {
+      name: "margin-social-metadata",
+      apply: "build",
+      configResolved(config) {
+        const publicUrl = config.env.VITE_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL;
+        socialOrigin = publicUrl ? new URL(publicUrl).origin : undefined;
+      },
+      transformIndexHtml(html) {
+        if (!socialOrigin) return html;
+        return {
+          html: html.replace(
+            'content="/margin-social.png"',
+            `content="${socialOrigin}/margin-social.png"`,
+          ),
+          tags: [{ tag: "meta", attrs: { property: "og:url", content: `${socialOrigin}/` } }],
+        };
+      },
+    },
     react(),
     tailwindcss(),
     tsconfigPaths(),
@@ -21,10 +41,17 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: false,
   },
+  optimizeDeps: {
+    include: ["recharts", "@radix-ui/react-tabs", "react-resizable-panels", "lucide-react"],
+  },
   server: {
     port: 5173,
     proxy: {
       "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+      "/dataset-assets": {
         target: "http://localhost:3000",
         changeOrigin: true,
       },

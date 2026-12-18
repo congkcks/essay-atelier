@@ -13,9 +13,12 @@ export type ShopAiKeyErrorCode =
   | "SAFETY_BLOCKED"
   | "MAX_TOKENS_TRUNCATED"
   | "EMPTY_RESPONSE"
+  | "STREAM_INTERRUPTED"
   | "INVALID_JSON"
   | "INVALID_SCHEMA"
   | "CIRCUIT_OPEN";
+
+export type StreamFailurePhase = "pre_request" | "stream_connect" | "mid_stream";
 
 export class ShopAiKeyError extends Error {
   constructor(
@@ -29,6 +32,9 @@ export class ShopAiKeyError extends Error {
       finishReason?: string;
       detail?: string;
       retryAfterSeconds?: number;
+      streamPhase?: StreamFailurePhase;
+      tokensReceived?: boolean;
+      partialUsage?: NormalizedUsageMetadata;
     },
   ) {
     super(message);
@@ -41,6 +47,18 @@ export class ShopAiKeyError extends Error {
 
   get dispatched(): boolean {
     return Boolean(this.options?.dispatched);
+  }
+
+  get streamPhase(): StreamFailurePhase | undefined {
+    return this.options?.streamPhase;
+  }
+
+  get tokensReceived(): boolean {
+    return Boolean(this.options?.tokensReceived);
+  }
+
+  get partialUsage(): NormalizedUsageMetadata | undefined {
+    return this.options?.partialUsage;
   }
 
   get retryAfterSeconds(): number | undefined {
@@ -152,11 +170,34 @@ export interface GeminiCompletionResult<T> {
   model: string;
   httpStatus: number;
   latencyMs: number;
+  ttftMs?: number;
   providerCallMs: number;
   responseParseMs: number;
   finishReason: string;
   usage: NormalizedUsageMetadata;
   compatibilityFallbackUsed: boolean;
+}
+
+export interface GeminiChatCompletionResult {
+  text: string;
+  model: string;
+  httpStatus: number;
+  latencyMs: number;
+  providerCallMs: number;
+  finishReason: string;
+  generateContentCalls: number;
+  usage: NormalizedUsageMetadata;
+  debug: {
+    endpoint: string;
+    requestBody: GeminiGenerateContentRequest;
+    responseBody: {
+      modelVersion?: string;
+      finishReason: string;
+      usageMetadata?: GeminiUsageMetadata;
+      candidatesCount: number;
+      replyPreview: string;
+    };
+  };
 }
 
 export interface ModelListResult {

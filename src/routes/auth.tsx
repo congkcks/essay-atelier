@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, KeyRound, Laptop, LogOut, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,12 +13,43 @@ import { apiFetch, type UserProfile } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    mode:
+      search.mode === "register"
+        ? ("register" as const)
+        : search.mode === "login"
+          ? ("login" as const)
+          : undefined,
+  }),
   component: AuthPage,
 });
 
+interface SessionRecord {
+  id: string;
+  userAgent: string | null;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+}
+
 function AuthPage() {
-  const { user, refetchUser, logout } = useAuth();
+  const { user, refetchUser, logout, logoutAll } = useAuth();
   const navigate = useNavigate();
+  const { mode } = Route.useSearch();
+  const queryClient = useQueryClient();
+
+  const { data: authConfig } = useQuery({
+    queryKey: ["auth", "config"],
+    queryFn: () => apiFetch<{ authMode: string; databaseConfigured: boolean }>("/api/auth/config"),
+    staleTime: 300_000,
+  });
+
+  const { data: sessionsData, refetch: refetchSessions } = useQuery({
+    queryKey: ["auth", "sessions", user?.id],
+    queryFn: () => apiFetch<{ items: SessionRecord[] }>("/api/auth/sessions"),
+    enabled: Boolean(user),
+    staleTime: 30_000,
+  });
 
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -30,13 +64,16 @@ function AuthPage() {
   const [profileBand, setProfileBand] = useState(String(user?.targetBand ?? 6.5));
   const [profileGoal, setProfileGoal] = useState(String(user?.dailyWordGoal ?? 250));
 
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
       await apiFetch<{ user: UserProfile }>("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+        body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
       });
       await refetchUser();
       toast.success("Đăng nhập thành công!");
@@ -55,8 +92,8 @@ function AuthPage() {
       await apiFetch<{ user: UserProfile }>("/api/auth/register", {
         method: "POST",
         body: JSON.stringify({
-          displayName: regName,
-          email: regEmail,
+          displayName: regName.trim(),
+          email: regEmail.trim(),
           password: regPassword,
           cefrLevel: regLevel,
         }),
@@ -85,7 +122,7 @@ function AuthPage() {
         }),
       });
       await refetchUser();
-      toast.success("Đã cập nhật hồ sơ học tập.");
+      toast.success("Đã cập nhật hồ sơ & mục tiêu học tập.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Không thể cập nhật.");
     } finally {
@@ -93,15 +130,52 @@ function AuthPage() {
     }
   };
 
+  const handleChangePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await apiFetch("/api/auth/change-password", {
+        method: "POST",
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      await refetchSessions();
+      toast.success("Đã đổi mật khẩu và thu hồi các phiên đăng nhập cũ.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Không thể đổi mật khẩu.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRevokeSession = async (sessionId: string) => {
+    try {
+      await apiFetch(`/api/auth/sessions/${sessionId}`, { method: "DELETE" });
+      await queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] });
+      toast.success("Đã thu hồi phiên đăng nhập.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Không thể thu hồi phiên.");
+    }
+  };
+
   if (user) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-12">
-        <Card className="bg-paper paper-shadow">
+      <div className="mx-auto max-w-2xl px-4 py-10 space-y-6">
+        <Card className="bg-paper paper-shadow" id="goals">
           <CardHeader>
-            <CardTitle className="font-serif text-2xl">Hồ sơ tài khoản</CardTitle>
-            <CardDescription>
-              {user.email} · Quyền: {user.role}
-            </CardDescription>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle className="font-serif text-2xl">Hồ sơ &amp; Mục tiêu học tập</CardTitle>
+                <CardDescription>
+                  {user.email} · Quyền: {user.role}
+                </CardDescription>
+              </div>
+              <Badge variant="secondary" className="gap-1">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                NestJS JWT + Refresh Token
+              </Badge>
+            </div>
           </CardHeader>
           <CardContent>
             <form onSubmit={(e) => void handleUpdateProfile(e)} className="space-y-4">
@@ -157,10 +231,15 @@ function AuthPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <Button type="button" variant="outline" onClick={() => void logout()}>
-                  Đăng xuất
-                </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" onClick={() => void logout()}>
+                    <LogOut className="mr-1.5 h-3.5 w-3.5" /> Đăng xuất
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={() => void logoutAll()}>
+                    Đăng xuất tất cả thiết bị
+                  </Button>
+                </div>
                 <Button type="submit" disabled={submitting}>
                   {submitting ? "Đang lưu..." : "Lưu thay đổi"}
                 </Button>
@@ -168,21 +247,128 @@ function AuthPage() {
             </form>
           </CardContent>
         </Card>
+
+        {/* Change Password */}
+        <Card className="bg-paper">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-primary" /> Đổi mật khẩu (Bcrypt)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form
+              onSubmit={(e) => void handleChangePassword(e)}
+              className="grid gap-3 sm:grid-cols-2"
+            >
+              <div className="space-y-1">
+                <Label htmlFor="cur-pw">Mật khẩu hiện tại</Label>
+                <Input
+                  id="cur-pw"
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="new-pw">Mật khẩu mới (≥ 8 ký tự)</Label>
+                <Input
+                  id="new-pw"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="bg-background"
+                />
+              </div>
+              <div className="sm:col-span-2 flex justify-end">
+                <Button type="submit" size="sm" variant="outline" disabled={submitting}>
+                  Cập nhật mật khẩu
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Active Sessions */}
+        <Card className="bg-paper">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Laptop className="h-4 w-4 text-primary" /> Phiên đăng nhập đang hoạt động (
+              {sessionsData?.items.length ?? 0})
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Refresh Token được lưu dưới dạng SHA-256 hash trong bảng sessions và hỗ trợ thu hồi
+              tức thì.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2 text-xs">
+            {sessionsData?.items.length ? (
+              sessionsData.items.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex items-center justify-between gap-3 rounded-md border bg-background p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{s.userAgent || "Trình duyệt / Client"}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">
+                      Dùng gần nhất: {new Date(s.lastUsedAt).toLocaleString("vi-VN")}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void handleRevokeSession(s.id)}
+                    title="Thu hồi phiên"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  </Button>
+                </div>
+              ))
+            ) : (
+              <p className="text-muted-foreground">Không có phiên hoạt động khác.</p>
+            )}
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
+    <div className="mx-auto max-w-md px-4 py-10 space-y-4">
+      {authConfig && !authConfig.databaseConfigured && (
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-lg border bg-secondary p-4 text-sm text-muted-foreground"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          Tài khoản hiện chưa khả dụng. Bạn vẫn có thể xem đề, viết nháp và kiểm tra ngữ pháp cục
+          bộ.
+        </p>
+      )}
+
       <Card className="bg-paper paper-shadow">
         <CardHeader className="text-center">
-          <CardTitle className="font-serif text-2xl">Tài khoản Margin</CardTitle>
-          <CardDescription>
-            Đăng nhập để lưu bản nháp, lịch sử chấm bài và theo dõi tiến độ.
-          </CardDescription>
+          <h1 className="font-serif text-3xl font-semibold">
+            {mode === "register" ? "Tạo tài khoản Margin" : "Chào mừng đến với Margin"}
+          </h1>
+          <CardDescription>Lưu bài đã chấm và theo dõi tiến độ luyện viết của bạn.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="login">
+          <Tabs
+            value={mode ?? "login"}
+            onValueChange={(value) => {
+              void navigate({
+                to: "/auth",
+                search: { mode: value === "register" ? "register" : "login" },
+                replace: true,
+                resetScroll: false,
+              });
+            }}
+          >
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="login">Đăng nhập</TabsTrigger>
               <TabsTrigger value="register">Đăng ký</TabsTrigger>
@@ -194,6 +380,7 @@ function AuthPage() {
                   <Label htmlFor="login-email">Email</Label>
                   <Input
                     id="login-email"
+                    autoComplete="email"
                     type="email"
                     required
                     value={loginEmail}
@@ -205,6 +392,7 @@ function AuthPage() {
                   <Label htmlFor="login-pass">Mật khẩu</Label>
                   <Input
                     id="login-pass"
+                    autoComplete="current-password"
                     type="password"
                     required
                     value={loginPassword}
@@ -223,6 +411,7 @@ function AuthPage() {
                   <Label htmlFor="reg-name">Tên hiển thị</Label>
                   <Input
                     id="reg-name"
+                    autoComplete="name"
                     required
                     minLength={2}
                     value={regName}
@@ -234,6 +423,7 @@ function AuthPage() {
                   <Label htmlFor="reg-email">Email</Label>
                   <Input
                     id="reg-email"
+                    autoComplete="email"
                     type="email"
                     required
                     value={regEmail}
@@ -245,6 +435,7 @@ function AuthPage() {
                   <Label htmlFor="reg-pass">Mật khẩu (tối thiểu 8 ký tự)</Label>
                   <Input
                     id="reg-pass"
+                    autoComplete="new-password"
                     type="password"
                     required
                     minLength={8}

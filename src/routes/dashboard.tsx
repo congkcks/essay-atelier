@@ -1,3 +1,4 @@
+import { promptHeading } from "@/lib/prompt-display";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -11,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowRight, BookOpen, Flame, Target, TrendingUp } from "lucide-react";
+import { ArrowRight, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,9 +26,14 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function DashboardPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
 
-  const { data: stats, isLoading } = useQuery({
+  const {
+    data: stats,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["statistics", "overview", user?.id],
     queryFn: () =>
       apiFetch<{
@@ -83,13 +89,20 @@ function DashboardPage() {
     staleTime: 60_000,
   });
 
+  if (authLoading)
+    return (
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10" role="status">
+        <Skeleton className="h-28" />
+        <span className="sr-only">Đang tải tiến độ học tập</span>
+      </div>
+    );
+
   if (!user) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <h1 className="font-serif text-3xl font-semibold">Dashboard tiến độ học tập</h1>
+        <h1 className="font-serif text-3xl font-semibold">Tiến độ học tập</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Đăng nhập để theo dõi điểm số theo thời gian, lỗi thường gặp và lộ trình đề bài cá nhân
-          hóa (không tốn token AI).
+          Đăng nhập để xem điểm theo thời gian, lỗi thường gặp và các đề luyện tập phù hợp.
         </p>
         <Button className="mt-5" asChild>
           <Link to="/auth">Đăng nhập / Đăng ký</Link>
@@ -100,10 +113,10 @@ function DashboardPage() {
 
   const criterionChartData = stats
     ? [
-        { name: "Task (TR/TA)", score: stats.criterionAverages.tr ?? 0 },
-        { name: "Coherence (CC)", score: stats.criterionAverages.cc ?? 0 },
-        { name: "Lexical (LR)", score: stats.criterionAverages.lr ?? 0 },
-        { name: "Grammar (GRA)", score: stats.criterionAverages.gra ?? 0 },
+        { name: "Task (TR/TA)", score: stats.criterionAverages.tr },
+        { name: "Coherence (CC)", score: stats.criterionAverages.cc },
+        { name: "Lexical (LR)", score: stats.criterionAverages.lr },
+        { name: "Grammar (GRA)", score: stats.criterionAverages.gra },
       ]
     : [];
 
@@ -111,10 +124,9 @@ function DashboardPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b hairline pb-5">
         <div>
-          <p className="eyebrow">Thống kê học tập cá nhân</p>
           <h1 className="mt-1 font-serif text-3xl font-semibold">Tiến độ của {user.displayName}</h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Dữ liệu tính toán trực tiếp từ database PostgreSQL — hoàn toàn không gọi AI.
+            Xem band ước lượng, lỗi thường gặp và bài luyện tiếp theo.
           </p>
         </div>
 
@@ -131,8 +143,15 @@ function DashboardPage() {
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-4">
+      {isError ? (
+        <div role="alert" className="rounded-xl border bg-paper p-6 text-sm">
+          <p>Chưa tải được tiến độ học tập.</p>
+          <Button variant="outline" className="mt-3" onClick={() => void refetch()}>
+            Thử lại
+          </Button>
+        </div>
+      ) : isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-28 rounded-lg" />
           ))}
@@ -171,18 +190,16 @@ function DashboardPage() {
               <CardContent className="p-5">
                 <span className="text-xs text-muted-foreground">Chuỗi ngày luyện tập</span>
                 <p className="mt-1 flex items-center gap-2 font-mono text-3xl font-semibold">
-                  <Flame className="h-6 w-6 text-mark" />
                   {stats?.summary.streakDays ?? 0} ngày
                 </p>
               </CardContent>
             </Card>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div id="charts" className="grid gap-6 lg:grid-cols-12">
             <Card className="bg-paper lg:col-span-7">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <TrendingUp className="h-4 w-4 text-primary" />
                   Biểu đồ Band theo bài viết
                 </CardTitle>
               </CardHeader>
@@ -192,18 +209,33 @@ function DashboardPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={stats.scoreHistory}>
                         <CartesianGrid strokeDasharray="3 3" opacity={0.35} />
-                        <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                        <XAxis
+                          dataKey="date"
+                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                          tickFormatter={(date) =>
+                            new Intl.DateTimeFormat("vi-VN", {
+                              day: "numeric",
+                              month: "numeric",
+                            }).format(new Date(date))
+                          }
+                        />
                         <YAxis
                           domain={[0, 9]}
                           ticks={[0, 3, 5, 6, 7, 8, 9]}
-                          tick={{ fontSize: 11 }}
+                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                         />
-                        <Tooltip />
+                        <Tooltip
+                          contentStyle={{
+                            background: "var(--paper)",
+                            borderColor: "var(--border)",
+                            color: "var(--foreground)",
+                          }}
+                        />
                         <Line
                           type="monotone"
                           dataKey="overallBand"
                           name="Band ước lượng"
-                          stroke="oklch(0.27 0.075 262)"
+                          stroke="var(--chart-1)"
                           strokeWidth={2.5}
                           dot={{ r: 4 }}
                         />
@@ -223,28 +255,49 @@ function DashboardPage() {
                 <CardTitle className="text-base">Điểm trung bình 4 tiêu chí</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="h-64 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={criterionChartData}>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.35} />
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis domain={[0, 9]} tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar dataKey="score" fill="oklch(0.56 0.15 35)" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                {criterionChartData.some(({ score }) => score !== null) ? (
+                  <div className="h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={criterionChartData}>
+                        <CartesianGrid strokeDasharray="3 3" opacity={0.35} />
+                        <XAxis
+                          dataKey="name"
+                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                        />
+                        <YAxis
+                          domain={[0, 9]}
+                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            background: "var(--paper)",
+                            borderColor: "var(--border)",
+                            color: "var(--foreground)",
+                          }}
+                        />
+                        <Bar dataKey="score" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : (
+                  <p className="py-16 text-center text-sm text-muted-foreground">
+                    Điểm từng tiêu chí sẽ hiện sau khi bạn chấm bài đầu tiên.
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>
 
           {/* Error Breakdown & Active Drafts */}
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div id="errors" className="grid gap-6 lg:grid-cols-12">
             <Card className="bg-paper lg:col-span-6">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Nhóm lỗi hay gặp gần đây</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
+                {stats?.errorBreakdown.length === 0 && (
+                  <p className="text-sm text-muted-foreground">Chưa có lỗi được ghi nhận.</p>
+                )}
                 {stats?.errorBreakdown.map((eb) => (
                   <div key={eb.code} className="flex items-center justify-between text-sm">
                     <span>{eb.label}</span>
@@ -287,12 +340,15 @@ function DashboardPage() {
 
           {/* Personalized Next Drills & Prompts */}
           {recs && (
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div id="recommendations" className="grid gap-6 lg:grid-cols-12">
               <Card className="bg-paper lg:col-span-6">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">Đề bài đề xuất tiếp theo</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
+                  {recs.recommendedPrompts.length === 0 && (
+                    <p className="text-sm text-muted-foreground">Chưa có đề được đề xuất.</p>
+                  )}
                   {recs.recommendedPrompts.map((p) => (
                     <Link
                       key={p.id}
@@ -305,7 +361,7 @@ function DashboardPage() {
                           <Badge variant="outline" className="text-[10px]">
                             Task {p.task}
                           </Badge>
-                          <span className="font-medium">{p.topic}</span>
+                          <span className="font-medium">{promptHeading(p)}</span>
                         </div>
                         <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
                           {p.prompt}
@@ -320,11 +376,15 @@ function DashboardPage() {
               <Card className="bg-paper lg:col-span-6">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <BookOpen className="h-4 w-4 text-primary" />
-                    Luyện sửa lỗi trọng tâm (Nhóm {recs.focusErrorGroup})
+                    Luyện sửa lỗi trọng tâm
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
+                  {recs.recommendedDrills.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      Gợi ý sửa lỗi sẽ xuất hiện khi có bài viết phù hợp.
+                    </p>
+                  )}
                   {recs.recommendedDrills.map((dr) => (
                     <div
                       key={dr.id}

@@ -35,10 +35,16 @@ services:
       - key: AI_TEST_PAGE_ENABLED
         value: false
       - key: DATASET_DIR
-        value: ielts-writing-dataset
+        value: auto
       - key: SHOPAIKEY_API_KEY
         sync: false
       - key: DATABASE_URL
         sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_TTL_DAYS
+        value: 14
       - key: JWT_SECRET
         generateValue: true

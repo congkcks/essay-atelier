@@ -5,6 +5,7 @@ import {
   Get,
   Injectable,
   Module,
+  Optional,
   Param,
   Put,
   Req,
@@ -13,8 +14,10 @@ import {
 import { IsInt, IsString, MaxLength, Min } from "class-validator";
 import { and, desc, eq } from "drizzle-orm";
 import { JwtAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
+import { LocalDatasetService } from "../dataset/local-dataset.service";
 import { DatabaseService } from "../db/database.service";
 import { drafts, writingPrompts } from "../db/schema";
+import { TopicsModule } from "../topics/topics.module";
 
 class UpsertDraftDto {
   @IsString()
@@ -32,9 +35,13 @@ class UpsertDraftDto {
 
 @Injectable()
 export class DraftsService {
-  constructor(private readonly dbService: DatabaseService) {}
+  constructor(
+    private readonly dbService: DatabaseService,
+    @Optional() private readonly localDataset?: LocalDatasetService,
+  ) {}
 
   async listUserDrafts(userId: string) {
+    if (!this.dbService.isConfigured) return { items: [] };
     const rows = await this.dbService.db
       .select({
         id: drafts.id,
@@ -50,15 +57,33 @@ export class DraftsService {
         promptText: writingPrompts.prompt,
       })
       .from(drafts)
-      .innerJoin(writingPrompts, eq(drafts.promptId, writingPrompts.id))
+      .leftJoin(writingPrompts, eq(drafts.promptId, writingPrompts.id))
       .where(eq(drafts.userId, userId))
       .orderBy(desc(drafts.updatedAt))
       .limit(10);
 
-    return { items: rows.filter((r) => r.content.trim().length > 0) };
+    const nonEmpty = rows.filter((r) => r.content.trim().length > 0);
+    const items = await Promise.all(
+      nonEmpty.map(async (r) => {
+        const local = this.localDataset
+          ? await this.localDataset.getTopicById(r.promptId).catch(() => null)
+          : null;
+        return {
+          ...r,
+          task: local?.task ?? r.task ?? 2,
+          topic: local?.title ?? local?.category ?? r.topic ?? "Free Writing",
+          questionType: local?.questionType ?? r.questionType ?? "free",
+          minWords: local?.minWords ?? r.minWords ?? 250,
+          promptText: local?.prompt ?? r.promptText ?? "",
+        };
+      }),
+    );
+
+    return { items };
   }
 
   async getDraft(userId: string, promptId: string) {
+    if (!this.dbService.isConfigured) return { draft: null };
     const [row] = await this.dbService.db
       .select()
       .from(drafts)
@@ -131,6 +156,7 @@ export class DraftsController {
 }
 
 @Module({
+  imports: [TopicsModule],
   controllers: [DraftsController],
   providers: [DraftsService],
   exports: [DraftsService],

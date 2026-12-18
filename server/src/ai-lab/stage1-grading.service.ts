@@ -1,12 +1,9 @@
 import {
-  BadGatewayException,
   BadRequestException,
   HttpException,
-  HttpStatus,
   Inject,
   Injectable,
   Logger,
-  ServiceUnavailableException,
 } from "@nestjs/common";
 import { AiTelemetryService } from "../ai-provider/ai-telemetry.service";
 import {
@@ -16,6 +13,7 @@ import {
 } from "../ai-provider/prompt-builder";
 import { ShopAiKeyGeminiService } from "../ai-provider/shopaikey-gemini.service";
 import { ShopAiKeyError } from "../ai-provider/shopaikey-gemini.types";
+import { mapShopAiKeyErrorToHttpException } from "../ai-provider/shopaikey-http-error.util";
 import { GRADING_RESULT_CACHE, normalizeContentForHash, sha256Hex } from "../cache/cache.module";
 import type {
   CachedStage1Grade,
@@ -138,43 +136,7 @@ export class Stage1GradingService {
   }
 
   private mapShopAiKeyError(err: ShopAiKeyError): HttpException {
-    const payload = {
-      code: err.code,
-      message: err.message,
-      model: err.options?.model,
-      finishReason: err.options?.finishReason,
-      retryAfterSeconds: err.retryAfterSeconds,
-    };
-
-    switch (err.code) {
-      case "MISSING_API_KEY":
-      case "NO_ELIGIBLE_MODEL":
-      case "MODEL_UNSUPPORTED":
-      case "BAD_REQUEST":
-        return new BadRequestException(payload);
-      case "AUTH_ERROR":
-        return new HttpException(payload, err.httpStatus ?? HttpStatus.UNAUTHORIZED);
-      case "PAYMENT_REQUIRED":
-        return new HttpException(payload, HttpStatus.PAYMENT_REQUIRED);
-      case "MODEL_NOT_FOUND":
-        return new HttpException(payload, HttpStatus.NOT_FOUND);
-      case "RATE_LIMIT":
-        return new HttpException(payload, HttpStatus.TOO_MANY_REQUESTS);
-      case "TIMEOUT":
-        return new HttpException(payload, HttpStatus.GATEWAY_TIMEOUT);
-      case "CIRCUIT_OPEN":
-      case "PROVIDER_ERROR":
-      case "NETWORK_ERROR":
-        return new ServiceUnavailableException(payload);
-      case "SAFETY_BLOCKED":
-      case "MAX_TOKENS_TRUNCATED":
-      case "EMPTY_RESPONSE":
-      case "INVALID_JSON":
-      case "INVALID_SCHEMA":
-        return new BadGatewayException(payload);
-      default:
-        return new ServiceUnavailableException(payload);
-    }
+    return mapShopAiKeyErrorToHttpException(err);
   }
 
   async gradeEssay(input: {

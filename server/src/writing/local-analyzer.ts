@@ -186,6 +186,73 @@ const HIGH_CONFIDENCE_RULES: Array<{
     replacement: "$1",
     explanationVi: "Từ bị lặp liên tiếp hai lần; hãy xóa từ thừa.",
   },
+  {
+    id: "common_spelling_typos",
+    code: "G",
+    category: "spelling",
+    regex:
+      /\b(recieve|seperate|occured|definately|enviroment|goverment|becuase|thier|untill|wich|alot|tommorow|succesful|neccessary|beleive|knowlege|peoples)\b/gi,
+    replacement: (m) => {
+      const map: Record<string, string> = {
+        recieve: "receive",
+        seperate: "separate",
+        occured: "occurred",
+        definately: "definitely",
+        enviroment: "environment",
+        goverment: "government",
+        becuase: "because",
+        thier: "their",
+        untill: "until",
+        wich: "which",
+        alot: "a lot",
+        tommorow: "tomorrow",
+        succesful: "successful",
+        neccessary: "necessary",
+        beleive: "believe",
+        knowlege: "knowledge",
+        peoples: "people",
+      };
+      const fixed = map[m.toLowerCase()] ?? m;
+      return m[0] === m[0]?.toUpperCase() ? fixed.charAt(0).toUpperCase() + fixed.slice(1) : fixed;
+    },
+    explanationVi: "Lỗi chính tả tiếng Anh thường gặp.",
+  },
+  {
+    id: "people_believes_sva",
+    code: "G",
+    category: "subject_verb_agreement",
+    regex: /\b(children|students|teachers)\s+(believes|thinks|needs|wants|makes|has|is)\b/gi,
+    replacement: (m) => {
+      const [subj, verb] = m.split(/\s+/);
+      const vMap: Record<string, string> = {
+        believes: "believe",
+        thinks: "think",
+        needs: "need",
+        wants: "want",
+        makes: "make",
+        has: "have",
+        is: "are",
+      };
+      return `${subj} ${vMap[(verb ?? "").toLowerCase()] ?? verb}`;
+    },
+    explanationVi: "Chủ ngữ số nhiều phải đi với động từ chia ở dạng số nhiều.",
+  },
+  {
+    id: "article_an_before_vowel",
+    code: "G",
+    category: "articles",
+    regex: /\ba\s+(important|interesting|effective|academic|apple|example|issue|idea|opportunity)\b/gi,
+    replacement: (m) => m.replace(/^a\s+/i, (p) => (p[0] === "A" ? "An " : "an ")),
+    explanationVi: "Trước danh từ/tính từ bắt đầu bằng nguyên âm (a, e, i, o, u), dùng mạo từ 'an'.",
+  },
+  {
+    id: "space_before_punctuation",
+    code: "C",
+    category: "punctuation",
+    regex: /\s+([,.;!?])/g,
+    replacement: "$1",
+    explanationVi: "Không đặt khoảng trắng trước dấu câu.",
+  },
 ];
 
 export function validateSubmissionInput(

@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query, Req, UseGuards } from "@nestjs/common";
 import { OptionalAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
+import type { PromptSourceType } from "../dataset/local-dataset.service";
 import { TopicsService } from "./topics.service";
 
 @Controller("topics")
@@ -12,27 +13,61 @@ export class TopicsController {
     return this.topicsService.getMeta();
   }
 
-  @Get()
-  list(
-    @Req() req: AuthenticatedRequest,
+  @Get("daily")
+  getDaily() {
+    return this.topicsService.getDailyChallenge();
+  }
+
+  @Get("random")
+  getRandom(
+    @Query("exam") exam?: "IELTS" | "GENERAL_ENGLISH",
     @Query("task") task?: string,
     @Query("examModule") examModule?: string,
     @Query("questionType") questionType?: string,
     @Query("cefrLevel") cefrLevel?: string,
-    @Query("difficulty") difficulty?: string,
     @Query("topic") topic?: string,
+    @Query("sourceType") sourceType?: PromptSourceType,
     @Query("search") search?: string,
-    @Query("status") status?: "completed" | "in_progress" | "unattempted",
+  ) {
+    return this.topicsService.getRandomTopic({
+      exam,
+      task: task !== undefined && task !== "" ? Number(task) : undefined,
+      examModule,
+      questionType,
+      cefrLevel,
+      topic,
+      sourceType,
+      search,
+    });
+  }
+
+  @Get()
+  list(
+    @Req() req: AuthenticatedRequest,
+    @Query("exam") exam?: "IELTS" | "GENERAL_ENGLISH",
+    @Query("task") task?: string,
+    @Query("examModule") examModule?: string,
+    @Query("questionType") questionType?: string,
+    @Query("cefrLevel") cefrLevel?: string,
+    @Query("topic") topic?: string,
+    @Query("sourceType") sourceType?: PromptSourceType,
+    @Query("year") year?: string,
+    @Query("sort") sort?: "default" | "min_words_asc" | "min_words_desc" | "title",
+    @Query("search") search?: string,
+    @Query("status") status?: "completed" | "in_progress" | "unattempted" | "bookmarked",
     @Query("page") page?: string,
     @Query("limit") limit?: string,
   ) {
     return this.topicsService.listTopics({
-      task: task ? Number(task) : undefined,
+      exam,
+      task: task !== undefined && task !== "" ? Number(task) : undefined,
       examModule,
       questionType,
       cefrLevel,
-      difficulty,
       topic,
+      sourceType,
+      year: year ? Number(year) : undefined,
+      sort,
       search,
       status,
       page: page ? Number(page) : 1,

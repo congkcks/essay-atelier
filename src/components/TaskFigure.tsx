@@ -39,6 +39,34 @@ export function TaskFigure({ figure, topic }: { figure: TaskFigureData; topic: s
               Xem mô tả số liệu biểu đồ (Accessibility)
             </summary>
             <p className="mt-2 leading-relaxed">{figure.description}</p>
+            {Array.isArray(figure.labels) && Array.isArray(figure.series) && figure.series.length > 0 && (
+              <div className="mt-2 overflow-x-auto rounded border bg-background p-2">
+                <table className="w-full text-left text-[11px] font-mono">
+                  <thead>
+                    <tr className="border-b hairline">
+                      <th className="py-1 pr-3">Series</th>
+                      {figure.labels.map((lbl) => (
+                        <th key={lbl} className="px-2 py-1 text-right">
+                          {lbl}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {figure.series.map((s) => (
+                      <tr key={s.name} className="border-b hairline last:border-0">
+                        <td className="py-1 pr-3 font-sans font-medium">{s.name}</td>
+                        {s.values.map((v, i) => (
+                          <td key={i} className="px-2 py-1 text-right">
+                            {v}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </details>
         )}
       </div>

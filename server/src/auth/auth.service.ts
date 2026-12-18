@@ -1,14 +1,19 @@
+import crypto from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import jwt from "jsonwebtoken";
-import { DatabaseService } from "../db/database.service";
-import { users } from "../db/schema";
 import { loadConfig } from "../config/env";
+import { DatabaseService } from "../db/database.service";
+import { sessions, users } from "../db/schema";
 import { hashPassword, verifyPassword } from "./password.util";
 
 export interface AuthUserPayload {
@@ -30,8 +35,21 @@ export interface SafeUserDto {
   createdAt: string;
 }
 
+export interface AuthTokenPair {
+  accessToken: string;
+  refreshToken: string;
+  sessionId: string;
+}
+
+function sha256Hex(value: string): string {
+  return crypto.createHash("sha256").update(value, "utf8").digest("hex");
+}
+
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  private sessionsTableVerified = false;
+
   constructor(private readonly dbService: DatabaseService) {}
 
   private getJwtSecret(): string {
@@ -42,6 +60,35 @@ export class AuthService {
     return cfg.jwtSecret;
   }
 
+  private async ensureSessionsTable() {
+    if (!this.dbService.isConfigured || this.sessionsTableVerified) return;
+    try {
+      const check = await this.dbService.db.execute(
+        sql`SELECT to_regclass('public.sessions') IS NOT NULL AS exists`,
+      );
+      const exists = Boolean((check[0] as { exists?: boolean } | undefined)?.exists);
+      if (!exists) {
+        await this.dbService.db.execute(sql`
+          CREATE TABLE IF NOT EXISTS public.sessions (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            user_id uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+            refresh_token_hash text NOT NULL,
+            user_agent text,
+            expires_at timestamptz NOT NULL,
+            revoked_at timestamptz,
+            created_at timestamptz NOT NULL DEFAULT now(),
+            last_used_at timestamptz NOT NULL DEFAULT now()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS sessions_refresh_hash_uidx ON public.sessions (refresh_token_hash);
+          CREATE INDEX IF NOT EXISTS sessions_user_revoked_idx ON public.sessions (user_id, revoked_at);
+        `);
+      }
+      this.sessionsTableVerified = true;
+    } catch (err) {
+      this.logger.warn(`Failed to verify sessions table: ${String(err)}`);
+    }
+  }
+
   signToken(user: AuthUserPayload): string {
     const cfg = loadConfig();
     return jwt.sign(
@@ -50,6 +97,7 @@ export class AuthService {
         email: user.email,
         displayName: user.displayName,
         role: user.role,
+        typ: "access",
       },
       this.getJwtSecret(),
       { expiresIn: cfg.jwtExpiresIn as jwt.SignOptions["expiresIn"] },
@@ -85,13 +133,49 @@ export class AuthService {
     };
   }
 
-  async register(input: {
-    email: string;
-    password: string;
-    displayName: string;
-    cefrLevel?: string;
-    targetBand?: number;
-  }) {
+  private async createSessionForUser(
+    user: AuthUserPayload,
+    userAgent?: string,
+  ): Promise<AuthTokenPair> {
+    await this.ensureSessionsTable();
+    const cfg = loadConfig();
+    const rawRefreshToken = crypto.randomBytes(48).toString("hex");
+    const refreshTokenHash = sha256Hex(rawRefreshToken);
+    const expiresAt = new Date(Date.now() + cfg.jwtRefreshTtlDays * 24 * 60 * 60 * 1000);
+
+    const [created] = await this.dbService.db
+      .insert(sessions)
+      .values({
+        userId: user.id,
+        refreshTokenHash,
+        userAgent: userAgent ? userAgent.slice(0, 220) : null,
+        expiresAt,
+      })
+      .returning({ id: sessions.id });
+
+    return {
+      accessToken: this.signToken(user),
+      refreshToken: rawRefreshToken,
+      sessionId: created?.id ?? "",
+    };
+  }
+
+  async register(
+    input: {
+      email: string;
+      password: string;
+      displayName: string;
+      cefrLevel?: string;
+      targetBand?: number;
+    },
+    userAgent?: string,
+  ) {
+    if (!this.dbService.isConfigured) {
+      throw new ServiceUnavailableException(
+        "Chưa cấu hình DATABASE_URL để đăng ký tài khoản.",
+      );
+    }
+
     const email = input.email.trim().toLowerCase();
     const displayName = input.displayName.trim();
     if (!email || !email.includes("@")) {
@@ -142,10 +226,21 @@ export class AuthService {
       displayName: created.displayName,
       role: "user",
     };
-    return { user: this.toSafeDto(created), token: this.signToken(payload) };
+    const tokens = await this.createSessionForUser(payload, userAgent);
+    return {
+      user: this.toSafeDto(created),
+      token: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    };
   }
 
-  async login(emailRaw: string, password: string) {
+  async login(emailRaw: string, password: string, userAgent?: string) {
+    if (!this.dbService.isConfigured) {
+      throw new ServiceUnavailableException(
+        "Chưa cấu hình DATABASE_URL để đăng nhập.",
+      );
+    }
+
     const email = emailRaw.trim().toLowerCase();
     const [found] = await this.dbService.db
       .select()
@@ -166,10 +261,199 @@ export class AuthService {
       displayName: found.displayName,
       role: found.role === "admin" ? "admin" : "user",
     };
-    return { user: this.toSafeDto(found), token: this.signToken(payload) };
+    const tokens = await this.createSessionForUser(payload, userAgent);
+    return {
+      user: this.toSafeDto(found),
+      token: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    };
+  }
+
+  async refreshSession(rawRefreshToken: string, userAgent?: string) {
+    if (!this.dbService.isConfigured) {
+      throw new ServiceUnavailableException("Chưa cấu hình DATABASE_URL.");
+    }
+    if (!rawRefreshToken) {
+      throw new UnauthorizedException("Thiếu refresh token.");
+    }
+
+    await this.ensureSessionsTable();
+    const hash = sha256Hex(rawRefreshToken);
+
+    const [sessionRow] = await this.dbService.db
+      .select()
+      .from(sessions)
+      .where(eq(sessions.refreshTokenHash, hash))
+      .limit(1);
+
+    if (!sessionRow) {
+      throw new UnauthorizedException("Phiên đăng nhập không tồn tại hoặc đã hết hạn.");
+    }
+
+    // Reuse detection: if a revoked refresh token is presented again, revoke all sessions for user
+    if (sessionRow.revokedAt) {
+      await this.revokeAllUserSessions(sessionRow.userId);
+      throw new UnauthorizedException("Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại.");
+    }
+
+    if (sessionRow.expiresAt.getTime() <= Date.now()) {
+      await this.dbService.db
+        .update(sessions)
+        .set({ revokedAt: new Date() })
+        .where(eq(sessions.id, sessionRow.id));
+      throw new UnauthorizedException("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+    }
+
+    const [userRow] = await this.dbService.db
+      .select()
+      .from(users)
+      .where(eq(users.id, sessionRow.userId))
+      .limit(1);
+
+    if (!userRow || !userRow.isActive) {
+      throw new UnauthorizedException("Tài khoản không còn hoạt động.");
+    }
+
+    // Rotate refresh token atomically inside the same session row
+    const cfg = loadConfig();
+    const nextRefreshToken = crypto.randomBytes(48).toString("hex");
+    const nextHash = sha256Hex(nextRefreshToken);
+    const nextExpiry = new Date(Date.now() + cfg.jwtRefreshTtlDays * 24 * 60 * 60 * 1000);
+
+    await this.dbService.db
+      .update(sessions)
+      .set({
+        refreshTokenHash: nextHash,
+        userAgent: userAgent ? userAgent.slice(0, 220) : sessionRow.userAgent,
+        expiresAt: nextExpiry,
+        lastUsedAt: new Date(),
+      })
+      .where(eq(sessions.id, sessionRow.id));
+
+    const payload: AuthUserPayload = {
+      id: userRow.id,
+      email: userRow.email,
+      displayName: userRow.displayName,
+      role: userRow.role === "admin" ? "admin" : "user",
+    };
+
+    return {
+      user: this.toSafeDto(userRow),
+      token: this.signToken(payload),
+      refreshToken: nextRefreshToken,
+    };
+  }
+
+  async revokeRefreshToken(rawRefreshToken: string) {
+    if (!this.dbService.isConfigured || !rawRefreshToken) return;
+    await this.ensureSessionsTable();
+    const hash = sha256Hex(rawRefreshToken);
+    await this.dbService.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(sessions.refreshTokenHash, hash), isNull(sessions.revokedAt)));
+  }
+
+  async revokeAllUserSessions(userId: string) {
+    if (!this.dbService.isConfigured) return;
+    await this.ensureSessionsTable();
+    await this.dbService.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)));
+  }
+
+  async listUserSessions(userId: string) {
+    if (!this.dbService.isConfigured) return { items: [] };
+    await this.ensureSessionsTable();
+    const rows = await this.dbService.db
+      .select({
+        id: sessions.id,
+        userAgent: sessions.userAgent,
+        createdAt: sessions.createdAt,
+        lastUsedAt: sessions.lastUsedAt,
+        expiresAt: sessions.expiresAt,
+      })
+      .from(sessions)
+      .where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)))
+      .orderBy(desc(sessions.lastUsedAt))
+      .limit(20);
+
+    return { items: rows };
+  }
+
+  async revokeSessionById(userId: string, sessionId: string) {
+    if (!this.dbService.isConfigured) return { ok: true };
+    await this.ensureSessionsTable();
+    const [row] = await this.dbService.db
+      .select({ id: sessions.id, userId: sessions.userId })
+      .from(sessions)
+      .where(eq(sessions.id, sessionId))
+      .limit(1);
+
+    if (!row) throw new NotFoundException("Không tìm thấy phiên đăng nhập.");
+    if (row.userId !== userId) throw new ForbiddenException("Không có quyền thu hồi phiên này.");
+
+    await this.dbService.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(eq(sessions.id, sessionId));
+    return { ok: true };
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+    userAgent?: string,
+  ) {
+    if (!this.dbService.isConfigured) {
+      throw new ServiceUnavailableException("Chưa cấu hình DATABASE_URL.");
+    }
+    if (!newPassword || newPassword.length < 8) {
+      throw new BadRequestException("Mật khẩu mới phải có ít nhất 8 ký tự.");
+    }
+
+    const [found] = await this.dbService.db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!found || !verifyPassword(currentPassword, found.passwordHash)) {
+      throw new UnauthorizedException("Mật khẩu hiện tại không chính xác.");
+    }
+
+    await this.dbService.db
+      .update(users)
+      .set({
+        passwordHash: hashPassword(newPassword),
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+
+    // Revoke all old sessions after password change and issue a fresh session
+    await this.revokeAllUserSessions(userId);
+    const payload: AuthUserPayload = {
+      id: found.id,
+      email: found.email,
+      displayName: found.displayName,
+      role: found.role === "admin" ? "admin" : "user",
+    };
+    const tokens = await this.createSessionForUser(payload, userAgent);
+    return {
+      ok: true,
+      user: this.toSafeDto(found),
+      token: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    };
   }
 
   async getById(userId: string): Promise<SafeUserDto | null> {
+    if (!this.dbService.isConfigured) {
+      return null;
+    }
+
     const [found] = await this.dbService.db
       .select()
       .from(users)

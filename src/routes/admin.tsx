@@ -273,11 +273,11 @@ function AdminPage() {
       )}
 
       <Tabs defaultValue="config" className="space-y-4">
-        <TabsList className="bg-paper border">
-          <TabsTrigger value="config">Cấu hình AI &amp; Guardrails</TabsTrigger>
-          <TabsTrigger value="users">Người dùng &amp; Quota</TabsTrigger>
-          <TabsTrigger value="jobs">Job Queue</TabsTrigger>
-          <TabsTrigger value="dataset">Dataset Logs</TabsTrigger>
+        <TabsList className="bg-paper border max-sm:h-auto max-sm:max-w-full max-sm:flex-wrap max-sm:justify-start">
+          <TabsTrigger value="config">Cấu hình AI</TabsTrigger>
+          <TabsTrigger value="users">Người dùng</TabsTrigger>
+          <TabsTrigger value="jobs">Hàng đợi</TabsTrigger>
+          <TabsTrigger value="dataset">Nhật ký dữ liệu</TabsTrigger>
         </TabsList>
 
         <TabsContent value="config" className="grid gap-6 lg:grid-cols-12">

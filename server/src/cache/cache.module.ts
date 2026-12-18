@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import { Global, Injectable, Module } from "@nestjs/common";
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { loadConfig } from "../config/env";
 import { DatabaseService } from "../db/database.service";
-import { explanationCache, gradingCache } from "../db/schema";
+import { explanationCache, submissions } from "../db/schema";
 import {
   InMemoryLruGradingCache,
   type IGradingResultCache,
@@ -49,62 +49,160 @@ export function computeGradingCacheKey(params: {
   );
 }
 
+export interface GradingCacheRecord {
+  cacheKey: string;
+  userId: string;
+  promptId: string;
+  contentSha256: string;
+  gradingMode: string;
+  model: string;
+  rubricVersion: string;
+  promptTemplateVersion: string;
+  overallBand: string;
+  taskScore: string;
+  coherenceScore: string;
+  lexicalScore: string;
+  grammarScore: string;
+  aiFeedback: unknown;
+  existingSubmission?: typeof submissions.$inferSelect;
+}
+
 @Injectable()
 export class CacheService {
+  private readonly memoryCache = new Map<string, { expiresAt: number; value: GradingCacheRecord }>();
+  private readonly userCefrCache = new Map<string, { expiresAt: number; cefrLevel: string }>();
+
   constructor(private readonly dbService: DatabaseService) {}
 
-  async getGradingCache(cacheKey: string, userId: string) {
-    const [hit] = await this.dbService.db
-      .select()
-      .from(gradingCache)
-      .where(and(eq(gradingCache.cacheKey, cacheKey), eq(gradingCache.userId, userId)))
-      .limit(1);
-
-    if (!hit) return null;
-
-    // Best-effort hit counter update
-    await this.dbService.db
-      .update(gradingCache)
-      .set({
-        hitCount: sql`${gradingCache.hitCount} + 1`,
-        lastHitAt: new Date(),
-      })
-      .where(eq(gradingCache.cacheKey, cacheKey));
-
-    return hit;
+  getCachedUserCefr(userId: string): string | null {
+    const entry = this.userCefrCache.get(userId);
+    if (!entry) return null;
+    if (entry.expiresAt <= Date.now()) {
+      this.userCefrCache.delete(userId);
+      return null;
+    }
+    return entry.cefrLevel;
   }
 
-  async setGradingCache(entry: {
-    cacheKey: string;
-    userId: string;
-    promptId: string;
-    contentSha256: string;
-    gradingMode: string;
-    model: string;
-    rubricVersion: string;
-    promptTemplateVersion: string;
-    overallBand: string;
-    taskScore: string;
-    coherenceScore: string;
-    lexicalScore: string;
-    grammarScore: string;
-    aiFeedback: unknown;
-  }) {
-    await this.dbService.db
-      .insert(gradingCache)
-      .values(entry)
-      .onConflictDoUpdate({
-        target: gradingCache.cacheKey,
-        set: {
-          overallBand: entry.overallBand,
-          taskScore: entry.taskScore,
-          coherenceScore: entry.coherenceScore,
-          lexicalScore: entry.lexicalScore,
-          grammarScore: entry.grammarScore,
-          aiFeedback: entry.aiFeedback,
-          lastHitAt: new Date(),
-        },
-      });
+  setCachedUserCefr(userId: string, cefrLevel: string) {
+    if (this.userCefrCache.size >= 500) {
+      const oldest = this.userCefrCache.keys().next().value;
+      if (oldest) this.userCefrCache.delete(oldest);
+    }
+    this.userCefrCache.set(userId, {
+      expiresAt: Date.now() + 300_000,
+      cefrLevel,
+    });
+  }
+
+  /**
+   * L1 Cache: strictly user-isolated in-memory LRU with bounded size & TTL.
+   * Returns null on miss or expired entry; promotes hit to MRU.
+   */
+  getL1Cache(cacheKey: string, userId: string): GradingCacheRecord | null {
+    const memHit = this.memoryCache.get(cacheKey);
+    if (!memHit) return null;
+    if (memHit.expiresAt > Date.now() && memHit.value.userId === userId) {
+      this.memoryCache.delete(cacheKey);
+      this.memoryCache.set(cacheKey, memHit);
+      return memHit.value;
+    }
+    if (memHit.expiresAt <= Date.now()) {
+      this.memoryCache.delete(cacheKey);
+    }
+    return null;
+  }
+
+  /**
+   * L2 Cache: queries persisted completed rows in PostgreSQL `public.submissions`.
+   * Warms L1 Cache on hit so subsequent requests require 0 DB queries.
+   */
+  async getL2SubmissionCache(
+    cacheKey: string,
+    userId: string,
+    lookup: {
+      promptId: string;
+      contentSha256: string;
+      gradingMode: string;
+      rubricVersion: string;
+      promptTemplateVersion: string;
+    },
+  ): Promise<GradingCacheRecord | null> {
+    if (!this.dbService.isConfigured) return null;
+
+    const [sub] = await this.dbService.db
+      .select()
+      .from(submissions)
+      .where(
+        and(
+          eq(submissions.userId, userId),
+          eq(submissions.promptId, lookup.promptId),
+          eq(submissions.contentSha256, lookup.contentSha256),
+          eq(submissions.gradingMode, lookup.gradingMode),
+          eq(submissions.rubricVersion, lookup.rubricVersion),
+          eq(submissions.promptTemplateVersion, lookup.promptTemplateVersion),
+          eq(submissions.status, "completed"),
+          isNotNull(submissions.aiFeedback),
+        ),
+      )
+      .orderBy(desc(submissions.createdAt))
+      .limit(1);
+
+    if (!sub) return null;
+
+    const record: GradingCacheRecord = {
+      cacheKey,
+      userId,
+      promptId: sub.promptId,
+      contentSha256: sub.contentSha256,
+      gradingMode: sub.gradingMode,
+      model: sub.modelUsed ?? "auto",
+      rubricVersion: sub.rubricVersion,
+      promptTemplateVersion: sub.promptTemplateVersion,
+      overallBand: sub.overallBand ?? "0.0",
+      taskScore: sub.taskScore ?? "0.0",
+      coherenceScore: sub.coherenceScore ?? "0.0",
+      lexicalScore: sub.lexicalScore ?? "0.0",
+      grammarScore: sub.grammarScore ?? "0.0",
+      aiFeedback: sub.aiFeedback,
+      existingSubmission: sub,
+    };
+    this.setMemoryEntry(cacheKey, record);
+    return record;
+  }
+
+  async getGradingCache(
+    cacheKey: string,
+    userId: string,
+    lookup?: {
+      promptId: string;
+      contentSha256: string;
+      gradingMode: string;
+      rubricVersion: string;
+      promptTemplateVersion: string;
+    },
+  ): Promise<GradingCacheRecord | null> {
+    const l1 = this.getL1Cache(cacheKey, userId);
+    if (l1) return l1;
+    if (!lookup) return null;
+    return this.getL2SubmissionCache(cacheKey, userId, lookup);
+  }
+
+  private setMemoryEntry(cacheKey: string, value: GradingCacheRecord) {
+    const cfg = loadConfig();
+    if (this.memoryCache.size >= cfg.gradingCacheMaxItems) {
+      const oldest = this.memoryCache.keys().next().value;
+      if (oldest) this.memoryCache.delete(oldest);
+    }
+    this.memoryCache.set(cacheKey, {
+      expiresAt: Date.now() + cfg.gradingCacheTtlMs,
+      value,
+    });
+  }
+
+  async setGradingCache(entry: GradingCacheRecord) {
+    // Store in in-memory LRU cache only; persistent source of truth lives in `submissions`
+    this.setMemoryEntry(entry.cacheKey, entry);
   }
 
   async getExplanationCache(cacheKey: string) {

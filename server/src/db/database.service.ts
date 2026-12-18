@@ -24,6 +24,10 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     return Boolean(this._db);
   }
 
+  get hasRealPool(): boolean {
+    return Boolean(this.client);
+  }
+
   async onModuleInit() {
     const cfg = loadConfig();
     if (!cfg.databaseUrl) {

@@ -68,7 +68,10 @@ async function bootstrap() {
   expressApp.use("/api/auth/login", createSimpleRateLimiter(60_000, 20));
   expressApp.use("/api/auth/register", createSimpleRateLimiter(60_000, 10));
   expressApp.use("/api/grading/submit", createSimpleRateLimiter(60_000, 20));
+  expressApp.use("/api/grading/submit-stream", createSimpleRateLimiter(60_000, 20));
   expressApp.use("/api/ai-lab/grade", createSimpleRateLimiter(60_000, 20));
+  expressApp.use("/api/ai/chat", createSimpleRateLimiter(60_000, 30));
+  expressApp.use("/api/tools", createSimpleRateLimiter(60_000, 25));
 
   app.setGlobalPrefix("api");
   app.useGlobalPipes(
@@ -83,6 +86,16 @@ async function bootstrap() {
   const clientDistDir = path.resolve(process.cwd(), "dist/client");
   const indexHtmlPath = path.join(clientDistDir, "index.html");
   const publicAssetsDir = path.resolve(process.cwd(), "public");
+  const datasetChartsDir = path.resolve(process.cwd(), "datasetwrting/resources/charts");
+
+  if (fs.existsSync(datasetChartsDir)) {
+    expressApp.use(
+      "/dataset-assets/charts",
+      express.static(datasetChartsDir, {
+        maxAge: "30d",
+      }),
+    );
+  }
 
   if (fs.existsSync(publicAssetsDir)) {
     expressApp.use(

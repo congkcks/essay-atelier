@@ -6,18 +6,19 @@ import { loadConfig } from "../config/env";
 
 async function main() {
   const cfg = loadConfig();
-  if (!cfg.databaseUrl) {
-    console.error("Error: DATABASE_URL is required to run migrations.");
+  const migrationUrl = process.env.DIRECT_URL?.trim() || cfg.databaseUrl;
+  if (!migrationUrl) {
+    console.error("Error: DIRECT_URL or DATABASE_URL is required to run migrations.");
     process.exit(1);
   }
 
   const useSsl =
     cfg.dbSsl ||
-    cfg.databaseUrl.includes("sslmode=require") ||
-    cfg.databaseUrl.includes("neon.tech") ||
-    cfg.databaseUrl.includes("supabase");
+    migrationUrl.includes("sslmode=require") ||
+    migrationUrl.includes("neon.tech") ||
+    migrationUrl.includes("supabase");
 
-  const sql = postgres(cfg.databaseUrl, {
+  const sql = postgres(migrationUrl, {
     max: 1,
     ssl: useSsl ? "require" : false,
     prepare: false,
@@ -27,6 +28,12 @@ async function main() {
     const migrationPath = path.resolve(process.cwd(), "drizzle/migrations/0001_margin_core.sql");
     const ddl = fs.readFileSync(migrationPath, "utf-8");
     await sql.unsafe(ddl);
+
+    const supabaseSetupPath = path.resolve(process.cwd(), "server/src/db/supabase-setup.sql");
+    if (fs.existsSync(supabaseSetupPath)) {
+      const supaSql = fs.readFileSync(supabaseSetupPath, "utf-8");
+      await sql.unsafe(supaSql);
+    }
 
     // Seed default system settings idempotently
     const defaults: Record<string, unknown> = {

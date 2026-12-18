@@ -5,7 +5,7 @@ import { DatabaseService } from "../db/database.service";
 import { aiUsageLogs } from "../db/schema";
 import { isPlaceholderApiKey } from "./model-selector";
 import { ShopAiKeyGeminiService } from "./shopaikey-gemini.service";
-import { ShopAiKeyError } from "./shopaikey-gemini.types";
+import { ShopAiKeyError, type NormalizedUsageMetadata, type StreamFailurePhase } from "./shopaikey-gemini.types";
 
 export class AiProviderError extends Error {
   constructor(
@@ -18,10 +18,14 @@ export class AiProviderError extends Error {
       | "UPSTREAM_ERROR"
       | "TIMEOUT"
       | "CIRCUIT_OPEN"
+      | "STREAM_INTERRUPTED"
       | "INVALID_JSON",
     message: string,
     public readonly retryable: boolean,
     public readonly dispatched: boolean,
+    public readonly streamPhase: StreamFailurePhase = "pre_request",
+    public readonly tokensReceived = false,
+    public readonly partialUsage?: NormalizedUsageMetadata,
   ) {
     super(message);
   }
@@ -34,6 +38,7 @@ export interface AiCompletionResult<T> {
   outputTokens: number;
   reasoningTokens: number;
   latencyMs: number;
+  ttftMs?: number;
 }
 
 export function repairAndParseJson<T>(rawText: string, schema: z.ZodType<T>): T | null {
@@ -227,47 +232,85 @@ export class AiProviderService {
     return schema.parse(base);
   }
 
-  async completeJson<T>(params: {
-    operation: "fast_grade" | "deep_grade" | "explain_error" | "sample_essay" | "test_connection";
-    system: string;
-    user: string;
-    schema: z.ZodType<T>;
-    model?: string;
-    maxTokens?: number;
-    maxConcurrency?: number;
-    userId?: string | null;
-    jobId?: string | null;
-  }): Promise<AiCompletionResult<T>> {
-    const cfg = loadConfig();
-    const model = params.model || cfg.aiModel;
-    const maxTokens = params.maxTokens || cfg.aiFastMaxTokens;
-    const maxConcurrency = params.maxConcurrency || cfg.aiMaxConcurrency;
+  private async handleProviderError(
+    err: unknown,
+    ctx: {
+      userId?: string | null;
+      jobId?: string | null;
+      operation: string;
+      model: string;
+      latencyMs: number;
+    },
+  ): Promise<never> {
+    if (err instanceof ShopAiKeyError) {
+      if (err.code === "PROVIDER_ERROR" || err.code === "RATE_LIMIT" || err.code === "TIMEOUT") {
+        this.recordFailure();
+      }
+      const mappedCode: AiProviderError["code"] =
+        err.code === "AUTH_ERROR"
+          ? "AUTH_ERROR"
+          : err.code === "RATE_LIMIT"
+            ? "RATE_LIMIT"
+            : err.code === "TIMEOUT"
+              ? "TIMEOUT"
+              : err.code === "STREAM_INTERRUPTED"
+                ? "STREAM_INTERRUPTED"
+                : err.code === "MODEL_NOT_FOUND" || err.code === "NO_ELIGIBLE_MODEL"
+                  ? "MODEL_NOT_FOUND"
+                  : err.code === "INVALID_JSON" || err.code === "INVALID_SCHEMA"
+                    ? "INVALID_JSON"
+                    : err.code === "BAD_REQUEST"
+                      ? "BAD_REQUEST"
+                      : err.code === "MISSING_API_KEY"
+                        ? "MISSING_CONFIG"
+                        : "UPSTREAM_ERROR";
 
-    if (cfg.aiProviderMode === "mock") {
-      const start = Date.now();
-      const data = this.buildMockResponse(params.operation, params.user, params.schema);
-      const latencyMs = Date.now() - start;
-      await this.logUsage({
-        userId: params.userId,
-        jobId: params.jobId,
-        operation: params.operation,
-        model: "mock-local",
+      const pUsage = err.partialUsage;
+      void this.logUsage({
+        userId: ctx.userId,
+        jobId: ctx.jobId,
+        operation: ctx.operation,
+        model: err.options?.model || ctx.model,
         cacheHit: false,
-        status: "success",
-        inputTokens: Math.ceil((params.system.length + params.user.length) / 4),
-        outputTokens: 120,
-        latencyMs,
+        status: err.code === "TIMEOUT" ? "timeout" : "error",
+        inputTokens: pUsage?.promptTokenCount ?? 0,
+        outputTokens: pUsage?.candidatesTokenCount ?? 0,
+        reasoningTokens: pUsage?.thoughtsTokenCount ?? 0,
+        latencyMs: ctx.latencyMs,
+        errorCode: err.code,
       });
-      return {
-        data,
-        model: "mock-local",
-        inputTokens: Math.ceil((params.system.length + params.user.length) / 4),
-        outputTokens: 120,
-        reasoningTokens: 0,
-        latencyMs,
-      };
+
+      const phase: StreamFailurePhase =
+        err.streamPhase ?? (err.dispatched ? "stream_connect" : "pre_request");
+      throw new AiProviderError(
+        mappedCode,
+        err.message,
+        false,
+        err.dispatched,
+        phase,
+        err.tokensReceived,
+        pUsage,
+      );
     }
 
+    this.recordFailure();
+    throw new AiProviderError(
+      "UPSTREAM_ERROR",
+      err instanceof Error ? err.message : "Lỗi kết nối ShopAIKey Gemini API.",
+      false,
+      false,
+      "stream_connect",
+      false,
+    );
+  }
+
+  private assertReadyForAiCall(params: {
+    userId?: string | null;
+    jobId?: string | null;
+    operation: string;
+    model: string;
+  }) {
+    const cfg = loadConfig();
     if (isPlaceholderApiKey(cfg.shopAiKeyApiKey) || !cfg.shopAiKeyBaseUrl) {
       throw new AiProviderError(
         "MISSING_CONFIG",
@@ -278,11 +321,11 @@ export class AiProviderService {
     }
 
     if (Date.now() < this.circuitOpenUntil) {
-      await this.logUsage({
+      void this.logUsage({
         userId: params.userId,
         jobId: params.jobId,
         operation: params.operation,
-        model,
+        model: params.model,
         cacheHit: false,
         status: "circuit_open",
         errorCode: "CIRCUIT_OPEN",
@@ -294,6 +337,57 @@ export class AiProviderService {
         false,
       );
     }
+  }
+
+  async completeJson<T>(params: {
+    operation: "fast_grade" | "deep_grade" | "explain_error" | "sample_essay" | "test_connection";
+    system: string;
+    user: string;
+    schema: z.ZodType<T>;
+    model?: string;
+    maxTokens?: number;
+    maxConcurrency?: number;
+    thinkingBudget?: number;
+    userId?: string | null;
+    jobId?: string | null;
+  }): Promise<AiCompletionResult<T>> {
+    const cfg = loadConfig();
+    const model = params.model || cfg.aiModel;
+    const maxTokens = params.maxTokens || cfg.aiFastMaxTokens;
+
+    if (cfg.aiProviderMode === "mock") {
+      const start = Date.now();
+      const data = this.buildMockResponse(params.operation, params.user, params.schema);
+      const latencyMs = Date.now() - start;
+      const inTok = Math.ceil((params.system.length + params.user.length) / 4);
+      void this.logUsage({
+        userId: params.userId,
+        jobId: params.jobId,
+        operation: params.operation,
+        model: "mock-local",
+        cacheHit: false,
+        status: "success",
+        inputTokens: inTok,
+        outputTokens: 120,
+        latencyMs,
+      });
+      return {
+        data,
+        model: "mock-local",
+        inputTokens: inTok,
+        outputTokens: 120,
+        reasoningTokens: 0,
+        latencyMs,
+        ttftMs: latencyMs,
+      };
+    }
+
+    this.assertReadyForAiCall({
+      userId: params.userId,
+      jobId: params.jobId,
+      operation: params.operation,
+      model,
+    });
 
     const startTime = Date.now();
     try {
@@ -302,9 +396,11 @@ export class AiProviderService {
         userPrompt: params.user,
         schema: params.schema,
         model: params.model,
+        taskMode: params.operation === "deep_grade" ? "deep" : "quick",
         temperature: params.operation === "test_connection" ? 0 : 0.1,
         maxOutputTokens: maxTokens,
         responseMimeType: "application/json",
+        thinkingBudget: params.thinkingBudget ?? 0,
       });
 
       this.recordSuccess();
@@ -312,7 +408,7 @@ export class AiProviderService {
       const outputTokens = res.usage.candidatesTokenCount;
       const reasoningTokens = res.usage.thoughtsTokenCount;
 
-      await this.logUsage({
+      void this.logUsage({
         userId: params.userId,
         jobId: params.jobId,
         operation: params.operation,
@@ -332,51 +428,124 @@ export class AiProviderService {
         outputTokens,
         reasoningTokens,
         latencyMs: res.latencyMs,
+        ttftMs: res.ttftMs ?? res.latencyMs,
       };
     } catch (err) {
-      const latencyMs = Date.now() - startTime;
-      if (err instanceof ShopAiKeyError) {
-        if (err.code === "PROVIDER_ERROR" || err.code === "RATE_LIMIT" || err.code === "TIMEOUT") {
-          this.recordFailure();
-        }
-        const mappedCode: AiProviderError["code"] =
-          err.code === "AUTH_ERROR"
-            ? "AUTH_ERROR"
-            : err.code === "RATE_LIMIT"
-              ? "RATE_LIMIT"
-              : err.code === "TIMEOUT"
-                ? "TIMEOUT"
-                : err.code === "MODEL_NOT_FOUND" || err.code === "NO_ELIGIBLE_MODEL"
-                  ? "MODEL_NOT_FOUND"
-                  : err.code === "INVALID_JSON" || err.code === "INVALID_SCHEMA"
-                    ? "INVALID_JSON"
-                    : err.code === "BAD_REQUEST"
-                      ? "BAD_REQUEST"
-                      : err.code === "MISSING_API_KEY"
-                        ? "MISSING_CONFIG"
-                        : "UPSTREAM_ERROR";
+      return this.handleProviderError(err, {
+        userId: params.userId,
+        jobId: params.jobId,
+        operation: params.operation,
+        model,
+        latencyMs: Date.now() - startTime,
+      });
+    }
+  }
 
-        await this.logUsage({
-          userId: params.userId,
-          jobId: params.jobId,
-          operation: params.operation,
-          model: err.options?.model || model,
-          cacheHit: false,
-          status: err.code === "TIMEOUT" ? "timeout" : "error",
-          latencyMs,
-          errorCode: err.code,
-        });
+  async completeJsonStream<T>(params: {
+    operation: "fast_grade" | "deep_grade";
+    system: string;
+    user: string;
+    schema: z.ZodType<T>;
+    model?: string;
+    maxTokens?: number;
+    thinkingBudget?: number;
+    userId?: string | null;
+    jobId?: string | null;
+    onFirstChunk?: (ttftMs: number) => void;
+    onPartialText?: (accumulatedText: string, elapsedMs: number) => void;
+  }): Promise<AiCompletionResult<T>> {
+    const cfg = loadConfig();
+    const model = params.model || cfg.aiModel;
+    const maxTokens = params.maxTokens || cfg.aiFastMaxTokens;
 
-        throw new AiProviderError(mappedCode, err.message, false, err.dispatched);
-      }
+    if (cfg.aiProviderMode === "mock") {
+      const start = Date.now();
+      const data = this.buildMockResponse(params.operation, params.user, params.schema);
+      const raw = JSON.stringify(data);
+      const latencyMs = Date.now() - start;
+      params.onFirstChunk?.(latencyMs);
+      params.onPartialText?.(raw, latencyMs);
+      const inTok = Math.ceil((params.system.length + params.user.length) / 4);
+      void this.logUsage({
+        userId: params.userId,
+        jobId: params.jobId,
+        operation: params.operation,
+        model: "mock-local",
+        cacheHit: false,
+        status: "success",
+        inputTokens: inTok,
+        outputTokens: 120,
+        latencyMs,
+      });
+      return {
+        data,
+        model: "mock-local",
+        inputTokens: inTok,
+        outputTokens: 120,
+        reasoningTokens: 0,
+        latencyMs,
+        ttftMs: latencyMs,
+      };
+    }
 
-      this.recordFailure();
-      throw new AiProviderError(
-        "UPSTREAM_ERROR",
-        err instanceof Error ? err.message : "Lỗi kết nối ShopAIKey Gemini API.",
-        false,
-        false,
-      );
+    this.assertReadyForAiCall({
+      userId: params.userId,
+      jobId: params.jobId,
+      operation: params.operation,
+      model,
+    });
+
+    const startTime = Date.now();
+    try {
+      const res = await this.geminiClient.generateContentStreamJson({
+        systemInstruction: params.system,
+        userPrompt: params.user,
+        schema: params.schema,
+        model: params.model,
+        taskMode: params.operation === "deep_grade" ? "deep" : "quick",
+        temperature: 0.1,
+        maxOutputTokens: maxTokens,
+        responseMimeType: "application/json",
+        thinkingBudget: params.thinkingBudget ?? 0,
+        onFirstChunk: params.onFirstChunk,
+        onPartialText: params.onPartialText,
+      });
+
+      this.recordSuccess();
+      const inputTokens = res.usage.promptTokenCount;
+      const outputTokens = res.usage.candidatesTokenCount;
+      const reasoningTokens = res.usage.thoughtsTokenCount;
+
+      void this.logUsage({
+        userId: params.userId,
+        jobId: params.jobId,
+        operation: params.operation,
+        model: res.model,
+        cacheHit: false,
+        status: "success",
+        inputTokens,
+        outputTokens,
+        reasoningTokens,
+        latencyMs: res.latencyMs,
+      });
+
+      return {
+        data: res.data,
+        model: res.model,
+        inputTokens,
+        outputTokens,
+        reasoningTokens,
+        latencyMs: res.latencyMs,
+        ttftMs: res.ttftMs ?? res.latencyMs,
+      };
+    } catch (err) {
+      return this.handleProviderError(err, {
+        userId: params.userId,
+        jobId: params.jobId,
+        operation: params.operation,
+        model,
+        latencyMs: Date.now() - startTime,
+      });
     }
   }
 

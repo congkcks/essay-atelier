@@ -140,12 +140,11 @@ function PracticePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-6">
       <div className="border-b hairline pb-5">
-        <p className="eyebrow">Học liệu chuẩn hóa (0 token AI)</p>
         <h1 className="mt-1 font-serif text-3xl font-semibold">
           Thư viện lỗi sai, ngữ pháp &amp; từ vựng A1 – C2
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Khai thác trực tiếp từ bộ dữ liệu luyện viết tiếng Anh đã nhập vào PostgreSQL.
+          Xem câu mẫu, đối chiếu cách sửa và luyện nhận diện lỗi thường gặp.
         </p>
       </div>
 

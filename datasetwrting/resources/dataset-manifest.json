@@ -1,0 +1,27 @@
+{
+  "topics": {
+    "task1-academic": 34,
+    "task1-general": 60,
+    "task2": 122,
+    "general-writing": 501
+  },
+  "topicsTotal": 717,
+  "downloadedTopics": {
+    "saugataroy": 120,
+    "LuchoBazz": 4,
+    "agentlans": 501
+  },
+  "originalTopics": 92,
+  "charts": 34,
+  "sampleEssays": 120,
+  "evaluationRows": 1194,
+  "evaluationSplits": {
+    "train": 976,
+    "synthetic_validation": 98,
+    "synthetic_diagnostic": 120
+  },
+  "generalRaw": 1812,
+  "generalAfterFiltersAndExactDedup": 516,
+  "generalAfterNearDedup": 501,
+  "generalNearDuplicateRemoved": 15
+}

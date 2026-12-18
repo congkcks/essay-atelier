@@ -3,12 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Margin — Luyện viết tiếng Anh &amp; IELTS Writing tích hợp AI</title>
+    <title>Margin | Luyện viết tiếng Anh và IELTS cùng AI</title>
     <meta
       name="description"
-      content="Nền tảng luyện viết tiếng Anh học thuật và IELTS Writing: kho đề bài thực tế, chấm điểm 4 tiêu chí, phân tích lỗi ngữ pháp và theo dõi tiến bộ."
+      content="Luyện viết tiếng Anh miễn phí cùng Margin. Khám phá thư viện đề IELTS Writing, nhận phản hồi AI theo bốn tiêu chí, sửa lỗi và theo dõi tiến độ."
     />
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Margin" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content="Margin | Luyện viết tiếng Anh và IELTS cùng AI" />
+    <meta
+      property="og:description"
+      content="Chọn đề, viết bài, nhận phản hồi và cải thiện kỹ năng viết tiếng Anh cùng Margin."
+    />
+    <meta property="og:image" content="/margin-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Margin · Luyện viết tiếng Anh và IELTS cùng AI" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/margin.svg" type="image/svg+xml" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("margin_theme_mode");
+        if (
+          savedTheme === "dark" ||
+          (!savedTheme && matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.classList.add("dark");
+          document.querySelector('link[rel="icon"]').href = "/margin-dark.svg";
+        }
+      } catch {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

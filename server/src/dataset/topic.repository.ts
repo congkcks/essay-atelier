@@ -13,6 +13,7 @@ export interface TopicRepositoryMeta {
     total: number;
     task1Count: number;
     task2Count: number;
+    generalCount?: number;
     duplicateSkipped: number;
     invalidSkipped: number;
   };
@@ -21,6 +22,7 @@ export interface TopicRepositoryMeta {
   writingTypes: string[];
   questionTypes: Array<{ questionType: string; task: number }>;
   cefrLevels: string[];
+  sourceIds?: string[];
 }
 
 export interface TopicListPage {
@@ -35,11 +37,12 @@ export interface TopicListPage {
 
 /**
  * Storage-agnostic Topic Repository contract (Luồng 04).
- * Stage 1 uses LocalDatasetService (indexed JSON files); future stages can swap in PostgreSQL.
+ * Uses LocalDatasetService (indexed JSON files) so static prompts never bloat Supabase.
  */
 export interface ITopicRepository {
   getMeta(): Promise<TopicRepositoryMeta>;
   listTopics(filter?: LocalTopicListFilter): Promise<TopicListPage>;
+  getRandomTopic?(filter?: LocalTopicListFilter): Promise<NormalizedWritingPrompt>;
   getTopicById(id: string): Promise<NormalizedWritingPrompt>;
   getSampleEssaysByPromptId(promptId: string, limit?: number): Promise<LocalSampleEssayItem[]>;
 }

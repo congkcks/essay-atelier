@@ -1,0 +1,1922 @@
+[
+  {
+    "id": "task1-general-5a34b8a738b266ab",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Damaged delivery",
+    "prompt": "A desk you ordered arrived with a broken drawer.\n\nWrite a letter to the furniture retailer. In your letter:\n• the order and the condition of the desk\n• how the damage affects your use of it\n• the replacement or refund you expect",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the order and the condition of the desk",
+      "how the damage affects your use of it",
+      "the replacement or refund you expect"
+    ],
+    "recipient": "the furniture retailer"
+  },
+  {
+    "id": "task1-general-885040dcadc9349f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Bus route change",
+    "prompt": "A bus route you depend on has recently stopped serving your neighbourhood.\n\nWrite a letter to the transport company. In your letter:\n• your previous travel arrangements\n• the effect of the change on your daily journey\n• an alternative the transport company could offer",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "your previous travel arrangements",
+      "the effect of the change on your daily journey",
+      "an alternative the transport company could offer"
+    ],
+    "recipient": "the transport company"
+  },
+  {
+    "id": "task1-general-318dc2d829ecb53b",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Community course",
+    "prompt": "A training centre is advertising a weekend photography course, but the advertisement is unclear.\n\nWrite a letter to the course administrator. In your letter:\n• your reason for wanting to attend\n• the information you need about equipment and fees\n• how you would like to register",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "your reason for wanting to attend",
+      "the information you need about equipment and fees",
+      "how you would like to register"
+    ],
+    "recipient": "the course administrator"
+  },
+  {
+    "id": "task1-general-84a7b72762431af0",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Museum access",
+    "prompt": "You visited a museum and found some exhibits difficult to access with a pushchair.\n\nWrite a letter to the museum manager. In your letter:\n• what you enjoyed about the visit\n• the accessibility difficulties you encountered\n• practical improvements you recommend",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "what you enjoyed about the visit",
+      "the accessibility difficulties you encountered",
+      "practical improvements you recommend"
+    ],
+    "recipient": "the museum manager"
+  },
+  {
+    "id": "task1-general-80fc3ea23bbdcb4a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Incorrect electricity bill",
+    "prompt": "Your latest electricity bill seems unusually high following a meter replacement.\n\nWrite a letter to the electricity supplier. In your letter:\n• the changes to your meter and bill\n• why you believe the charge is incorrect\n• what you want the company to investigate",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the changes to your meter and bill",
+      "why you believe the charge is incorrect",
+      "what you want the company to investigate"
+    ],
+    "recipient": "the electricity supplier"
+  },
+  {
+    "id": "task1-general-018268d51d69f23a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Park maintenance",
+    "prompt": "The council is inviting comments on improvements to a neighbourhood park.\n\nWrite a letter to the local council. In your letter:\n• how residents use the park\n• which facilities need attention\n• two improvements you would prioritise",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "how residents use the park",
+      "which facilities need attention",
+      "two improvements you would prioritise"
+    ],
+    "recipient": "the local council"
+  },
+  {
+    "id": "task1-general-7947ddc6fa902ff8",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Conference registration",
+    "prompt": "Your confirmation for a professional conference lists the wrong workshop.\n\nWrite a letter to the conference organiser. In your letter:\n• the workshop you originally selected\n• why the listed workshop is unsuitable\n• how you want the registration corrected",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the workshop you originally selected",
+      "why the listed workshop is unsuitable",
+      "how you want the registration corrected"
+    ],
+    "recipient": "the conference organiser"
+  },
+  {
+    "id": "task1-general-0a9167e450e03297",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Library membership",
+    "prompt": "You recently moved and would like to use a library in another district.\n\nWrite a letter to the library membership officer. In your letter:\n• your circumstances\n• the services you hope to use\n• which documents or fees are required",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "your circumstances",
+      "the services you hope to use",
+      "which documents or fees are required"
+    ],
+    "recipient": "the library membership officer"
+  },
+  {
+    "id": "task1-general-8e706de2215c3882",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Delayed luggage",
+    "prompt": "Your suitcase did not arrive after a coach journey.\n\nWrite a letter to the coach company. In your letter:\n• the journey and description of your luggage\n• what arrangements you have had to make\n• how the company can resolve the problem",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the journey and description of your luggage",
+      "what arrangements you have had to make",
+      "how the company can resolve the problem"
+    ],
+    "recipient": "the coach company"
+  },
+  {
+    "id": "task1-general-15bd2b23512624ff",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Volunteer application",
+    "prompt": "A community kitchen is seeking weekend volunteers.\n\nWrite a letter to the community kitchen coordinator. In your letter:\n• why you are interested\n• skills or experience you can offer\n• your availability and questions about training",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "why you are interested",
+      "skills or experience you can offer",
+      "your availability and questions about training"
+    ],
+    "recipient": "the community kitchen coordinator"
+  },
+  {
+    "id": "task1-general-056f288ae246026b",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Noise at a hotel",
+    "prompt": "Construction noise disrupted a hotel stay that you had booked for a work trip.\n\nWrite a letter to the hotel manager. In your letter:\n• details of the booking\n• how the noise affected your stay\n• a reasonable solution you would accept",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "details of the booking",
+      "how the noise affected your stay",
+      "a reasonable solution you would accept"
+    ],
+    "recipient": "the hotel manager"
+  },
+  {
+    "id": "task1-general-391ed4ff21094a17",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Sports hall booking",
+    "prompt": "Your local sports club was charged twice for a hall booking.\n\nWrite a letter to the sports hall manager. In your letter:\n• the booking details\n• the evidence of the double payment\n• how you want the issue resolved",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the booking details",
+      "the evidence of the double payment",
+      "how you want the issue resolved"
+    ],
+    "recipient": "the sports hall manager"
+  },
+  {
+    "id": "task1-general-4496873dd483a035",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Street lighting",
+    "prompt": "Several street lights near a pedestrian crossing have stopped working.\n\nWrite a letter to the local council. In your letter:\n• where the problem occurs\n• why it matters to people using the crossing\n• what action you want the council to take",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "where the problem occurs",
+      "why it matters to people using the crossing",
+      "what action you want the council to take"
+    ],
+    "recipient": "the local council"
+  },
+  {
+    "id": "task1-general-64c97f4931949f18",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Lost certificate",
+    "prompt": "A training provider issued your qualification certificate, but it has been lost in the post.\n\nWrite a letter to the training provider. In your letter:\n• your course and completion details\n• what happened to the original certificate\n• how you would like a replacement delivered",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "your course and completion details",
+      "what happened to the original certificate",
+      "how you would like a replacement delivered"
+    ],
+    "recipient": "the training provider"
+  },
+  {
+    "id": "task1-general-8d2bf9b39cf3ce8f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Exhibition invitation",
+    "prompt": "A local gallery has invited you to submit work for an exhibition.\n\nWrite a letter to the gallery curator. In your letter:\n• why you are interested\n• the work you propose to show\n• information you need about submission arrangements",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "why you are interested",
+      "the work you propose to show",
+      "information you need about submission arrangements"
+    ],
+    "recipient": "the gallery curator"
+  },
+  {
+    "id": "task1-general-9b8b656cd75cf11a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Online subscription",
+    "prompt": "A language-learning subscription renewed despite your cancellation request.\n\nWrite a letter to the subscription provider. In your letter:\n• the dates of your cancellation and renewal\n• why the new charge is unexpected\n• the remedy you seek",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the dates of your cancellation and renewal",
+      "why the new charge is unexpected",
+      "the remedy you seek"
+    ],
+    "recipient": "the subscription provider"
+  },
+  {
+    "id": "task1-general-6e4494fea7708b39",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Recycling collection",
+    "prompt": "Recycling bins on your street are regularly left uncollected.\n\nWrite a letter to the waste collection department. In your letter:\n• when and where this happens\n• the problems created for residents\n• an improvement to the collection service",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "when and where this happens",
+      "the problems created for residents",
+      "an improvement to the collection service"
+    ],
+    "recipient": "the waste collection department"
+  },
+  {
+    "id": "task1-general-a8af7f5d536b62ed",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Work experience",
+    "prompt": "A publisher offers short placements for students and recent graduates.\n\nWrite a letter to the publisher’s placement coordinator. In your letter:\n• your interest in the placement\n• relevant skills or projects\n• your availability and questions about the selection process",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "your interest in the placement",
+      "relevant skills or projects",
+      "your availability and questions about the selection process"
+    ],
+    "recipient": "the publisher’s placement coordinator"
+  },
+  {
+    "id": "task1-general-9dd172d21bc11fd3",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Rail ticket refund",
+    "prompt": "A cancelled train forced you to buy another ticket.\n\nWrite a letter to the railway company. In your letter:\n• the original journey\n• the extra expense you incurred\n• the refund you are requesting",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the original journey",
+      "the extra expense you incurred",
+      "the refund you are requesting"
+    ],
+    "recipient": "the railway company"
+  },
+  {
+    "id": "task1-general-e541e9647dc484d5",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "formal-letter",
+    "category": "everyday-communication",
+    "title": "Market stall",
+    "prompt": "You would like to sell handmade goods at a town market.\n\nWrite a letter to the market organiser. In your letter:\n• the products you would sell\n• your experience and equipment\n• questions about stall allocation and costs",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "formal-letter"
+    ],
+    "letterTone": "formal",
+    "bulletPoints": [
+      "the products you would sell",
+      "your experience and equipment",
+      "questions about stall allocation and costs"
+    ],
+    "recipient": "the market organiser"
+  },
+  {
+    "id": "task1-general-2931335ae3f3aad7",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Shift exchange",
+    "prompt": "You need a colleague to exchange one of their work shifts with you.\n\nWrite a letter to your colleague. In your letter:\n• why you need to change your shift\n• the shift you can cover in return\n• how you will confirm the arrangement",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "why you need to change your shift",
+      "the shift you can cover in return",
+      "how you will confirm the arrangement"
+    ],
+    "recipient": "your colleague"
+  },
+  {
+    "id": "task1-general-73026ff8942057cc",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Course extension",
+    "prompt": "A tutor has set a deadline that conflicts with an important appointment.\n\nWrite a letter to your tutor. In your letter:\n• the reason you cannot meet the deadline\n• your progress with the assignment\n• a realistic new submission date",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the reason you cannot meet the deadline",
+      "your progress with the assignment",
+      "a realistic new submission date"
+    ],
+    "recipient": "your tutor"
+  },
+  {
+    "id": "task1-general-ebf3d6aa372f7ce9",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Returning equipment",
+    "prompt": "You borrowed a projector from a community group and cannot return it on the agreed date.\n\nWrite a letter to the community group coordinator. In your letter:\n• the change to your plans\n• how you are keeping the equipment safe\n• an alternative return arrangement",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the change to your plans",
+      "how you are keeping the equipment safe",
+      "an alternative return arrangement"
+    ],
+    "recipient": "the community group coordinator"
+  },
+  {
+    "id": "task1-general-2201252e8314bc70",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Shared garden",
+    "prompt": "You and your neighbours have access to a shared garden that is rarely used.\n\nWrite a letter to your neighbours. In your letter:\n• your ideas for making better use of it\n• how the work might be shared\n• a suitable time to discuss the plan",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "your ideas for making better use of it",
+      "how the work might be shared",
+      "a suitable time to discuss the plan"
+    ],
+    "recipient": "your neighbours"
+  },
+  {
+    "id": "task1-general-e4a09635ed1ff4fb",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "New employee welcome",
+    "prompt": "Your supervisor has asked you to help a new colleague settle into the workplace.\n\nWrite a letter to your supervisor. In your letter:\n• the support you can provide\n• useful information for the first week\n• a suggested meeting schedule",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the support you can provide",
+      "useful information for the first week",
+      "a suggested meeting schedule"
+    ],
+    "recipient": "your supervisor"
+  },
+  {
+    "id": "task1-general-44ae7b4d38139201",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Room temperature",
+    "prompt": "The room where your evening class meets is often too cold.\n\nWrite a letter to your course organiser. In your letter:\n• when you have noticed the problem\n• how it affects the class\n• a solution the course organiser could consider",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "when you have noticed the problem",
+      "how it affects the class",
+      "a solution the course organiser could consider"
+    ],
+    "recipient": "your course organiser"
+  },
+  {
+    "id": "task1-general-915d27026be3ae8b",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Parent workshop",
+    "prompt": "A school is planning a workshop for parents who want to help children read.\n\nWrite a letter to the school workshop organiser. In your letter:\n• why you support the idea\n• activities or resources you can contribute\n• the times and format you recommend",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "why you support the idea",
+      "activities or resources you can contribute",
+      "the times and format you recommend"
+    ],
+    "recipient": "the school workshop organiser"
+  },
+  {
+    "id": "task1-general-29f9f69ea791436c",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Club membership break",
+    "prompt": "You need to pause your membership of a club for several months.\n\nWrite a letter to the club membership coordinator. In your letter:\n• the reason for the break\n• when you expect to return\n• what you hope can happen to your membership fees",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the reason for the break",
+      "when you expect to return",
+      "what you hope can happen to your membership fees"
+    ],
+    "recipient": "the club membership coordinator"
+  },
+  {
+    "id": "task1-general-08d47ac3fdffa107",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Team presentation",
+    "prompt": "A colleague who is preparing a presentation has asked for your comments.\n\nWrite a letter to your colleague. In your letter:\n• what is already effective\n• which points need clarification\n• how you can help before the presentation",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "what is already effective",
+      "which points need clarification",
+      "how you can help before the presentation"
+    ],
+    "recipient": "your colleague"
+  },
+  {
+    "id": "task1-general-8d8076c02408e0c9",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Apartment repairs",
+    "prompt": "Your landlord has arranged repairs during a time when you work from home.\n\nWrite a letter to your landlord. In your letter:\n• the difficulty with the proposed schedule\n• times that would work better\n• how you can help the repair team gain access",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the difficulty with the proposed schedule",
+      "times that would work better",
+      "how you can help the repair team gain access"
+    ],
+    "recipient": "your landlord"
+  },
+  {
+    "id": "task1-general-d4bad4e35da6381a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Community newsletter",
+    "prompt": "The editor of a local newsletter has asked for ideas for the next issue.\n\nWrite a letter to the newsletter editor. In your letter:\n• a feature you would suggest\n• why readers would find it useful\n• how you could help prepare it",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "a feature you would suggest",
+      "why readers would find it useful",
+      "how you could help prepare it"
+    ],
+    "recipient": "the newsletter editor"
+  },
+  {
+    "id": "task1-general-fd3f2ae0c2b1ef6b",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Missed rehearsal",
+    "prompt": "You cannot attend the next rehearsal of a music group.\n\nWrite a letter to the music group director. In your letter:\n• the reason for missing it\n• how you will practise independently\n• what you need to know before the following rehearsal",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the reason for missing it",
+      "how you will practise independently",
+      "what you need to know before the following rehearsal"
+    ],
+    "recipient": "the music group director"
+  },
+  {
+    "id": "task1-general-3d8c5d46a9c3d611",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Mentoring request",
+    "prompt": "You would like a former teacher to advise you about a career decision.\n\nWrite a letter to your former teacher. In your letter:\n• your current situation\n• what kind of guidance you need\n• how you would arrange a brief meeting",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "your current situation",
+      "what kind of guidance you need",
+      "how you would arrange a brief meeting"
+    ],
+    "recipient": "your former teacher"
+  },
+  {
+    "id": "task1-general-ce5044054fca2d33",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Exchanging books",
+    "prompt": "A colleague borrowed a reference book that you now need for a course.\n\nWrite a letter to your colleague. In your letter:\n• why you need the book back\n• when it would be useful to receive it\n• an alternative resource you can lend",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "why you need the book back",
+      "when it would be useful to receive it",
+      "an alternative resource you can lend"
+    ],
+    "recipient": "your colleague"
+  },
+  {
+    "id": "task1-general-904cc6cd9d3441ee",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Office plants",
+    "prompt": "Your workplace is considering adding plants to shared areas.\n\nWrite a letter to the office manager. In your letter:\n• where the plants could go\n• how they could be cared for\n• how staff could contribute to the plan",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "where the plants could go",
+      "how they could be cared for",
+      "how staff could contribute to the plan"
+    ],
+    "recipient": "the office manager"
+  },
+  {
+    "id": "task1-general-e4dc3a0d6d5a4a4f",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Study group",
+    "prompt": "Your classmates want to change the regular study group meeting location.\n\nWrite a letter to your classmates. In your letter:\n• problems with the current location\n• features a better location should have\n• your suggested arrangement",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "problems with the current location",
+      "features a better location should have",
+      "your suggested arrangement"
+    ],
+    "recipient": "your classmates"
+  },
+  {
+    "id": "task1-general-c22831c868040372",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Event photography",
+    "prompt": "A local club has invited you to take photographs of its annual event.\n\nWrite a letter to the club organiser. In your letter:\n• the photography you can offer\n• what access or equipment you need\n• how you will share the finished photos",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the photography you can offer",
+      "what access or equipment you need",
+      "how you will share the finished photos"
+    ],
+    "recipient": "the club organiser"
+  },
+  {
+    "id": "task1-general-b9471356f6f1db01",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "House inspection",
+    "prompt": "A property manager has scheduled an inspection while you are travelling.\n\nWrite a letter to your property manager. In your letter:\n• your travel dates\n• how access might be arranged\n• a preferable appointment if rescheduling is possible",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "your travel dates",
+      "how access might be arranged",
+      "a preferable appointment if rescheduling is possible"
+    ],
+    "recipient": "your property manager"
+  },
+  {
+    "id": "task1-general-89647b717ea627bc",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Shared kitchen",
+    "prompt": "A kitchen used by several workplace teams is frequently left untidy.\n\nWrite a letter to the other team representatives. In your letter:\n• the difficulties the situation causes\n• a practical shared arrangement\n• how you would encourage cooperation",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the difficulties the situation causes",
+      "a practical shared arrangement",
+      "how you would encourage cooperation"
+    ],
+    "recipient": "the other team representatives"
+  },
+  {
+    "id": "task1-general-8040ba2256e5f8f5",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "semi-formal-letter",
+    "category": "everyday-communication",
+    "title": "Farewell gathering",
+    "prompt": "A colleague is leaving your organisation and you are arranging a small farewell event.\n\nWrite a letter to your colleagues. In your letter:\n• the suggested activity\n• how other colleagues can contribute\n• the arrangements you want to confirm",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "semi-formal-letter"
+    ],
+    "letterTone": "semi-formal",
+    "bulletPoints": [
+      "the suggested activity",
+      "how other colleagues can contribute",
+      "the arrangements you want to confirm"
+    ],
+    "recipient": "your colleagues"
+  },
+  {
+    "id": "task1-general-17e9f62b39fd802a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Weekend visit",
+    "prompt": "A friend is coming to your town for a weekend.\n\nWrite a letter to your friend. In your letter:\n• what you have planned\n• what the friend should bring\n• how you will meet them",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what you have planned",
+      "what the friend should bring",
+      "how you will meet them"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-1369939bdc019930",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "New hobby",
+    "prompt": "You have recently taken up a hobby that a friend might enjoy.\n\nWrite a letter to your friend. In your letter:\n• what the hobby involves\n• why you like it\n• how your friend could try it",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what the hobby involves",
+      "why you like it",
+      "how your friend could try it"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-927d9aec8aff2e67",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Borrowed bicycle",
+    "prompt": "You borrowed a friend's bicycle and discovered that the brakes need adjusting.\n\nWrite a letter to your friend. In your letter:\n• what you noticed\n• what you have done about the problem\n• when you can return it",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what you noticed",
+      "what you have done about the problem",
+      "when you can return it"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-eed6042d3953e28a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Travel recommendation",
+    "prompt": "A friend is planning their first independent trip to a place you know well.\n\nWrite a letter to your friend. In your letter:\n• where you recommend staying\n• activities worth trying\n• one practical travel tip",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "where you recommend staying",
+      "activities worth trying",
+      "one practical travel tip"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-63fae18d8ca6f793",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Housewarming",
+    "prompt": "You have moved into a new apartment and want to invite a friend to visit.\n\nWrite a letter to your friend. In your letter:\n• what the new apartment is like\n• how you plan to celebrate\n• details of the invitation",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what the new apartment is like",
+      "how you plan to celebrate",
+      "details of the invitation"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-d07464cf5004d63b",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Recipe exchange",
+    "prompt": "A friend enjoyed a meal you prepared and asked for the recipe.\n\nWrite a letter to your friend. In your letter:\n• the ingredients they will need\n• the most important preparation steps\n• a variation they could try",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "the ingredients they will need",
+      "the most important preparation steps",
+      "a variation they could try"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-d8cabcdb98df34bd",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Study encouragement",
+    "prompt": "A friend is discouraged about learning a new language.\n\nWrite a letter to your friend. In your letter:\n• a difficulty you have faced when learning\n• a method that helped you\n• an activity you could do together",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "a difficulty you have faced when learning",
+      "a method that helped you",
+      "an activity you could do together"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-5bed4eddd0d91d23",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Missed birthday",
+    "prompt": "You missed a friend's birthday celebration because of an unexpected commitment.\n\nWrite a letter to your friend. In your letter:\n• why you could not attend\n• how you feel about missing it\n• a plan to celebrate together later",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "why you could not attend",
+      "how you feel about missing it",
+      "a plan to celebrate together later"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-ba41d44004a6fd5c",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Pet care",
+    "prompt": "A friend has agreed to look after your pet while you are away.\n\nWrite a letter to your friend. In your letter:\n• the pet's routine\n• where necessary supplies are kept\n• how the friend can contact you if needed",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "the pet's routine",
+      "where necessary supplies are kept",
+      "how the friend can contact you if needed"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-bf6957c20630c8e0",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Book discovery",
+    "prompt": "You recently read a book that made you think of a friend.\n\nWrite a letter to your friend. In your letter:\n• what the book is about\n• why you think the friend would enjoy it\n• how you can share a copy",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what the book is about",
+      "why you think the friend would enjoy it",
+      "how you can share a copy"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-11eb94a618746466",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Cycling trip",
+    "prompt": "You invited a friend on a cycling trip, but the route you planned is closed.\n\nWrite a letter to your friend. In your letter:\n• why the route has changed\n• the alternative route you have found\n• what preparations you suggest",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "why the route has changed",
+      "the alternative route you have found",
+      "what preparations you suggest"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-f0ce688dffbae482",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Old photographs",
+    "prompt": "You found a box of photographs from a trip you took with a friend years ago.\n\nWrite a letter to your friend. In your letter:\n• what you discovered\n• a memorable moment from the trip\n• what you suggest doing with the photographs",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what you discovered",
+      "a memorable moment from the trip",
+      "what you suggest doing with the photographs"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-ef0353eb99230055",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Learning to cook",
+    "prompt": "A friend is moving away from home and wants to learn a few basic meals.\n\nWrite a letter to your friend. In your letter:\n• simple meals you recommend\n• how to shop efficiently\n• how you could help them practise",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "simple meals you recommend",
+      "how to shop efficiently",
+      "how you could help them practise"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-74fd75e7a2b4b757",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Festival invitation",
+    "prompt": "You have two tickets to a local festival and want a friend to come with you.\n\nWrite a letter to your friend. In your letter:\n• what the festival offers\n• why you chose it\n• where and when you will meet",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what the festival offers",
+      "why you chose it",
+      "where and when you will meet"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-9e0b7c20e226806a",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "New job",
+    "prompt": "You have started a job in a different field and want to update a friend.\n\nWrite a letter to your friend. In your letter:\n• why you changed jobs\n• what your first week has been like\n• when you hope to meet the friend",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "why you changed jobs",
+      "what your first week has been like",
+      "when you hope to meet the friend"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-217da102667818f7",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Garden produce",
+    "prompt": "You have grown more vegetables than you can use and want to share them.\n\nWrite a letter to your friend. In your letter:\n• what you have grown\n• when the vegetables will be ready\n• how your friend can collect them",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what you have grown",
+      "when the vegetables will be ready",
+      "how your friend can collect them"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-069bad37e399d9b2",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Exchange visit",
+    "prompt": "A friend from another country is visiting your family for the first time.\n\nWrite a letter to your friend. In your letter:\n• what daily life at your home is like\n• things you would like to show them\n• anything helpful to know before arriving",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what daily life at your home is like",
+      "things you would like to show them",
+      "anything helpful to know before arriving"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-8ad779321b556e66",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Creative project",
+    "prompt": "You are starting a small creative project and would like a friend to collaborate.\n\nWrite a letter to your friend. In your letter:\n• what the project is\n• why you think the friend would be a good partner\n• how you could begin working together",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "what the project is",
+      "why you think the friend would be a good partner",
+      "how you could begin working together"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-f7aac04d158bf284",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Useful app",
+    "prompt": "You found an app that could help a friend organise a busy schedule.\n\nWrite a letter to your friend. In your letter:\n• how the app works\n• which features you particularly like\n• how the friend could get started",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "how the app works",
+      "which features you particularly like",
+      "how the friend could get started"
+    ],
+    "recipient": "your friend"
+  },
+  {
+    "id": "task1-general-0380529326c3aac1",
+    "version": 1,
+    "exam": "IELTS",
+    "task": 1,
+    "writingType": "task1-general",
+    "type": "informal-letter",
+    "category": "everyday-communication",
+    "title": "Unexpected free day",
+    "prompt": "You and a friend unexpectedly have the same day off next week.\n\nWrite a letter to your friend. In your letter:\n• how your plans have changed\n• two activities you could try\n• what arrangements you suggest",
+    "minWords": 150,
+    "recommendedMinutes": 20,
+    "source": {
+      "id": "original",
+      "name": "Original practice material prepared for this package",
+      "url": null,
+      "license": "CC0-1.0",
+      "type": "synthetic-practice",
+      "note": "New synthetic practice material; not official exam content."
+    },
+    "tags": [
+      "everyday-communication",
+      "informal-letter"
+    ],
+    "letterTone": "informal",
+    "bulletPoints": [
+      "how your plans have changed",
+      "two activities you could try",
+      "what arrangements you suggest"
+    ],
+    "recipient": "your friend"
+  }
+]

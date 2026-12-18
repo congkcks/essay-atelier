@@ -9,7 +9,32 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+let refreshInFlight: Promise<boolean> | null = null;
+
+async function tryRefreshSession(): Promise<boolean> {
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch("/api/auth/refresh", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+      });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  init?: RequestInit,
+  _retried = false,
+): Promise<T> {
   const res = await fetch(path, {
     credentials: "include",
     ...init,
@@ -18,6 +43,20 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
       ...(init?.headers ?? {}),
     },
   });
+
+  if (
+    res.status === 401 &&
+    !_retried &&
+    !path.startsWith("/api/auth/login") &&
+    !path.startsWith("/api/auth/register") &&
+    !path.startsWith("/api/auth/refresh") &&
+    !path.startsWith("/api/auth/me")
+  ) {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return apiFetch<T>(path, init, true);
+    }
+  }
 
   const text = await res.text();
   let parsed: unknown = null;
@@ -41,6 +80,86 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   }
 
   return parsed as T;
+}
+
+export async function apiStreamPost(
+  path: string,
+  body: unknown,
+  onEvent: (event: string, data: Record<string, unknown>) => void,
+  signal?: AbortSignal,
+  _retried = false,
+): Promise<void> {
+  const res = await fetch(path, {
+    method: "POST",
+    credentials: "include",
+    signal,
+    headers: {
+      "content-type": "application/json",
+      Accept: "text/event-stream",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (res.status === 401 && !_retried) {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return apiStreamPost(path, body, onEvent, signal, true);
+    }
+  }
+
+  if (!res.ok) {
+    const text = await res.text();
+    let obj: { message?: string | string[]; code?: string } = {};
+    if (text) {
+      try {
+        obj = JSON.parse(text) as { message?: string | string[]; code?: string };
+      } catch {
+        obj = { message: text };
+      }
+    }
+    const msg = Array.isArray(obj.message)
+      ? obj.message.join(", ")
+      : obj.message || `Lỗi hệ thống (${res.status})`;
+    throw new ApiError(res.status, msg, obj.code, obj);
+  }
+
+  if (!res.body) {
+    throw new ApiError(500, "Trình duyệt không hỗ trợ đọc luồng phản hồi (streaming).");
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let currentEvent = "message";
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+
+    for (const rawLine of lines) {
+      const line = rawLine.trimEnd();
+      if (!line) {
+        currentEvent = "message";
+        continue;
+      }
+      if (line.startsWith("event:")) {
+        currentEvent = line.slice(6).trim();
+      } else if (line.startsWith("data:")) {
+        const rawJson = line.slice(5).trim();
+        if (!rawJson) continue;
+        try {
+          const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+          onEvent(currentEvent, parsed);
+        } catch {
+          // Ignore malformed keepalive chunk
+        }
+      }
+    }
+  }
 }
 
 export interface UserProfile {
@@ -67,6 +186,8 @@ export interface TaskFigureData {
 
 export interface WritingPromptItem {
   id: string;
+  title?: string;
+  exam?: "IELTS" | "GENERAL_ENGLISH";
   task: number;
   examModule: string;
   topic: string;
@@ -80,9 +201,16 @@ export interface WritingPromptItem {
   bulletPoints?: string[] | null;
   register?: string | null;
   hintVi?: string | null;
+  guidance?: string | null;
   sourceId: string;
+  sourceName?: string;
+  sourceType?: "verified_exam" | "synthetic_practice" | "original_practice";
+  verifiedYear?: number | null;
+  license?: string;
+  tags?: string[];
   synthetic: boolean;
   sampleCount?: number;
+  isBookmarked?: boolean;
   userProgress?: {
     completedCount: number;
     bestBand: number | null;

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "saugataroy",
+    "name": "saugataroy/ielts-task2-synthetic-v1",
+    "url": "https://huggingface.co/datasets/saugataroy/ielts-task2-synthetic-v1",
+    "license": "CC-BY-4.0",
+    "type": "synthetic-practice"
+  },
+  {
+    "id": "luchobazz",
+    "name": "LuchoBazz/ielts-ai-dataset",
+    "url": "https://github.com/LuchoBazz/ielts-ai-dataset",
+    "license": "CC-BY-4.0",
+    "type": "synthetic-practice",
+    "revision": "78f7ebf2b430114998aae6806cb92c1a4a475594"
+  },
+  {
+    "id": "agentlans",
+    "name": "agentlans/introspective-writing-prompts",
+    "url": "https://huggingface.co/datasets/agentlans/introspective-writing-prompts",
+    "license": "CC-BY-4.0",
+    "type": "synthetic-practice"
+  },
+  {
+    "id": "original",
+    "name": "Original practice material prepared for this package",
+    "url": null,
+    "license": "CC0-1.0",
+    "type": "synthetic-practice",
+    "note": "New synthetic practice material; not official exam content."
+  }
+]

@@ -1,23 +1,20 @@
 import {
-  BadGatewayException,
-  BadRequestException,
   Body,
   Controller,
   Get,
   HttpCode,
   HttpException,
-  HttpStatus,
   Inject,
   Param,
   Post,
   Query,
-  ServiceUnavailableException,
   UseGuards,
 } from "@nestjs/common";
 import { IsIn, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
 import { AiTelemetryService } from "../ai-provider/ai-telemetry.service";
 import { ShopAiKeyGeminiService } from "../ai-provider/shopaikey-gemini.service";
 import { ShopAiKeyError } from "../ai-provider/shopaikey-gemini.types";
+import { mapShopAiKeyErrorToHttpException } from "../ai-provider/shopaikey-http-error.util";
 import { loadConfig } from "../config/env";
 import { TOPIC_REPOSITORY, type ITopicRepository } from "../dataset/topic.repository";
 import { DevOrAdminGuard } from "./dev-or-admin.guard";
@@ -49,36 +46,7 @@ class TestGradeDto {
 function toHttpError(err: unknown): never {
   if (err instanceof HttpException) throw err;
   if (err instanceof ShopAiKeyError) {
-    const payload = {
-      code: err.code,
-      message: err.message,
-      model: err.options?.model,
-      finishReason: err.options?.finishReason,
-      retryAfterSeconds: err.retryAfterSeconds,
-    };
-    switch (err.code) {
-      case "MISSING_API_KEY":
-      case "NO_ELIGIBLE_MODEL":
-      case "MODEL_UNSUPPORTED":
-      case "BAD_REQUEST":
-        throw new BadRequestException(payload);
-      case "AUTH_ERROR":
-        throw new HttpException(payload, err.httpStatus ?? HttpStatus.UNAUTHORIZED);
-      case "PAYMENT_REQUIRED":
-        throw new HttpException(payload, HttpStatus.PAYMENT_REQUIRED);
-      case "MODEL_NOT_FOUND":
-        throw new HttpException(payload, HttpStatus.NOT_FOUND);
-      case "RATE_LIMIT":
-        throw new HttpException(payload, HttpStatus.TOO_MANY_REQUESTS);
-      case "TIMEOUT":
-        throw new HttpException(payload, HttpStatus.GATEWAY_TIMEOUT);
-      case "CIRCUIT_OPEN":
-      case "PROVIDER_ERROR":
-      case "NETWORK_ERROR":
-        throw new ServiceUnavailableException(payload);
-      default:
-        throw new BadGatewayException(payload);
-    }
+    throw mapShopAiKeyErrorToHttpException(err);
   }
   throw err;
 }

@@ -1,18 +1,25 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { DatabaseService } from "../db/database.service";
-import { LocalDatasetService } from "../dataset/local-dataset.service";
-import { drafts, sampleEssays, submissions, writingPrompts } from "../db/schema";
+import {
+  LocalDatasetService,
+  type NormalizedWritingPrompt,
+  type PromptSourceType,
+} from "../dataset/local-dataset.service";
+import { bookmarks, drafts, submissions, writingPrompts } from "../db/schema";
 
 export interface TopicQueryFilter {
+  exam?: "IELTS" | "GENERAL_ENGLISH";
   task?: number;
   examModule?: string;
   questionType?: string;
   cefrLevel?: string;
-  difficulty?: string;
   topic?: string;
+  sourceType?: PromptSourceType;
+  year?: number;
   search?: string;
-  status?: "completed" | "in_progress" | "unattempted";
+  sort?: "default" | "min_words_asc" | "min_words_desc" | "title";
+  status?: "completed" | "in_progress" | "unattempted" | "bookmarked";
   page?: number;
   limit?: number;
   userId?: string;
@@ -20,7 +27,9 @@ export interface TopicQueryFilter {
 
 @Injectable()
 export class TopicsService {
-  private metaCache: { expiresAt: number; data: unknown } | null = null;
+  private readonly logger = new Logger(TopicsService.name);
+  private bookmarksTableAvailable: boolean | null = null;
+  private readonly syncedPromptCache = new Map<string, typeof writingPrompts.$inferSelect>();
 
   constructor(
     private readonly dbService: DatabaseService,
@@ -28,190 +37,228 @@ export class TopicsService {
   ) {}
 
   invalidateMetaCache() {
-    this.metaCache = null;
+    // Local dataset index is static in memory; kept for AdminModule compatibility
+  }
+
+  private async hasBookmarksTable(): Promise<boolean> {
+    if (!this.dbService.isConfigured) return false;
+    if (this.bookmarksTableAvailable !== null) return this.bookmarksTableAvailable;
+    try {
+      const res = await this.dbService.db.execute(
+        sql`SELECT to_regclass('public.bookmarks') IS NOT NULL AS exists`,
+      );
+      const row = res[0] as { exists?: boolean } | undefined;
+      this.bookmarksTableAvailable = Boolean(row?.exists);
+    } catch {
+      this.bookmarksTableAvailable = false;
+    }
+    return this.bookmarksTableAvailable;
+  }
+
+  /**
+   * Resolves a prompt strictly from LocalDatasetService (777 prompts, 0 DB writes) or builds
+   * a lightweight custom prompt metadata object for Free Writing without bloating PostgreSQL.
+   */
+  async ensurePromptInDb(
+    promptId: string,
+    customPrompt?: {
+      title?: string;
+      prompt: string;
+      task?: number;
+      examModule?: string;
+      questionType?: string;
+      topic?: string;
+      minWords?: number;
+    },
+  ): Promise<typeof writingPrompts.$inferSelect | NormalizedWritingPrompt> {
+    let local: NormalizedWritingPrompt | null = null;
+    try {
+      local = await this.localDataset.getTopicById(promptId);
+    } catch {
+      local = null;
+    }
+
+    if (local) {
+      return {
+        ...local,
+        topic: local.category,
+        cefrLevel: local.level ?? "B2",
+        difficulty: "standard",
+        synthetic: local.sourceType !== "verified_exam",
+        version: 1,
+      } as unknown as typeof writingPrompts.$inferSelect;
+    }
+
+    if (customPrompt) {
+      const task = customPrompt.task ?? 2;
+      return {
+        id: promptId,
+        task,
+        examModule: customPrompt.examModule || "academic_or_general",
+        topic: customPrompt.topic || "free-writing",
+        questionType: customPrompt.questionType || "free",
+        cefrLevel: "B2",
+        difficulty: "standard",
+        prompt: customPrompt.prompt,
+        minWords: customPrompt.minWords ?? (task === 1 ? 150 : 250),
+        timeLimitMinutes: task === 1 ? 20 : 40,
+        figure: null,
+        bulletPoints: null,
+        register: null,
+        hintVi: null,
+        version: 1,
+        sourceId: "user-custom",
+        license: "user-content",
+        synthetic: true,
+        isPublished: false,
+        createdAt: new Date(),
+      };
+    }
+
+    if (!this.dbService.isConfigured) {
+      throw new NotFoundException("Không tìm thấy đề bài.");
+    }
+
+    if (this.syncedPromptCache.has(promptId)) {
+      return this.syncedPromptCache.get(promptId)!;
+    }
+
+    const [existing] = await this.dbService.db
+      .select()
+      .from(writingPrompts)
+      .where(eq(writingPrompts.id, promptId))
+      .limit(1);
+    if (!existing) throw new NotFoundException("Không tìm thấy đề bài.");
+    this.syncedPromptCache.set(promptId, existing);
+    return existing;
   }
 
   async getMeta() {
-    if (!this.dbService.isConfigured) {
-      return this.localDataset.getMeta();
-    }
-    if (this.metaCache && Date.now() < this.metaCache.expiresAt) {
-      return this.metaCache.data;
-    }
+    return this.localDataset.getMeta();
+  }
 
-    const db = this.dbService.db;
-    const [counts] = await db
-      .select({
-        total: sql<number>`count(*)::int`,
-        task1Count: sql<number>`count(*) filter (where ${writingPrompts.task} = 1)::int`,
-        task2Count: sql<number>`count(*) filter (where ${writingPrompts.task} = 2)::int`,
-      })
-      .from(writingPrompts)
-      .where(eq(writingPrompts.isPublished, true));
+  async getDailyChallenge() {
+    return this.localDataset.getDailyChallenge();
+  }
 
-    const topicRows = await db
-      .selectDistinct({ topic: writingPrompts.topic })
-      .from(writingPrompts)
-      .where(eq(writingPrompts.isPublished, true))
-      .orderBy(asc(writingPrompts.topic));
+  async getRandomTopic(filter: TopicQueryFilter) {
+    const item = await this.localDataset.getRandomTopic({
+      exam: filter.exam,
+      task: filter.task,
+      examModule: filter.examModule,
+      questionType: filter.questionType,
+      category: filter.topic,
+      level: filter.cefrLevel,
+      sourceType: filter.sourceType,
+      search: filter.search,
+    });
+    return this.formatTopicItem(item);
+  }
 
-    const typeRows = await db
-      .selectDistinct({ questionType: writingPrompts.questionType, task: writingPrompts.task })
-      .from(writingPrompts)
-      .where(eq(writingPrompts.isPublished, true))
-      .orderBy(asc(writingPrompts.task), asc(writingPrompts.questionType));
-
-    const levelRows = await db
-      .selectDistinct({ cefrLevel: writingPrompts.cefrLevel })
-      .from(writingPrompts)
-      .where(eq(writingPrompts.isPublished, true));
-
-    const data = {
-      counts: counts ?? { total: 0, task1Count: 0, task2Count: 0 },
-      topics: topicRows.map((r) => r.topic),
-      questionTypes: typeRows,
-      cefrLevels: levelRows.map((r) => r.cefrLevel),
+  private formatTopicItem(item: NormalizedWritingPrompt) {
+    return {
+      id: item.id,
+      title: item.title,
+      exam: item.exam,
+      task: item.task,
+      examModule: item.examModule,
+      topic: item.category,
+      questionType: item.questionType,
+      cefrLevel: item.levelLabel,
+      difficulty: item.sourceType === "verified_exam" ? "verified" : "practice",
+      prompt: item.prompt,
+      minWords: item.minWords,
+      timeLimitMinutes: item.timeLimitMinutes,
+      figure: item.figure,
+      bulletPoints: item.bulletPoints,
+      register: item.register,
+      hintVi: item.hintVi,
+      guidance: item.guidance,
+      sourceId: item.sourceId,
+      sourceName: item.sourceName,
+      sourceType: item.sourceType,
+      verifiedYear: item.verifiedYear,
+      license: item.license,
+      tags: item.tags,
+      synthetic: item.sourceType !== "verified_exam",
+      sampleCount: 0,
+      isBookmarked: false,
+      userProgress: null as {
+        completedCount: number;
+        bestBand: number | null;
+        hasDraft: boolean;
+        draftWords: number;
+      } | null,
     };
-
-    this.metaCache = { expiresAt: Date.now() + 5 * 60 * 1000, data };
-    return data;
   }
 
   async listTopics(filter: TopicQueryFilter) {
-    if (!this.dbService.isConfigured) {
-      const local = await this.localDataset.listTopics({
-        task: filter.task,
-        examModule: filter.examModule,
-        questionType: filter.questionType,
-        category: filter.topic,
-        search: filter.search,
-        page: filter.page,
-        limit: filter.limit,
-      });
-      return {
-        items: local.items.map((item) => ({
-          id: item.id,
-          task: item.task,
-          examModule: item.examModule,
-          topic: item.category,
-          questionType: item.questionType,
-          cefrLevel: item.levelLabel,
-          difficulty: "chưa xác định",
-          prompt: item.prompt,
-          minWords: item.minWords,
-          timeLimitMinutes: item.timeLimitMinutes,
-          figure: item.figure,
-          bulletPoints: item.bulletPoints,
-          register: item.register,
-          hintVi: item.hintVi,
-          sourceId: item.sourceId,
-          synthetic: true,
-          sampleCount: 0,
-          userProgress: null,
-        })),
-        pagination: local.pagination,
-      };
-    }
-    const db = this.dbService.db;
-    const page = Math.max(1, filter.page ?? 1);
-    const limit = Math.min(50, Math.max(1, filter.limit ?? 18));
-    const offset = (page - 1) * limit;
+    let onlyIds: Set<string> | undefined;
+    let excludeIds: Set<string> | undefined;
 
-    const conditions = [eq(writingPrompts.isPublished, true)];
-    if (filter.task === 1 || filter.task === 2) {
-      conditions.push(eq(writingPrompts.task, filter.task));
-    }
-    if (filter.examModule) {
-      conditions.push(eq(writingPrompts.examModule, filter.examModule));
-    }
-    if (filter.questionType) {
-      conditions.push(eq(writingPrompts.questionType, filter.questionType));
-    }
-    if (filter.cefrLevel) {
-      conditions.push(eq(writingPrompts.cefrLevel, filter.cefrLevel));
-    }
-    if (filter.difficulty) {
-      conditions.push(eq(writingPrompts.difficulty, filter.difficulty));
-    }
-    if (filter.topic) {
-      conditions.push(eq(writingPrompts.topic, filter.topic));
-    }
-    if (filter.search?.trim()) {
-      const q = `%${filter.search.trim()}%`;
-      conditions.push(or(ilike(writingPrompts.prompt, q), ilike(writingPrompts.topic, q))!);
-    }
-
-    if (filter.userId && filter.status) {
-      if (filter.status === "completed") {
-        conditions.push(
-          sql`exists (select 1 from public.submissions s where s.prompt_id = ${writingPrompts.id} and s.user_id = ${filter.userId} and s.status = 'completed')`,
-        );
-      } else if (filter.status === "in_progress") {
-        conditions.push(
-          sql`exists (select 1 from public.drafts d where d.prompt_id = ${writingPrompts.id} and d.user_id = ${filter.userId} and length(trim(d.content)) > 0)`,
-        );
-      } else if (filter.status === "unattempted") {
-        conditions.push(
-          sql`not exists (select 1 from public.submissions s where s.prompt_id = ${writingPrompts.id} and s.user_id = ${filter.userId})`,
-        );
+    if (filter.userId && filter.status && this.dbService.isConfigured) {
+      const db = this.dbService.db;
+      try {
+        if (filter.status === "completed") {
+          const rows = await db
+            .selectDistinct({ promptId: submissions.promptId })
+            .from(submissions)
+            .where(and(eq(submissions.userId, filter.userId), eq(submissions.status, "completed")));
+          onlyIds = new Set(rows.map((r) => r.promptId));
+        } else if (filter.status === "in_progress") {
+          const rows = await db
+            .selectDistinct({ promptId: drafts.promptId })
+            .from(drafts)
+            .where(and(eq(drafts.userId, filter.userId), sql`length(trim(${drafts.content})) > 0`));
+          onlyIds = new Set(rows.map((r) => r.promptId));
+        } else if (filter.status === "unattempted") {
+          const rows = await db
+            .selectDistinct({ promptId: submissions.promptId })
+            .from(submissions)
+            .where(eq(submissions.userId, filter.userId));
+          excludeIds = new Set(rows.map((r) => r.promptId));
+        } else if (filter.status === "bookmarked" && (await this.hasBookmarksTable())) {
+          const rows = await db
+            .select({ promptId: bookmarks.promptId })
+            .from(bookmarks)
+            .where(eq(bookmarks.userId, filter.userId));
+          onlyIds = new Set(rows.map((r) => r.promptId));
+        }
+      } catch (err) {
+        this.logger.warn(`Failed to apply user status filter: ${String(err)}`);
       }
     }
 
-    const whereClause = and(...conditions);
+    const local = await this.localDataset.listTopics({
+      exam: filter.exam,
+      task: filter.task,
+      examModule: filter.examModule,
+      questionType: filter.questionType,
+      category: filter.topic,
+      level: filter.cefrLevel,
+      sourceType: filter.sourceType,
+      year: filter.year,
+      search: filter.search,
+      sort: filter.sort,
+      onlyIds,
+      excludeIds,
+      page: filter.page,
+      limit: filter.limit,
+    });
 
-    const [totalRow] = await db
-      .select({ total: sql<number>`count(*)::int` })
-      .from(writingPrompts)
-      .where(whereClause);
+    const items = local.items.map((item) => this.formatTopicItem(item));
 
-    const rows = await db
-      .select({
-        id: writingPrompts.id,
-        task: writingPrompts.task,
-        examModule: writingPrompts.examModule,
-        topic: writingPrompts.topic,
-        questionType: writingPrompts.questionType,
-        cefrLevel: writingPrompts.cefrLevel,
-        difficulty: writingPrompts.difficulty,
-        prompt: writingPrompts.prompt,
-        minWords: writingPrompts.minWords,
-        timeLimitMinutes: writingPrompts.timeLimitMinutes,
-        figure: writingPrompts.figure,
-        bulletPoints: writingPrompts.bulletPoints,
-        register: writingPrompts.register,
-        hintVi: writingPrompts.hintVi,
-        sourceId: writingPrompts.sourceId,
-        synthetic: writingPrompts.synthetic,
-      })
-      .from(writingPrompts)
-      .where(whereClause)
-      .orderBy(asc(writingPrompts.task), asc(writingPrompts.topic), asc(writingPrompts.id))
-      .limit(limit)
-      .offset(offset);
+    if (filter.userId && items.length > 0 && this.dbService.isConfigured) {
+      const db = this.dbService.db;
+      const promptIds = items.map((i) => i.id);
+      const userStatusMap = new Map<
+        string,
+        { completedCount: number; bestBand: number | null; hasDraft: boolean; draftWords: number }
+      >();
+      const bookmarkedSet = new Set<string>();
 
-    const promptIds = rows.map((r) => r.id);
-    const sampleCountMap = new Map<string, number>();
-    const userStatusMap = new Map<
-      string,
-      { completedCount: number; bestBand: number | null; hasDraft: boolean; draftWords: number }
-    >();
-
-    if (promptIds.length > 0) {
-      const sampleCounts = await db
-        .select({
-          promptId: sampleEssays.promptId,
-          cnt: sql<number>`count(*)::int`,
-        })
-        .from(sampleEssays)
-        .where(
-          and(inArray(sampleEssays.promptId, promptIds), eq(sampleEssays.referenceCandidate, true)),
-        )
-        .groupBy(sampleEssays.promptId);
-
-      for (const sc of sampleCounts) sampleCountMap.set(sc.promptId, sc.cnt);
-
-      if (filter.userId) {
-        const [subStats, draftStats] = await Promise.all([
+      try {
+        const [subStats, draftStats, bmRows] = await Promise.all([
           db
             .select({
               promptId: submissions.promptId,
@@ -219,9 +266,7 @@ export class TopicsService {
               bestBand: sql<string | null>`max(${submissions.overallBand})`,
             })
             .from(submissions)
-            .where(
-              and(eq(submissions.userId, filter.userId), inArray(submissions.promptId, promptIds)),
-            )
+            .where(and(eq(submissions.userId, filter.userId), inArray(submissions.promptId, promptIds)))
             .groupBy(submissions.promptId),
           db
             .select({
@@ -230,6 +275,12 @@ export class TopicsService {
             })
             .from(drafts)
             .where(and(eq(drafts.userId, filter.userId), inArray(drafts.promptId, promptIds))),
+          (await this.hasBookmarksTable())
+            ? db
+                .select({ promptId: bookmarks.promptId })
+                .from(bookmarks)
+                .where(and(eq(bookmarks.userId, filter.userId), inArray(bookmarks.promptId, promptIds)))
+            : Promise.resolve([]),
         ]);
 
         for (const st of subStats) {
@@ -251,122 +302,112 @@ export class TopicsService {
           prev.draftWords = dr.wordCount;
           userStatusMap.set(dr.promptId, prev);
         }
+        for (const bm of bmRows) bookmarkedSet.add(bm.promptId);
+
+        for (const item of items) {
+          item.userProgress = userStatusMap.get(item.id) ?? null;
+          item.isBookmarked = bookmarkedSet.has(item.id);
+        }
+      } catch (err) {
+        this.logger.warn(`Failed to enrich topic user progress: ${String(err)}`);
       }
     }
 
     return {
-      items: rows.map((r) => ({
-        ...r,
-        sampleCount: sampleCountMap.get(r.id) ?? 0,
-        userProgress: userStatusMap.get(r.id) ?? null,
-      })),
-      pagination: {
-        page,
-        limit,
-        total: totalRow?.total ?? 0,
-        totalPages: Math.max(1, Math.ceil((totalRow?.total ?? 0) / limit)),
-      },
+      items,
+      pagination: local.pagination,
     };
   }
 
   async getTopicById(id: string, userId?: string) {
-    if (!this.dbService.isConfigured) {
-      const item = await this.localDataset.getTopicById(id);
-      return {
-        id: item.id,
-        task: item.task,
-        examModule: item.examModule,
-        topic: item.category,
-        questionType: item.questionType,
-        cefrLevel: item.levelLabel,
-        difficulty: "chưa xác định",
-        prompt: item.prompt,
-        minWords: item.minWords,
-        timeLimitMinutes: item.timeLimitMinutes,
-        figure: item.figure,
-        bulletPoints: item.bulletPoints,
-        register: item.register,
-        hintVi: item.hintVi,
-        sourceId: item.sourceId,
-        license: item.license,
-        synthetic: true,
+    let formatted: ReturnType<TopicsService["formatTopicItem"]>;
+    try {
+      const local = await this.localDataset.getTopicById(id);
+      formatted = this.formatTopicItem(local);
+    } catch {
+      if (!this.dbService.isConfigured) {
+        throw new NotFoundException("Không tìm thấy đề bài.");
+      }
+      const [dbPrompt] = await this.dbService.db
+        .select()
+        .from(writingPrompts)
+        .where(eq(writingPrompts.id, id))
+        .limit(1);
+      if (!dbPrompt) throw new NotFoundException("Không tìm thấy đề bài.");
+      formatted = {
+        id: dbPrompt.id,
+        title: `Task ${dbPrompt.task} — ${dbPrompt.topic}`,
+        exam: dbPrompt.examModule === "general_english" ? "GENERAL_ENGLISH" : "IELTS",
+        task: dbPrompt.task,
+        examModule: dbPrompt.examModule,
+        topic: dbPrompt.topic,
+        questionType: dbPrompt.questionType,
+        cefrLevel: dbPrompt.cefrLevel,
+        difficulty: dbPrompt.difficulty,
+        prompt: dbPrompt.prompt,
+        minWords: dbPrompt.minWords,
+        timeLimitMinutes: dbPrompt.timeLimitMinutes,
+        figure: (dbPrompt.figure as Record<string, unknown> | null) ?? null,
+        bulletPoints: (dbPrompt.bulletPoints as string[] | null) ?? null,
+        register: dbPrompt.register,
+        hintVi: dbPrompt.hintVi,
+        guidance: null,
+        sourceId: dbPrompt.sourceId,
+        sourceName: dbPrompt.sourceId,
+        sourceType: dbPrompt.synthetic ? "synthetic_practice" : "verified_exam",
+        verifiedYear: null,
+        license: dbPrompt.license,
+        tags: [dbPrompt.topic, dbPrompt.questionType],
+        synthetic: dbPrompt.synthetic,
         sampleCount: 0,
-        draft: null,
+        isBookmarked: false,
+        userProgress: null,
       };
     }
-    const db = this.dbService.db;
-    const [prompt] = await db
-      .select()
-      .from(writingPrompts)
-      .where(eq(writingPrompts.id, id))
-      .limit(1);
 
-    if (!prompt) {
-      throw new NotFoundException("Không tìm thấy đề bài.");
+    let draft: typeof drafts.$inferSelect | null = null;
+    let isBookmarked = false;
+    if (userId && this.dbService.isConfigured) {
+      try {
+        const [d] = await this.dbService.db
+          .select()
+          .from(drafts)
+          .where(and(eq(drafts.userId, userId), eq(drafts.promptId, id)))
+          .limit(1);
+        draft = d ?? null;
+
+        if (await this.hasBookmarksTable()) {
+          const [bm] = await this.dbService.db
+            .select({ id: bookmarks.id })
+            .from(bookmarks)
+            .where(and(eq(bookmarks.userId, userId), eq(bookmarks.promptId, id)))
+            .limit(1);
+          isBookmarked = Boolean(bm);
+        }
+      } catch {
+        // Ignore DB enrichment failure if tables are partially initialized
+      }
     }
 
-    const [sampleCountRow] = await db
-      .select({ cnt: sql<number>`count(*)::int` })
-      .from(sampleEssays)
-      .where(and(eq(sampleEssays.promptId, id), eq(sampleEssays.referenceCandidate, true)));
-
-    let draft = null;
-    if (userId) {
-      const [d] = await db
-        .select()
-        .from(drafts)
-        .where(and(eq(drafts.userId, userId), eq(drafts.promptId, id)))
-        .limit(1);
-      draft = d ?? null;
-    }
-
+    const samples = await this.localDataset.getSampleEssaysByPromptId(id, 3);
     return {
-      ...prompt,
-      sampleCount: sampleCountRow?.cnt ?? 0,
+      ...formatted,
+      sampleCount: samples.length,
+      isBookmarked,
       draft,
     };
   }
 
   async getDatasetSamples(promptId: string) {
-    if (!this.dbService.isConfigured) {
-      const items = await this.localDataset.getSampleEssaysByPromptId(promptId, 3);
-      return {
-        promptId,
-        source: "dataset",
-        items: items.map((r) => ({
-          id: r.id,
-          essay: r.essay,
-          wordCount: r.wordCount,
-          scores: r.scores,
-          referenceCandidate: r.referenceCandidate,
-          scoreOrigin: r.scoreOrigin,
-          humanVerified: r.humanVerified,
-          license: r.license,
-        })),
-      };
-    }
-    const db = this.dbService.db;
-    const rows = await db
-      .select()
-      .from(sampleEssays)
-      .where(eq(sampleEssays.promptId, promptId))
-      .orderBy(desc(sampleEssays.referenceCandidate), desc(sampleEssays.criterionMean))
-      .limit(3);
-
+    const items = await this.localDataset.getSampleEssaysByPromptId(promptId, 3);
     return {
       promptId,
       source: "dataset",
-      items: rows.map((r) => ({
+      items: items.map((r) => ({
         id: r.id,
         essay: r.essay,
         wordCount: r.wordCount,
-        scores: {
-          tr: r.trScore ? Number(r.trScore) : null,
-          cc: r.ccScore ? Number(r.ccScore) : null,
-          lr: r.lrScore ? Number(r.lrScore) : null,
-          gra: r.graScore ? Number(r.graScore) : null,
-          mean: r.criterionMean ? Number(r.criterionMean) : null,
-        },
+        scores: r.scores,
         referenceCandidate: r.referenceCandidate,
         scoreOrigin: r.scoreOrigin,
         humanVerified: r.humanVerified,

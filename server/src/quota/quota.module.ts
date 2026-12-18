@@ -20,13 +20,29 @@ export interface RuntimeSettings {
 
 @Injectable()
 export class QuotaService {
+  private runtimeSettingsCache: { expiresAt: number; value: RuntimeSettings } | null = null;
+  private globalBudgetCache: {
+    quotaDate: string;
+    expiresAt: number;
+    dailyTokens: number;
+    monthlyTokens: number;
+  } | null = null;
+
   constructor(private readonly dbService: DatabaseService) {}
+
+  invalidateRuntimeSettingsCache() {
+    this.runtimeSettingsCache = null;
+  }
 
   todayDateUtc(): string {
     return new Date().toISOString().slice(0, 10);
   }
 
   async getRuntimeSettings(): Promise<RuntimeSettings> {
+    if (this.runtimeSettingsCache && Date.now() < this.runtimeSettingsCache.expiresAt) {
+      return this.runtimeSettingsCache.value;
+    }
+
     const cfg = loadConfig();
     const defaults: RuntimeSettings = {
       aiEnabled: cfg.aiEnabled,
@@ -42,6 +58,7 @@ export class QuotaService {
       monthlyGlobalTokenBudget: cfg.aiMonthlyGlobalTokenBudget,
     };
 
+    let resolved = defaults;
     try {
       const [row] = await this.dbService.db
         .select()
@@ -49,12 +66,16 @@ export class QuotaService {
         .where(eq(systemSettings.key, "runtime"))
         .limit(1);
       if (row?.value && typeof row.value === "object") {
-        return { ...defaults, ...(row.value as Partial<RuntimeSettings>) };
+        resolved = { ...defaults, ...(row.value as Partial<RuntimeSettings>) };
       }
     } catch {
       // Fallback to env defaults if settings table not ready
     }
-    return defaults;
+    this.runtimeSettingsCache = {
+      expiresAt: Date.now() + 30_000,
+      value: resolved,
+    };
+    return resolved;
   }
 
   async getUserQuotaSnapshot(userId: string) {
@@ -115,19 +136,39 @@ export class QuotaService {
     }
 
     const today = this.todayDateUtc();
-    const startOfDay = new Date(`${today}T00:00:00.000Z`);
-    const startOfMonth = new Date(`${today.slice(0, 7)}-01T00:00:00.000Z`);
+    const startOfDayIso = `${today}T00:00:00.000Z`;
+    const startOfMonthIso = `${today.slice(0, 7)}-01T00:00:00.000Z`;
+    const startOfMonth = new Date(startOfMonthIso);
 
-    // Check global token budgets
-    const [budgetRow] = await this.dbService.db
-      .select({
-        dailyTokens: sql<number>`coalesce(sum(${aiUsageLogs.totalTokens}) filter (where ${aiUsageLogs.createdAt} >= ${startOfDay}), 0)::int`,
-        monthlyTokens: sql<number>`coalesce(sum(${aiUsageLogs.totalTokens}) filter (where ${aiUsageLogs.createdAt} >= ${startOfMonth}), 0)::int`,
-      })
-      .from(aiUsageLogs)
-      .where(gte(aiUsageLogs.createdAt, startOfMonth));
+    let dailyTokens = 0;
+    let monthlyTokens = 0;
+    if (
+      this.globalBudgetCache &&
+      this.globalBudgetCache.quotaDate === today &&
+      Date.now() < this.globalBudgetCache.expiresAt
+    ) {
+      dailyTokens = this.globalBudgetCache.dailyTokens;
+      monthlyTokens = this.globalBudgetCache.monthlyTokens;
+    } else {
+      // Pass ISO strings inside raw SQL filters so postgres-js never rejects raw Date params
+      const [budgetRow] = await this.dbService.db
+        .select({
+          dailyTokens: sql<number>`coalesce(sum(${aiUsageLogs.totalTokens}) filter (where ${aiUsageLogs.createdAt} >= ${startOfDayIso}::timestamptz), 0)::int`,
+          monthlyTokens: sql<number>`coalesce(sum(${aiUsageLogs.totalTokens}) filter (where ${aiUsageLogs.createdAt} >= ${startOfMonthIso}::timestamptz), 0)::int`,
+        })
+        .from(aiUsageLogs)
+        .where(gte(aiUsageLogs.createdAt, startOfMonth));
+      dailyTokens = budgetRow?.dailyTokens ?? 0;
+      monthlyTokens = budgetRow?.monthlyTokens ?? 0;
+      this.globalBudgetCache = {
+        quotaDate: today,
+        expiresAt: Date.now() + 20_000,
+        dailyTokens,
+        monthlyTokens,
+      };
+    }
 
-    if ((budgetRow?.dailyTokens ?? 0) >= settings.dailyGlobalTokenBudget) {
+    if (dailyTokens >= settings.dailyGlobalTokenBudget) {
       throw new HttpException(
         {
           code: "GLOBAL_DAILY_BUDGET",
@@ -137,7 +178,7 @@ export class QuotaService {
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
-    if ((budgetRow?.monthlyTokens ?? 0) >= settings.monthlyGlobalTokenBudget) {
+    if (monthlyTokens >= settings.monthlyGlobalTokenBudget) {
       throw new HttpException(
         {
           code: "GLOBAL_MONTHLY_BUDGET",
@@ -148,23 +189,25 @@ export class QuotaService {
     }
 
     return this.dbService.db.transaction(async (tx) => {
-      const [userRow] = await tx
-        .select({ dailyAiQuota: users.dailyAiQuota })
-        .from(users)
-        .where(eq(users.id, userId))
-        .limit(1);
-      const userLimit = userRow?.dailyAiQuota ?? settings.defaultDailyQuota;
-
-      const [activeRow] = await tx
-        .select({ cnt: sql<number>`count(*)::int` })
-        .from(gradingJobs)
-        .where(
-          and(
-            eq(gradingJobs.userId, userId),
-            inArray(gradingJobs.status, ["pending", "processing"]),
+      const [userRows, activeRows] = await Promise.all([
+        tx
+          .select({ dailyAiQuota: users.dailyAiQuota })
+          .from(users)
+          .where(eq(users.id, userId))
+          .limit(1),
+        tx
+          .select({ cnt: sql<number>`count(*)::int` })
+          .from(gradingJobs)
+          .where(
+            and(
+              eq(gradingJobs.userId, userId),
+              inArray(gradingJobs.status, ["pending", "processing"]),
+            ),
           ),
-        );
-      if ((activeRow?.cnt ?? 0) >= 2) {
+      ]);
+      const userLimit = userRows[0]?.dailyAiQuota ?? settings.defaultDailyQuota;
+
+      if ((activeRows[0]?.cnt ?? 0) >= 2) {
         throw new HttpException(
           {
             code: "TOO_MANY_CONCURRENT_JOBS",
@@ -210,12 +253,17 @@ export class QuotaService {
   }
 
   async commitQuota(userId: string, quotaDate: string, tokensUsed: number) {
+    const safeTokens = Math.max(0, tokensUsed);
+    if (this.globalBudgetCache && this.globalBudgetCache.quotaDate === quotaDate) {
+      this.globalBudgetCache.dailyTokens += safeTokens;
+      this.globalBudgetCache.monthlyTokens += safeTokens;
+    }
     await this.dbService.db
       .update(userDailyQuotas)
       .set({
         usedCount: sql`${userDailyQuotas.usedCount} + 1`,
         reservedCount: sql`greatest(0, ${userDailyQuotas.reservedCount} - 1)`,
-        tokensUsed: sql`${userDailyQuotas.tokensUsed} + ${Math.max(0, tokensUsed)}`,
+        tokensUsed: sql`${userDailyQuotas.tokensUsed} + ${safeTokens}`,
       })
       .where(and(eq(userDailyQuotas.userId, userId), eq(userDailyQuotas.quotaDate, quotaDate)));
   }

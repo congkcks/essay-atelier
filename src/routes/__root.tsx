@@ -4,11 +4,16 @@ import {
   Outlet,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
-import { Layout } from "@/components/Layout";
-import { AuthProvider } from "@/lib/auth";
+import { useEffect } from "react";
+import { Layout, getPageTitle } from "@/components/Layout";
+import { PublicLayout } from "@/components/PublicLayout";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/lib/theme";
+import { AuthProvider, useAuth } from "@/lib/auth";
 
 function NotFoundComponent() {
   return (
@@ -80,11 +85,44 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ThemeProvider>
+          <TooltipProvider delayDuration={250}>
+            <RouteLayout />
+            <Toaster position="bottom-right" />
+          </TooltipProvider>
+        </ThemeProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+function RouteLayout() {
+  const { user } = useAuth();
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const home = path === "/";
+  const isPublic = home || path === "/policies" || (path === "/auth" && !user);
+  const title = home
+    ? "Margin | Luyện viết tiếng Anh và IELTS cùng AI"
+    : `${getPageTitle(path)} | Margin`;
+
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Bỏ qua điều hướng
+      </a>
+      {isPublic ? (
+        <PublicLayout home={home}>
+          <Outlet />
+        </PublicLayout>
+      ) : (
         <Layout>
           <Outlet />
         </Layout>
-        <Toaster position="bottom-right" richColors />
-      </AuthProvider>
-    </QueryClientProvider>
+      )}
+    </>
   );
 }

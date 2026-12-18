@@ -1,7 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
 import { Body, Controller, Get, Injectable, Module, Post } from "@nestjs/common";
 import { IsString, MaxLength } from "class-validator";
 import { sql } from "drizzle-orm";
 import { DatabaseService } from "../db/database.service";
+import {
+  mapErrorCategoryToGroup,
+  resolveDatasetDir,
+  streamJsonArrayObjects,
+} from "../dataset/dataset-importer.lib";
 import { errorPatterns } from "../db/schema";
 import { loadConfig } from "../config/env";
 import { runLocalAnalysis, type DatasetErrorPatternRef } from "./local-analyzer";
@@ -22,9 +29,35 @@ export class WritingService {
     if (this.patternCache && Date.now() < this.patternCache.expiresAt) {
       return this.patternCache.items;
     }
+
+    // Prefer local dataset file first (fast <10ms, zero DB roundtrip to Supabase)
+    const root = resolveDatasetDir(undefined, "ielts-writing-dataset");
+    const filePath = root ? path.join(root, "data/grammar/error_correction.json") : "";
+    if (filePath && fs.existsSync(filePath)) {
+      const localItems: DatasetErrorPatternRef[] = [];
+      for await (const raw of streamJsonArrayObjects<Record<string, unknown>>(filePath)) {
+        const incorrect = String(raw["incorrect"] ?? "").trim();
+        if (incorrect.length < 6 || incorrect.length > 70) continue;
+        const category = String(raw["category"] ?? "grammar");
+        localItems.push({
+          id: String(raw["id"] ?? `err_${localItems.length}`),
+          incorrect,
+          correct: String(raw["correct"] ?? "").trim(),
+          normalizedIncorrect: incorrect.toLowerCase(),
+          category,
+          errorGroup: mapErrorCategoryToGroup(category),
+          explanationVi: typeof raw["explanation_vi"] === "string" ? raw["explanation_vi"] : null,
+          explanationEn: typeof raw["explanation_en"] === "string" ? raw["explanation_en"] : null,
+        });
+        if (localItems.length >= 400) break;
+      }
+      this.patternCache = { expiresAt: Date.now() + 30 * 60 * 1000, items: localItems };
+      return localItems;
+    }
+
     if (!this.dbService.isConfigured) return [];
 
-    // Load compact high-signal phrase patterns (<= 60 chars) for fast local matching
+    // Fallback to DB only if local dataset file is absent
     const rows = await this.dbService.db
       .select({
         id: errorPatterns.id,
@@ -40,7 +73,7 @@ export class WritingService {
       .where(sql`length(${errorPatterns.incorrect}) between 6 and 70`)
       .limit(400);
 
-    this.patternCache = { expiresAt: Date.now() + 10 * 60 * 1000, items: rows };
+    this.patternCache = { expiresAt: Date.now() + 30 * 60 * 1000, items: rows };
     return rows;
   }
 

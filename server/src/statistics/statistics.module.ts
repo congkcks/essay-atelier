@@ -1,6 +1,7 @@
-import { Controller, Get, Injectable, Module, Req, UseGuards } from "@nestjs/common";
+import { Controller, Get, Injectable, Module, Optional, Req, UseGuards } from "@nestjs/common";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { JwtAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
+import { LocalDatasetService } from "../dataset/local-dataset.service";
 import { DatabaseService } from "../db/database.service";
 import { drafts, submissions, writingPrompts } from "../db/schema";
 import { QuotaService } from "../quota/quota.module";
@@ -34,9 +35,33 @@ export class StatisticsService {
   constructor(
     private readonly dbService: DatabaseService,
     private readonly quotaService: QuotaService,
+    @Optional() private readonly localDataset?: LocalDatasetService,
   ) {}
 
   async getUserOverview(userId: string) {
+    if (!this.dbService.isConfigured) {
+      return {
+        summary: {
+          totalSubmissions: 0,
+          completedEssays: 0,
+          totalWords: 0,
+          avgBand: null,
+          bestBand: null,
+          streakDays: 0,
+        },
+        criterionAverages: { tr: null, cc: null, lr: null, gra: null },
+        weakestCriterion: null,
+        errorBreakdown: [
+          { code: "G", label: "Ngữ pháp", count: 0 },
+          { code: "V", label: "Từ vựng", count: 0 },
+          { code: "C", label: "Mạch lạc", count: 0 },
+          { code: "T", label: "Cấu trúc & Đề bài", count: 0 },
+        ],
+        scoreHistory: [],
+        activeDrafts: [],
+        quota: { limit: 15, used: 0, remaining: 15 },
+      };
+    }
     const db = this.dbService.db;
 
     const [aggRows, recentGraded, dayRows, draftRows, quota] = await Promise.all([
@@ -59,6 +84,7 @@ export class StatisticsService {
         .select({
           id: submissions.id,
           promptId: submissions.promptId,
+          customPrompt: submissions.customPrompt,
           topic: writingPrompts.topic,
           task: writingPrompts.task,
           overallBand: submissions.overallBand,
@@ -72,7 +98,7 @@ export class StatisticsService {
           createdAt: submissions.createdAt,
         })
         .from(submissions)
-        .innerJoin(writingPrompts, eq(submissions.promptId, writingPrompts.id))
+        .leftJoin(writingPrompts, eq(submissions.promptId, writingPrompts.id))
         .where(and(eq(submissions.userId, userId), isNotNull(submissions.overallBand)))
         .orderBy(desc(submissions.createdAt))
         .limit(15),
@@ -95,7 +121,7 @@ export class StatisticsService {
           task: writingPrompts.task,
         })
         .from(drafts)
-        .innerJoin(writingPrompts, eq(drafts.promptId, writingPrompts.id))
+        .leftJoin(writingPrompts, eq(drafts.promptId, writingPrompts.id))
         .where(and(eq(drafts.userId, userId), sql`length(trim(${drafts.content})) > 0`))
         .orderBy(desc(drafts.updatedAt))
         .limit(3),
@@ -139,6 +165,35 @@ export class StatisticsService {
     validCriteria.sort((a, b) => a[1] - b[1]);
     const weakestCriterion = validCriteria[0]?.[0] ?? null;
 
+    const scoreHistory = await Promise.all(
+      [...recentGraded].reverse().map(async (r) => {
+        const local = this.localDataset
+          ? await this.localDataset.getTopicById(r.promptId).catch(() => null)
+          : null;
+        const custom = (r.customPrompt ?? null) as { title?: string; topic?: string; task?: number } | null;
+        return {
+          id: r.id,
+          date: r.createdAt.toISOString().slice(0, 10),
+          topic: local?.title ?? local?.category ?? custom?.title ?? custom?.topic ?? r.topic ?? "Free Writing",
+          task: local?.task ?? custom?.task ?? r.task ?? 2,
+          overallBand: r.overallBand ? Number(r.overallBand) : 0,
+        };
+      }),
+    );
+
+    const activeDrafts = await Promise.all(
+      draftRows.map(async (d) => {
+        const local = this.localDataset
+          ? await this.localDataset.getTopicById(d.promptId).catch(() => null)
+          : null;
+        return {
+          ...d,
+          topic: local?.title ?? local?.category ?? d.topic ?? "Free Writing",
+          task: local?.task ?? d.task ?? 2,
+        };
+      }),
+    );
+
     return {
       summary: {
         totalSubmissions: agg?.totalSubmissions ?? 0,
@@ -156,14 +211,8 @@ export class StatisticsService {
         { code: "C", label: "Mạch lạc", count: errorCounts["C"] ?? 0 },
         { code: "T", label: "Cấu trúc & Đề bài", count: errorCounts["T"] ?? 0 },
       ],
-      scoreHistory: [...recentGraded].reverse().map((r) => ({
-        id: r.id,
-        date: r.createdAt.toISOString().slice(0, 10),
-        topic: r.topic,
-        task: r.task,
-        overallBand: r.overallBand ? Number(r.overallBand) : 0,
-      })),
-      activeDrafts: draftRows,
+      scoreHistory,
+      activeDrafts,
       quota,
     };
   }

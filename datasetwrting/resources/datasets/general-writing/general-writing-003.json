@@ -1,0 +1,29 @@
+[
+  {
+    "id": "general-writing-b83384c7f0f63f77",
+    "version": 1,
+    "exam": "GENERAL_ENGLISH",
+    "task": null,
+    "writingType": "general-writing",
+    "type": "reflective",
+    "category": "everyday-life",
+    "title": "Write a dialogue between a person and their younger self",
+    "prompt": "Write a dialogue between a person and their younger self, focusing on a single point of advice.",
+    "minWords": 80,
+    "recommendedMinutes": 15,
+    "source": {
+      "id": "agentlans",
+      "name": "agentlans/introspective-writing-prompts",
+      "url": "https://huggingface.co/datasets/agentlans/introspective-writing-prompts",
+      "license": "CC-BY-4.0",
+      "type": "synthetic-practice",
+      "generator": "Gemini"
+    },
+    "tags": [
+      "everyday-life",
+      "reflective"
+    ],
+    "guidance": "You may use an invented situation instead of sharing personal information.",
+    "level": null
+  }
+]

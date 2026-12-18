@@ -1,553 +1,427 @@
+import { promptHeading } from "@/lib/prompt-display";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
-  CheckCircle2,
-  Clock,
-  Feather,
-  Flame,
-  GraduationCap,
-  Layers,
-  Library,
-  Sparkles,
-  TrendingUp,
+  ChartNoAxesColumnIncreasing,
+  FileCheck2,
+  PenLine,
 } from "lucide-react";
+import { AnnotatedEssay, type HighlightSpan } from "@/components/AnnotatedEssay";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch, ERROR_CODE_META, type WritingPromptItem } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import { formatBand } from "@/lib/scoring";
 
-export const Route = createFileRoute("/")({
-  component: HomePage,
-});
+export const Route = createFileRoute("/")({ component: HomePage });
 
-/**
- * Static illustrative sample for the homepage hero preview.
- * NEVER triggers any AI API call when users visit the homepage.
- */
-const STATIC_PREVIEW_ERRORS = [
+const demoEssay =
+  "Many students believes that online courses make education more accessible. However, when schools discuss about digital learning, they should also consider students who lack reliable internet access.";
+const corrections = [
   {
-    id: "demo-1",
-    code: "G" as const,
-    original: "Many people believes",
-    correction: "Many people believe",
-    explanation: "Danh từ 'people' ở dạng số nhiều nên động từ 'believe' không thêm -s.",
+    id: "agreement",
+    code: "G",
+    original: "students believes",
+    correction: "students believe",
+    explanation: "Chủ ngữ “students” ở số nhiều, vì vậy động từ “believe” không thêm -s.",
   },
   {
-    id: "demo-2",
-    code: "V" as const,
+    id: "verb",
+    code: "V",
     original: "discuss about",
     correction: "discuss",
-    explanation: "'Discuss' là ngoại động từ, đi trực tiếp với tân ngữ (không dùng 'about').",
+    explanation: "Dùng “discuss” trực tiếp với chủ đề được thảo luận.",
+  },
+] as const;
+const demoSpans: HighlightSpan[] = corrections.map((item) => {
+  const start = demoEssay.indexOf(item.original);
+  return { ...item, start, end: start + item.original.length };
+});
+
+const groups = [
+  {
+    title: "Task 1 Academic",
+    description: "Biểu đồ, bảng và quy trình",
+    task: "1",
+    examModule: "academic",
   },
   {
-    id: "demo-3",
-    code: "C" as const,
-    original: "more better",
-    correction: "much better",
-    explanation: "Không dùng 'more' trước tính từ so sánh bất quy tắc 'better'.",
+    title: "Task 1 General Training",
+    description: "Thư cá nhân và thư trang trọng",
+    task: "1",
+    examModule: "general",
+  },
+  { title: "Task 2", description: "Bài luận và lập luận", task: "2" },
+  {
+    title: "General English Writing",
+    description: "Email, đoạn văn và viết theo chủ đề",
+    task: "0",
   },
 ];
 
-const WORKFLOW_STEPS = [
+const steps = [
+  { title: "Chọn đề", text: "Chọn dạng bài và chủ đề bạn muốn luyện." },
+  { title: "Viết bài", text: "Viết trong trình soạn thảo với bộ đếm từ và đồng hồ." },
+  { title: "Nhận phản hồi AI", text: "Xem band ước lượng và nhận xét theo từng tiêu chí." },
   {
-    step: "01",
-    title: "Chọn đề bài chuẩn",
-    desc: "Lọc theo Task 1 (biểu đồ, bảng, quy trình, thư) hoặc Task 2 theo chủ đề & trình độ.",
-    icon: Library,
-  },
-  {
-    step: "02",
-    title: "Viết trên giấy số",
-    desc: "Trình soạn thảo tập trung có đếm từ IELTS, đồng hồ, lưu nháp tự động và kiểm tra cục bộ.",
-    icon: Feather,
-  },
-  {
-    step: "03",
-    title: "AI chấm 4 tiêu chí",
-    desc: "Nhận điểm ước lượng TR, CC, LR, GRA cùng tối đa 5 lỗi trọng tâm chỉ trong 1 lượt phân tích.",
-    icon: Sparkles,
-  },
-  {
-    step: "04",
-    title: "Sửa lỗi & học kiến thức",
-    desc: "Nhấn vào lỗi được highlight để xem câu sửa đúng và giải thích ngữ pháp tiếng Việt.",
-    icon: CheckCircle2,
-  },
-  {
-    step: "05",
-    title: "Theo dõi tiến bộ",
-    desc: "Biểu đồ điểm theo thời gian, thống kê nhóm lỗi hay mắc và đề xuất bài luyện tiếp theo.",
-    icon: TrendingUp,
+    title: "Sửa và thử lại",
+    text: "Chọn đoạn được đánh dấu, đọc giải thích rồi áp dụng vào lần viết tiếp theo.",
   },
 ];
 
-const CEFR_LEVELS = [
-  {
-    code: "A1–A2",
-    title: "Nền tảng",
-    desc: "Ngữ pháp cơ bản, hòa hợp chủ-vị, viết câu đúng cấu trúc.",
-  },
-  {
-    code: "B1",
-    title: "Trung cấp",
-    desc: "Thư giao tiếp General Training, nối đoạn mạch lạc, cụm động từ.",
-  },
-  {
-    code: "B2",
-    title: "Trung cao cấp",
-    desc: "IELTS Academic Task 1 & Task 2, collocation học thuật, câu phức.",
-  },
-  {
-    code: "C1–C2",
-    title: "Thành thạo",
-    desc: "Lập luận sắc bén, từ vựng chuẩn xác, giảm lặp cấu trúc.",
-  },
-];
-
-function HomePage() {
-  const { user } = useAuth();
-  const [selectedErrorId, setSelectedErrorId] = useState<string>("demo-1");
-  const activeError =
-    STATIC_PREVIEW_ERRORS.find((e) => e.id === selectedErrorId) ?? STATIC_PREVIEW_ERRORS[0]!;
-
-  // Lightweight DB reads only — zero AI calls on homepage
-  const { data: recData, isLoading: recLoading } = useQuery({
-    queryKey: ["recommendations", user?.id ?? "anon"],
-    queryFn: () => apiFetch<{ recommendedPrompts: WritingPromptItem[] }>("/api/recommendations"),
-    staleTime: 120_000,
-  });
-
-  const { data: metaData } = useQuery({
-    queryKey: ["topics", "meta"],
-    queryFn: () =>
-      apiFetch<{
-        counts: { total: number; task1Count: number; task2Count: number };
-        topics: string[];
-      }>("/api/topics/meta"),
-    staleTime: 300_000,
-  });
-
-  const { data: statsData } = useQuery({
-    queryKey: ["statistics", "overview", user?.id],
-    queryFn: () =>
-      apiFetch<{
-        summary: {
-          completedEssays: number;
-          avgBand: number | null;
-          streakDays: number;
-          totalWords: number;
-        };
-        activeDrafts: Array<{
-          promptId: string;
-          wordCount: number;
-          topic: string;
-          task: number;
-        }>;
-        quota: { remaining: number; limit: number };
-      }>("/api/statistics/overview"),
-    enabled: Boolean(user),
-    staleTime: 60_000,
-  });
+function GradingPreview() {
+  const [selected, setSelected] = useState<string>(corrections[0].id);
+  const active = corrections.find((item) => item.id === selected) ?? corrections[0];
 
   return (
-    <div className="pb-16">
-      {/* Hero + Static Grading Showcase */}
-      <section className="border-b hairline bg-paper/50 py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-              <GraduationCap className="h-3.5 w-3.5 text-primary" />
-              <span>Nền tảng luyện viết tiếng Anh học thuật &amp; IELTS Writing</span>
-            </div>
-
-            <h1 className="font-serif text-4xl font-semibold tracking-tight text-foreground sm:text-5xl leading-[1.12]">
-              Luyện viết tiếng Anh mỗi ngày,{" "}
-              <span className="italic text-primary">sửa từng lỗi sai</span> cùng AI.
-            </h1>
-
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-              Thực hành trên phòng viết tối giản, kiểm tra lỗi ngữ pháp tức thì không tốn lượt AI,
-              nhận phản hồi chi tiết theo 4 tiêu chí IELTS và theo dõi tiến bộ qua từng phiên bản
-              bài viết.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button size="lg" asChild className="gap-2">
-                <Link to="/write">
-                  <Feather className="h-4 w-4" />
-                  Bắt đầu luyện viết
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild className="gap-2 bg-paper">
-                <Link to="/topics">
-                  <Library className="h-4 w-4" />
-                  Khám phá thư viện đề bài
-                  {metaData?.counts.total ? ` (${metaData.counts.total})` : ""}
-                </Link>
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 border-t hairline pt-5 text-xs">
-              <div>
-                <p className="font-mono text-lg font-semibold text-foreground">
-                  {metaData?.counts.total ?? "180+"}
-                </p>
-                <p className="text-muted-foreground">Đề Task 1 &amp; Task 2</p>
-              </div>
-              <div>
-                <p className="font-mono text-lg font-semibold text-foreground">4 tiêu chí</p>
-                <p className="text-muted-foreground">TR · CC · LR · GRA</p>
-              </div>
-              <div>
-                <p className="font-mono text-lg font-semibold text-foreground">A1 – C2</p>
-                <p className="text-muted-foreground">Kho lỗi &amp; từ vựng mở</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive Static Sample Preview (ZERO AI Calls) */}
-          <div className="lg:col-span-6">
-            <div className="rounded-xl border bg-paper p-5 sm:p-6 paper-shadow">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b hairline pb-3">
-                <div>
-                  <span className="eyebrow">Minh họa trải nghiệm chấm bài (Dữ liệu mẫu)</span>
-                  <h2 className="mt-0.5 font-serif text-base font-semibold">
-                    Task 2 · Education &amp; Public Policy
-                  </h2>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="rounded-md bg-primary px-2.5 py-1 text-right text-primary-foreground">
-                    <span className="block text-[9px] uppercase tracking-wider opacity-80">
-                      Ước lượng
-                    </span>
-                    <span className="font-mono text-base font-semibold">6.5</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-4 gap-2 text-center">
-                {[
-                  { label: "TR", score: "6.5" },
-                  { label: "CC", score: "7.0" },
-                  { label: "LR", score: "6.0" },
-                  { label: "GRA", score: "6.0" },
-                ].map((c) => (
-                  <div key={c.label} className="rounded border bg-background/70 py-1.5">
-                    <span className="block text-[10px] font-semibold text-muted-foreground">
-                      {c.label}
-                    </span>
-                    <span className="font-mono text-sm font-semibold">{c.score}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 rounded-md border bg-background/60 p-4 font-serif text-[15px] leading-7 text-foreground">
-                <button
-                  type="button"
-                  onClick={() => setSelectedErrorId("demo-1")}
-                  className={`cursor-pointer rounded-xs px-0.5 ${ERROR_CODE_META.G.markClass} ${
-                    selectedErrorId === "demo-1" ? "ring-2 ring-primary" : ""
-                  }`}
-                >
-                  Many people believes
-                </button>{" "}
-                that investing in public libraries is less urgent in the digital era. However, when
-                educators{" "}
-                <button
-                  type="button"
-                  onClick={() => setSelectedErrorId("demo-2")}
-                  className={`cursor-pointer rounded-xs px-0.5 ${ERROR_CODE_META.V.markClass} ${
-                    selectedErrorId === "demo-2" ? "ring-2 ring-primary" : ""
-                  }`}
-                >
-                  discuss about
-                </button>{" "}
-                equal access to knowledge, physical study spaces remain{" "}
-                <button
-                  type="button"
-                  onClick={() => setSelectedErrorId("demo-3")}
-                  className={`cursor-pointer rounded-xs px-0.5 ${ERROR_CODE_META.C.markClass} ${
-                    selectedErrorId === "demo-3" ? "ring-2 ring-primary" : ""
-                  }`}
-                >
-                  more better
-                </button>{" "}
-                for low-income students than paid online platforms.
-              </div>
-
-              <div className="mt-3 rounded-md border bg-secondary/40 p-3.5 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="outline" className={ERROR_CODE_META[activeError.code].badgeClass}>
-                    {ERROR_CODE_META[activeError.code].label}
-                  </Badge>
-                  <span className="text-[11px] text-muted-foreground">
-                    Nhấn vào đoạn gạch chân để xem chi tiết
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="line-through text-destructive">{activeError.original}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="font-semibold text-success">{activeError.correction}</span>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  {activeError.explanation}
-                </p>
-              </div>
-            </div>
-          </div>
+    <Card className="min-w-0 gap-0 overflow-hidden bg-paper py-0 paper-shadow">
+      <div className="flex items-center justify-between gap-3 border-b hairline px-4 py-4 sm:px-6">
+        <div>
+          <p className="text-xs font-semibold text-primary">Ví dụ chấm bài · IELTS Task 2</p>
+          <h2 className="mt-1 text-base font-semibold" lang="en">
+            Online learning and access
+          </h2>
         </div>
-      </section>
-
-      {/* Personalized Section for Logged-in Learners */}
-      {user && (
-        <section className="mx-auto mt-10 max-w-7xl px-4 sm:px-6">
-          <Card className="bg-paper paper-shadow">
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 pb-3">
-              <div>
-                <p className="eyebrow">Hồ sơ học tập của bạn</p>
-                <CardTitle className="mt-1 font-serif text-xl">
-                  Chào {user.displayName}, tiếp tục bài luyện viết hôm nay
-                </CardTitle>
-              </div>
-              <div className="flex items-center gap-2">
-                {statsData?.quota && (
-                  <Badge variant="secondary" className="font-mono text-xs">
-                    Lượt AI hôm nay: {statsData.quota.remaining}/{statsData.quota.limit}
-                  </Badge>
-                )}
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/dashboard">Mở Dashboard</Link>
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-lg border bg-background/60 p-4">
-                  <span className="text-xs text-muted-foreground">Bài đã hoàn thành</span>
-                  <p className="mt-1 font-mono text-2xl font-semibold">
-                    {statsData?.summary.completedEssays ?? 0}
-                  </p>
-                </div>
-                <div className="rounded-lg border bg-background/60 p-4">
-                  <span className="text-xs text-muted-foreground">Band trung bình (ước lượng)</span>
-                  <p className="mt-1 font-mono text-2xl font-semibold text-primary">
-                    {formatBand(statsData?.summary.avgBand)}
-                  </p>
-                </div>
-                <div className="rounded-lg border bg-background/60 p-4">
-                  <span className="text-xs text-muted-foreground">Chuỗi ngày học</span>
-                  <p className="mt-1 flex items-center gap-1.5 font-mono text-2xl font-semibold">
-                    <Flame className="h-5 w-5 text-mark" />
-                    {statsData?.summary.streakDays ?? 0} ngày
-                  </p>
-                </div>
-                <div className="rounded-lg border bg-background/60 p-4">
-                  <span className="text-xs text-muted-foreground">Bài viết đang làm dở</span>
-                  {statsData?.activeDrafts?.[0] ? (
-                    <Link
-                      to="/write"
-                      search={{ promptId: statsData.activeDrafts[0].promptId }}
-                      className="mt-1 block text-sm font-medium text-primary hover:underline truncate"
-                    >
-                      Tiếp tục: {statsData.activeDrafts[0].topic} (
-                      {statsData.activeDrafts[0].wordCount} từ)
-                    </Link>
-                  ) : (
-                    <p className="mt-1 text-sm text-muted-foreground">Chưa có bản nháp dở</p>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-      )}
-
-      {/* 5-Step Learning Workflow */}
-      <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Quy trình luyện tập</p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">
-              Từ ý tưởng thô đến bài luận mạch lạc
-            </h2>
+        <PenLine className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      </div>
+      <div className="p-4 sm:p-6">
+        <div className="grid grid-cols-4 gap-2 text-center min-[480px]:grid-cols-[1.5fr_repeat(4,1fr)]">
+          <div className="col-span-4 flex items-center justify-between rounded-lg bg-primary px-3 py-2 text-primary-foreground min-[480px]:col-span-1 min-[480px]:flex-col">
+            <span className="text-xs">Band ước lượng</span>
+            <strong className="text-2xl tabular-nums">6.5</strong>
           </div>
-          <Link
-            to="/practice"
-            className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-          >
-            Xem kho lỗi sai &amp; bài tập bổ trợ <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {WORKFLOW_STEPS.map((s) => (
+          {[
+            ["TR", "Task Response", "6.5"],
+            ["CC", "Coherence and Cohesion", "7.0"],
+            ["LR", "Lexical Resource", "6.5"],
+            ["GRA", "Grammatical Range and Accuracy", "6.0"],
+          ].map(([code, label, value]) => (
             <div
-              key={s.step}
-              className="rounded-lg border bg-paper p-5 flex flex-col justify-between"
+              key={code}
+              className="grid place-content-center rounded-lg border bg-background py-2"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-muted-foreground">
-                    BƯỚC {s.step}
-                  </span>
-                  <s.icon className="h-4 w-4 text-primary" />
-                </div>
-                <h3 className="mt-3 font-semibold text-foreground">{s.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{s.desc}</p>
-              </div>
+              <abbr title={label} className="text-xs text-muted-foreground no-underline">
+                {code}
+              </abbr>
+              <strong className="tabular-nums">{value}</strong>
             </div>
           ))}
         </div>
+        <div className="mt-4 border-l-2 border-primary/30 pl-4" lang="en">
+          <AnnotatedEssay
+            content={demoEssay}
+            spans={demoSpans}
+            selectedId={selected}
+            onSelect={setSelected}
+          />
+        </div>
+        <div
+          className="mt-4 rounded-lg border bg-secondary/60 px-4 py-3 text-sm"
+          aria-live="polite"
+        >
+          <p className="text-xs font-semibold text-primary">{ERROR_CODE_META[active.code].label}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium" lang="en">
+            <del className="text-muted-foreground">{active.original}</del>
+            <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
+            <strong className="text-success">{active.correction}</strong>
+          </p>
+          <p className="mt-1 text-muted-foreground">{active.explanation}</p>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function HomePage() {
+  const { data: meta } = useQuery({
+    queryKey: ["topics", "meta"],
+    queryFn: () => apiFetch<{ counts: { total: number } }>("/api/topics/meta"),
+    staleTime: 300_000,
+    retry: false,
+  });
+  const {
+    data: featured,
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["topics", "landing-featured"],
+    queryFn: async () => {
+      const picks = await Promise.all(
+        [1, 2, 0].map((task) =>
+          apiFetch<{ items: WritingPromptItem[] }>(`/api/topics?task=${task}&limit=1`),
+        ),
+      );
+      return picks.flatMap((pick) => pick.items);
+    },
+    staleTime: 300_000,
+    retry: false,
+  });
+  const count = meta?.counts.total;
+
+  return (
+    <>
+      <section className="border-b hairline bg-paper/50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2">
+          <div>
+            <p className="eyebrow mb-3">IELTS Writing &amp; English Practice</p>
+            <h1 className="font-serif text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
+              Luyện viết thông minh hơn <span className="text-primary">cùng AI.</span>
+            </h1>
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
+              Luyện viết tiếng Anh, nhận điểm IELTS Writing ước lượng theo bốn tiêu chí và hiểu cách
+              sửa từng lỗi để bài viết sau tốt hơn.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button size="lg" asChild>
+                <Link to="/write">
+                  Bắt đầu luyện viết <ArrowRight />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <Link to="/topics">Khám phá đề bài</Link>
+              </Button>
+            </div>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Miễn phí để bắt đầu · Có thể viết thử trước khi tạo tài khoản
+            </p>
+          </div>
+          <GradingPreview />
+        </div>
       </section>
 
-      {/* Recommended Prompts from Database */}
-      <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Đề bài gợi ý từ ngân hàng dữ liệu</p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">
-              Chọn một đề và bắt đầu viết ngay
-            </h2>
+      <section id="tinh-nang" className="mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-12">
+        <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+          Chọn kỹ năng bạn muốn luyện
+        </h2>
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <Feature
+            icon={ChartNoAxesColumnIncreasing}
+            title="IELTS Writing Task 1"
+            className="lg:col-span-3"
+            detail="Tóm tắt dữ liệu cho Academic hoặc viết thư đúng ngữ cảnh cho General Training."
+            example={
+              <div className="flex flex-wrap gap-2">
+                <span className="site-chip">Chọn số liệu nổi bật</span>
+                <span className="site-chip">Viết overview</span>
+                <span className="site-chip">So sánh xu hướng</span>
+              </div>
+            }
+          >
+            <Link to="/write" search={{ task: "1" }}>
+              Luyện Task 1 <ArrowRight />
+            </Link>
+          </Feature>
+          <Feature
+            icon={PenLine}
+            title="IELTS Writing Task 2"
+            className="lg:col-span-3"
+            detail="Luyện triển khai quan điểm và xem nhận xét về lập luận, mạch lạc, từ vựng và ngữ pháp."
+            example={
+              <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">
+                Luận điểm <span aria-hidden>→</span> Giải thích <span aria-hidden>→</span> Ví dụ
+              </p>
+            }
+          >
+            <Link to="/write" search={{ task: "2" }}>
+              Luyện Task 2 <ArrowRight />
+            </Link>
+          </Feature>
+          <Feature
+            icon={FileCheck2}
+            title="Grammar Checker"
+            className="lg:col-span-2"
+            detail="Đọc giải thích tiếng Việt và so sánh câu gốc với câu đã sửa."
+            example={
+              <p className="flex flex-wrap items-center gap-2 text-sm" lang="en">
+                <del className="text-muted-foreground">She go</del>
+                <ArrowRight className="size-4" aria-hidden />
+                <strong className="text-success">She goes</strong>
+              </p>
+            }
+          >
+            <Link to="/grammar-checker">
+              Kiểm tra ngữ pháp <ArrowRight />
+            </Link>
+          </Feature>
+          <Feature
+            icon={BookOpen}
+            title="Writing Library"
+            className="lg:col-span-2"
+            detail="Tìm đề theo dạng bài, chủ đề hoặc trình độ. Xem yêu cầu trước khi viết."
+            example={
+              <div className="flex flex-wrap gap-2">
+                <span className="site-chip">Opinion essay</span>
+                <span className="site-chip">B2</span>
+              </div>
+            }
+          >
+            <Link to="/topics">
+              Mở thư viện <ArrowRight />
+            </Link>
+          </Feature>
+          <Feature
+            icon={BarChart3}
+            title="Tiến độ học tập"
+            className="lg:col-span-2"
+            detail="Theo dõi band theo thời gian và xem lại những nhóm lỗi bạn thường gặp."
+            example={
+              <p className="text-sm">
+                <span className="text-muted-foreground">Theo dõi theo bài</span>{" "}
+                <span className="ml-1 font-medium text-primary">Band · Nhóm lỗi</span>
+              </p>
+            }
+          >
+            <Link to="/dashboard">
+              Xem tiến độ <ArrowRight />
+            </Link>
+          </Feature>
+        </div>
+      </section>
+
+      <section id="thu-vien" className="border-y hairline bg-paper">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+                {count
+                  ? new Intl.NumberFormat("vi-VN").format(count) + " đề để luyện viết"
+                  : "Thư viện đề bài"}
+              </h2>
+              <p className="mt-2 text-muted-foreground">
+                Chọn nhóm đề phù hợp với mục tiêu của bạn.
+              </p>
+            </div>
+            <Button variant="outline" asChild>
+              <Link to="/topics">
+                Xem toàn bộ thư viện <ArrowRight />
+              </Link>
+            </Button>
           </div>
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/topics">Xem tất cả đề bài</Link>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {groups.map(({ title, description, task, examModule }) => (
+              <Link
+                key={title}
+                to="/topics"
+                search={{ task, examModule }}
+                className="site-category"
+              >
+                <div>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+                </div>
+                <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden />
+              </Link>
+            ))}
+          </div>
+          <h3 className="mt-8 text-lg font-semibold">Đề luyện tập nổi bật</h3>
+          {isError && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Chưa tải được đề nổi bật.{" "}
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="font-semibold text-primary underline"
+              >
+                Thử lại
+              </button>
+            </p>
+          )}
+          {!isPending && !isError && !featured?.length && (
+            <p className="mt-3 text-sm text-muted-foreground">Hiện chưa có đề nổi bật.</p>
+          )}
+          <div className="mt-3 grid gap-4 md:grid-cols-3">
+            {isPending &&
+              [1, 2, 3].map((key) => <Skeleton key={key} className="h-36 rounded-lg" />)}
+            {featured?.map((prompt) => (
+              <article
+                key={prompt.id}
+                className="flex flex-col items-start rounded-lg border bg-background p-4"
+              >
+                <p className="text-xs font-semibold text-primary">
+                  {prompt.task ? `IELTS Task ${prompt.task}` : "General English"}
+                </p>
+                <h4 className="mt-2 font-semibold" lang="en">
+                  {promptHeading(prompt)}
+                </h4>
+                <p
+                  className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground"
+                  lang="en"
+                >
+                  {prompt.prompt}
+                </p>
+                <Button variant="link" className="mt-auto justify-start px-0" asChild>
+                  <Link to="/write" search={{ promptId: prompt.id }}>
+                    Luyện đề này <ArrowRight />
+                  </Link>
+                </Button>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="cach-hoat-dong" className="mx-auto max-w-7xl px-4 sm:px-6 py-10 sm:py-12">
+        <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+          Từ bản nháp đến bài viết tốt hơn
+        </h2>
+        <ol className="mt-8 grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map(({ title, text }, index) => (
+            <li key={title} className="border-t-2 border-primary/35 pt-4">
+              <span className="text-sm font-semibold text-primary">Bước {index + 1}</span>
+              <h3 className="mt-2 text-lg font-semibold">{title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-14 sm:pb-20">
+        <div className="rounded-xl bg-primary px-5 py-10 text-center text-primary-foreground sm:px-10 sm:py-14">
+          <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+            Viết bài đầu tiên cùng Margin
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed sm:text-base">
+            Bắt đầu miễn phí với một đề trong thư viện hoặc viết theo chủ đề của riêng bạn.
+          </p>
+          <Button size="lg" variant="secondary" className="mt-6" asChild>
+            <Link to="/write">
+              Bắt đầu luyện viết <ArrowRight />
+            </Link>
           </Button>
         </div>
-
-        {recLoading ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-40 w-full rounded-lg" />
-            ))}
-          </div>
-        ) : recData?.recommendedPrompts && recData.recommendedPrompts.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {recData.recommendedPrompts.map((p) => (
-              <Card key={p.id} className="bg-paper transition-colors hover:border-primary/40">
-                <CardContent className="p-5 flex h-full flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary" className="font-mono text-[11px]">
-                        Task {p.task}
-                      </Badge>
-                      <Badge variant="outline" className="text-[11px]">
-                        {p.questionType}
-                      </Badge>
-                      <Badge variant="outline" className="font-mono text-[11px]">
-                        {p.cefrLevel}
-                      </Badge>
-                      <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground font-mono">
-                        <Clock className="h-3 w-3" /> {p.timeLimitMinutes}p · ≥{p.minWords} từ
-                      </span>
-                    </div>
-                    <h3 className="mt-2.5 font-serif text-lg font-semibold text-foreground">
-                      {p.topic}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                      {p.prompt}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between pt-2 border-t hairline">
-                    <span className="text-xs text-muted-foreground">
-                      {p.examModule === "academic"
-                        ? "Academic"
-                        : p.examModule === "general"
-                          ? "General Training"
-                          : "Academic / General"}
-                    </span>
-                    <Button size="sm" asChild className="gap-1.5">
-                      <Link to="/write" search={{ promptId: p.id }}>
-                        Viết bài này <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <Card className="bg-paper">
-            <CardContent className="p-6 text-center text-sm text-muted-foreground">
-              Chưa có đề bài trong database hoặc chưa kết nối PostgreSQL. Hãy chạy migration và
-              import dataset để hiển thị đầy đủ thư viện đề bài.
-            </CardContent>
-          </Card>
-        )}
       </section>
+    </>
+  );
+}
 
-      {/* CEFR Levels A1-C2 & Writing Formats */}
-      <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="eyebrow">Phân tầng năng lực A1 – C2</p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold">
-              Lộ trình hỗ trợ từ nền tảng đến nâng cao
-            </h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {CEFR_LEVELS.map((lvl) => (
-                <Link
-                  key={lvl.code}
-                  to="/practice"
-                  className="rounded-lg border bg-paper p-4 transition-colors hover:border-primary/40"
-                >
-                  <div className="flex items-center justify-between">
-                    <Badge className="font-mono">{lvl.code}</Badge>
-                    <BookOpen className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                  <h3 className="mt-2.5 font-semibold">{lvl.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{lvl.desc}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <p className="eyebrow">Các dạng bài được hỗ trợ</p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold">Task 1 &amp; Task 2</h2>
-            <div className="mt-5 space-y-2.5 rounded-lg border bg-paper p-5">
-              {[
-                {
-                  name: "Academic Task 1",
-                  detail: "Biểu đồ đường, cột, tròn, bảng số liệu & quy trình",
-                },
-                {
-                  name: "General Training Task 1",
-                  detail: "Thư trang trọng, bán trang trọng & thân mật",
-                },
-                {
-                  name: "Task 2 — Opinion & Agree/Disagree",
-                  detail: "Trình bày và bảo vệ quan điểm cá nhân",
-                },
-                {
-                  name: "Task 2 — Discussion & Two-Part",
-                  detail: "Phân tích hai chiều và trả lời câu hỏi kép",
-                },
-                {
-                  name: "Task 2 — Causes / Problem & Solution",
-                  detail: "Phân tích nguyên nhân, hệ quả và giải pháp",
-                },
-              ].map((fmt) => (
-                <div
-                  key={fmt.name}
-                  className="flex items-start gap-2.5 border-b hairline pb-2.5 last:border-0 last:pb-0"
-                >
-                  <Layers className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{fmt.name}</p>
-                    <p className="text-xs text-muted-foreground">{fmt.detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+function Feature({
+  icon: Icon,
+  title,
+  detail,
+  example,
+  children,
+  className,
+}: {
+  icon: typeof PenLine;
+  title: string;
+  detail: string;
+  example: React.ReactNode;
+  children: React.ReactNode;
+  className: string;
+}) {
+  return (
+    <article className={`flex flex-col rounded-lg border bg-paper p-5 ${className}`}>
+      <Icon className="size-6 text-primary" aria-hidden />
+      <h3 className="mt-3.5 font-serif text-lg font-semibold">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
+      <div className="my-4">{example}</div>
+      <Button variant="link" className="mt-auto self-start px-0" asChild>
+        {children}
+      </Button>
+    </article>
   );
 }

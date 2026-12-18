@@ -11,11 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AiPlaygroundRouteImport } from './routes/ai-playground'
 import { Route as AiTestRouteImport } from './routes/ai-test'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as EnglishPracticeRouteImport } from './routes/english-practice'
+import { Route as GrammarCheckerRouteImport } from './routes/grammar-checker'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as PoliciesRouteImport } from './routes/policies'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as ScoreCalculatorRouteImport } from './routes/score-calculator'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TopicsRouteImport } from './routes/topics'
 import { Route as WriteRouteImport } from './routes/write'
 import { Route as ResultsSubmissionIdRouteImport } from './routes/results.$submissionId'
@@ -28,6 +37,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiPlaygroundRoute = AiPlaygroundRouteImport.update({
+  id: '/ai-playground',
+  path: '/ai-playground',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiTestRoute = AiTestRouteImport.update({
@@ -45,14 +59,54 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnglishPracticeRoute = EnglishPracticeRouteImport.update({
+  id: '/english-practice',
+  path: '/english-practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GrammarCheckerRoute = GrammarCheckerRouteImport.update({
+  id: '/grammar-checker',
+  path: '/grammar-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoliciesRoute = PoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PracticeRoute = PracticeRouteImport.update({
   id: '/practice',
   path: '/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScoreCalculatorRoute = ScoreCalculatorRouteImport.update({
+  id: '/score-calculator',
+  path: '/score-calculator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TopicsRoute = TopicsRouteImport.update({
@@ -74,11 +128,20 @@ const ResultsSubmissionIdRoute = ResultsSubmissionIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/ai-playground': typeof AiPlaygroundRoute
   '/ai-test': typeof AiTestRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/english-practice': typeof EnglishPracticeRoute
+  '/grammar-checker': typeof GrammarCheckerRoute
+  '/guide': typeof GuideRoute
   '/history': typeof HistoryRoute
+  '/policies': typeof PoliciesRoute
   '/practice': typeof PracticeRoute
+  '/score-calculator': typeof ScoreCalculatorRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/tools': typeof ToolsRoute
   '/topics': typeof TopicsRoute
   '/write': typeof WriteRoute
   '/results/$submissionId': typeof ResultsSubmissionIdRoute
@@ -86,11 +149,20 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/ai-playground': typeof AiPlaygroundRoute
   '/ai-test': typeof AiTestRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/english-practice': typeof EnglishPracticeRoute
+  '/grammar-checker': typeof GrammarCheckerRoute
+  '/guide': typeof GuideRoute
   '/history': typeof HistoryRoute
+  '/policies': typeof PoliciesRoute
   '/practice': typeof PracticeRoute
+  '/score-calculator': typeof ScoreCalculatorRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/tools': typeof ToolsRoute
   '/topics': typeof TopicsRoute
   '/write': typeof WriteRoute
   '/results/$submissionId': typeof ResultsSubmissionIdRoute
@@ -99,11 +171,20 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/ai-playground': typeof AiPlaygroundRoute
   '/ai-test': typeof AiTestRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/english-practice': typeof EnglishPracticeRoute
+  '/grammar-checker': typeof GrammarCheckerRoute
+  '/guide': typeof GuideRoute
   '/history': typeof HistoryRoute
+  '/policies': typeof PoliciesRoute
   '/practice': typeof PracticeRoute
+  '/score-calculator': typeof ScoreCalculatorRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/tools': typeof ToolsRoute
   '/topics': typeof TopicsRoute
   '/write': typeof WriteRoute
   '/results/$submissionId': typeof ResultsSubmissionIdRoute
@@ -113,11 +194,20 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/ai-playground'
     | '/ai-test'
     | '/auth'
     | '/dashboard'
+    | '/english-practice'
+    | '/grammar-checker'
+    | '/guide'
     | '/history'
+    | '/policies'
     | '/practice'
+    | '/score-calculator'
+    | '/settings'
+    | '/support'
+    | '/tools'
     | '/topics'
     | '/write'
     | '/results/$submissionId'
@@ -125,11 +215,20 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/ai-playground'
     | '/ai-test'
     | '/auth'
     | '/dashboard'
+    | '/english-practice'
+    | '/grammar-checker'
+    | '/guide'
     | '/history'
+    | '/policies'
     | '/practice'
+    | '/score-calculator'
+    | '/settings'
+    | '/support'
+    | '/tools'
     | '/topics'
     | '/write'
     | '/results/$submissionId'
@@ -137,11 +236,20 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/ai-playground'
     | '/ai-test'
     | '/auth'
     | '/dashboard'
+    | '/english-practice'
+    | '/grammar-checker'
+    | '/guide'
     | '/history'
+    | '/policies'
     | '/practice'
+    | '/score-calculator'
+    | '/settings'
+    | '/support'
+    | '/tools'
     | '/topics'
     | '/write'
     | '/results/$submissionId'
@@ -150,11 +258,20 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AiPlaygroundRoute: typeof AiPlaygroundRoute
   AiTestRoute: typeof AiTestRoute
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
+  EnglishPracticeRoute: typeof EnglishPracticeRoute
+  GrammarCheckerRoute: typeof GrammarCheckerRoute
+  GuideRoute: typeof GuideRoute
   HistoryRoute: typeof HistoryRoute
+  PoliciesRoute: typeof PoliciesRoute
   PracticeRoute: typeof PracticeRoute
+  ScoreCalculatorRoute: typeof ScoreCalculatorRoute
+  SettingsRoute: typeof SettingsRoute
+  SupportRoute: typeof SupportRoute
+  ToolsRoute: typeof ToolsRoute
   TopicsRoute: typeof TopicsRoute
   WriteRoute: typeof WriteRoute
   ResultsSubmissionIdRoute: typeof ResultsSubmissionIdRoute
@@ -174,6 +291,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-playground': {
+      id: '/ai-playground'
+      path: '/ai-playground'
+      fullPath: '/ai-playground'
+      preLoaderRoute: typeof AiPlaygroundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-test': {
@@ -197,6 +321,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/english-practice': {
+      id: '/english-practice'
+      path: '/english-practice'
+      fullPath: '/english-practice'
+      preLoaderRoute: typeof EnglishPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grammar-checker': {
+      id: '/grammar-checker'
+      path: '/grammar-checker'
+      fullPath: '/grammar-checker'
+      preLoaderRoute: typeof GrammarCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/history': {
       id: '/history'
       path: '/history'
@@ -204,11 +349,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/policies': {
+      id: '/policies'
+      path: '/policies'
+      fullPath: '/policies'
+      preLoaderRoute: typeof PoliciesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/practice': {
       id: '/practice'
       path: '/practice'
       fullPath: '/practice'
       preLoaderRoute: typeof PracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/score-calculator': {
+      id: '/score-calculator'
+      path: '/score-calculator'
+      fullPath: '/score-calculator'
+      preLoaderRoute: typeof ScoreCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/topics': {
@@ -238,11 +418,20 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AiPlaygroundRoute: AiPlaygroundRoute,
   AiTestRoute: AiTestRoute,
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
+  EnglishPracticeRoute: EnglishPracticeRoute,
+  GrammarCheckerRoute: GrammarCheckerRoute,
+  GuideRoute: GuideRoute,
   HistoryRoute: HistoryRoute,
+  PoliciesRoute: PoliciesRoute,
   PracticeRoute: PracticeRoute,
+  ScoreCalculatorRoute: ScoreCalculatorRoute,
+  SettingsRoute: SettingsRoute,
+  SupportRoute: SupportRoute,
+  ToolsRoute: ToolsRoute,
   TopicsRoute: TopicsRoute,
   WriteRoute: WriteRoute,
   ResultsSubmissionIdRoute: ResultsSubmissionIdRoute,
