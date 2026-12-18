@@ -1681,6 +1681,10 @@ export class GradingService {
             license: s.license,
           },
         };
+        if (this.sampleEssayCache.size >= 50) {
+          const oldestKey = this.sampleEssayCache.keys().next().value;
+          if (oldestKey) this.sampleEssayCache.delete(oldestKey);
+        }
         this.sampleEssayCache.set(memKey, { expiresAt: Date.now() + 1_800_000, value: payload });
         return { ...payload, cacheHit: true };
       }
@@ -1711,6 +1715,10 @@ export class GradingService {
           license: s.license,
         },
       };
+      if (this.sampleEssayCache.size >= 50) {
+        const oldestKey = this.sampleEssayCache.keys().next().value;
+        if (oldestKey) this.sampleEssayCache.delete(oldestKey);
+      }
       this.sampleEssayCache.set(memKey, { expiresAt: Date.now() + 1_800_000, value: payload });
       return { ...payload, cacheHit: true };
     }
@@ -1768,6 +1776,10 @@ export class GradingService {
           license: "generated",
         },
       };
+      if (this.sampleEssayCache.size >= 50) {
+        const oldestKey = this.sampleEssayCache.keys().next().value;
+        if (oldestKey) this.sampleEssayCache.delete(oldestKey);
+      }
       this.sampleEssayCache.set(memKey, { expiresAt: Date.now() + 1_800_000, value: payload });
       return { ...payload, cacheHit: false };
     } catch (err) {
@@ -1799,11 +1811,22 @@ export class GradingController {
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
+    res.socket?.setTimeout?.(0);
     res.flushHeaders();
 
     let closed = false;
+    const heartbeat = setInterval(() => {
+      if (closed || res.writableEnded) return;
+      res.write(": keepalive\n\n");
+      if (typeof (res as unknown as { flush?: () => void }).flush === "function") {
+        (res as unknown as { flush: () => void }).flush();
+      }
+    }, 15_000);
+    heartbeat.unref?.();
+
     req.on("close", () => {
       closed = true;
+      clearInterval(heartbeat);
     });
 
     const emit = (event: string, data: unknown) => {
@@ -1839,6 +1862,7 @@ export class GradingController {
             : "Không thể hoàn tất chấm bài.";
       emit("error", { status, code, message });
     } finally {
+      clearInterval(heartbeat);
       if (!res.writableEnded) {
         res.end();
       }

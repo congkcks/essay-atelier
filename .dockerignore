@@ -1,0 +1,82 @@
+# Dependencies & build output (rebuilt inside Docker stages)
+node_modules
+dist
+dist-ssr
+.output
+.vinxi
+.tanstack
+.nitro
+
+# Git & CI metadata
+.git
+.gitignore
+.github
+.lovable
+
+# Environment files & secrets (NEVER include in Docker build context)
+.env
+.env.*
+.dev.vars
+.wrangler
+
+# Logs, coverage, temp files
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage
+tmp
+temp
+*.tmp
+*.pid
+
+# IDE & OS files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Test files & test fixtures
+src/test
+server/src/test
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+vitest.config.ts
+
+# Database migrations, backups, local DB files (managed externally on Supabase)
+drizzle
+drizzle.config.ts
+supabase
+*.sql
+*.dump
+*.bak
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+
+# Offline evaluation datasets & crawler/maintenance scripts (not needed in production)
+datasetwrting/offline-evaluation
+ielts-writing-dataset/scripts
+
+# Non-runtime project files
+bun.lock
+bunfig.toml
+eslint.config.js
+.prettierrc
+.prettierignore
+README.md
+DEPLOY.md
+AGENTS.md
+render.yaml
+Dockerfile
+.dockerignore

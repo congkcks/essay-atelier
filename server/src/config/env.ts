@@ -104,7 +104,10 @@ export function loadConfig(): AppConfig {
     nodeEnv,
     port: intEnv("PORT", 3000),
     host: process.env.HOST?.trim() || "0.0.0.0",
-    appUrl: process.env.APP_URL?.trim() || "http://localhost:3000",
+    appUrl:
+      process.env.APP_URL?.trim() ||
+      process.env.RENDER_EXTERNAL_URL?.trim() ||
+      "http://localhost:3000",
     databaseUrl: process.env.DATABASE_URL?.trim() || "",
     directUrl: process.env.DIRECT_URL?.trim() || "",
     dbPoolMax: Math.min(20, Math.max(1, intEnv("DB_POOL_MAX", 5))),

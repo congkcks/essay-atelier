@@ -85,8 +85,14 @@ export class AuthController {
   }
 
   private clearAuthCookies(res: Response) {
-    res.clearCookie("margin_token", { path: "/" });
-    res.clearCookie("margin_refresh", { path: "/api/auth" });
+    const cfg = loadConfig();
+    const baseOpts = {
+      httpOnly: true,
+      sameSite: "lax" as const,
+      secure: cfg.cookieSecure,
+    };
+    res.clearCookie("margin_token", { ...baseOpts, path: "/" });
+    res.clearCookie("margin_refresh", { ...baseOpts, path: "/api/auth" });
   }
 
   @Get("config")

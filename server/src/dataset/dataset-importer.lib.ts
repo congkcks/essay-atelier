@@ -154,7 +154,6 @@ export function resolveDatasetDir(cliDir?: string, envDir?: string): string | nu
     envDir,
     path.resolve(process.cwd(), "ielts-writing-dataset"),
     path.resolve(process.cwd(), "dataset"),
-    "C:\\Users\\ACER\\Downloads\\ielts-writing-dataset",
   ].filter((v): v is string => Boolean(v && v.trim()));
 
   for (const dir of candidates) {

@@ -47,6 +47,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       max: cfg.dbPoolMax,
       idle_timeout: 20,
       connect_timeout: 10,
+      max_lifetime: 60 * 30,
       ssl: useSsl ? "require" : false,
       prepare: false, // Safe for Supabase/Neon transaction poolers (PgBouncer)
     });
@@ -60,23 +61,42 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       await this.client.end({ timeout: 5 });
       this.client = null;
       this._db = null;
+      this.logger.log("PostgreSQL pool closed cleanly");
     }
   }
 
-  async ping(): Promise<{ ok: boolean; latencyMs: number; error?: string }> {
+  async ping(timeoutMs = 2500): Promise<{ ok: boolean; latencyMs: number; error?: string }> {
+    const isProd = loadConfig().nodeEnv === "production";
     if (!this.isConfigured) {
-      return { ok: false, latencyMs: 0, error: "DATABASE_URL not configured" };
+      return {
+        ok: false,
+        latencyMs: 0,
+        error: isProd ? "database_unconfigured" : "DATABASE_URL not configured",
+      };
     }
     const start = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      await this.db.execute(sql`SELECT 1`);
+      await Promise.race([
+        this.db.execute(sql`SELECT 1`),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("Database ping timeout")), timeoutMs);
+          timer.unref?.();
+        }),
+      ]);
       return { ok: true, latencyMs: Date.now() - start };
     } catch (err) {
       return {
         ok: false,
         latencyMs: Date.now() - start,
-        error: err instanceof Error ? err.message : "Database ping failed",
+        error: isProd
+          ? "database_unavailable"
+          : err instanceof Error
+            ? err.message
+            : "Database ping failed",
       };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 }

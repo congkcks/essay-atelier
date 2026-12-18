@@ -1,50 +1,53 @@
 services:
   - type: web
     name: essay-atelier
-    runtime: node
+    runtime: docker
     plan: free
     region: singapore
-    buildCommand: npm ci && npm run build
-    startCommand: npm run start:prod
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/health
     envVars:
+      # --- Required secrets (enter in Render Dashboard; never commit values) ---
+      - key: DATABASE_URL
+        sync: false
+      - key: SHOPAIKEY_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+
+      # --- Runtime defaults (override in Render Dashboard only if needed) ---
       - key: NODE_ENV
         value: production
       - key: HOST
         value: 0.0.0.0
-      - key: PORT
-        value: 10000
       - key: DB_POOL_MAX
-        value: 5
+        value: "5"
       - key: DB_SSL
-        value: true
+        value: "true"
       - key: COOKIE_SECURE
-        value: true
+        value: "true"
       - key: SHOPAIKEY_BASE_URL
         value: https://api.shopaikey.com
       - key: SHOPAIKEY_MODEL
         value: auto
       - key: SHOPAIKEY_TIMEOUT_MS
-        value: 45000
+        value: "45000"
       - key: SHOPAIKEY_MAX_CONCURRENCY
-        value: 1
+        value: "1"
       - key: GRADING_MAX_OUTPUT_TOKENS
-        value: 600
+        value: "600"
+      - key: GRADING_CACHE_TTL_MS
+        value: "1800000"
+      - key: GRADING_CACHE_MAX_ITEMS
+        value: "100"
       - key: AI_ENABLED
-        value: true
+        value: "true"
       - key: AI_TEST_PAGE_ENABLED
-        value: false
+        value: "false"
       - key: DATASET_DIR
         value: auto
-      - key: SHOPAIKEY_API_KEY
-        sync: false
-      - key: DATABASE_URL
-        sync: false
-      - key: DIRECT_URL
-        sync: false
       - key: JWT_EXPIRES_IN
         value: 15m
       - key: JWT_REFRESH_TTL_DAYS
-        value: 14
-      - key: JWT_SECRET
-        generateValue: true
+        value: "14"

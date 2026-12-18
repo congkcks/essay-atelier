@@ -47,21 +47,14 @@ npm run build       # Build dist/client và dist/server
 npm run start:prod  # Khởi động single-process NestJS phục vụ cả SPA lẫn /api/*
 ```
 
-## Triển khai trên Render Free (1 Web Service duy nhất)
+## Triển khai Production (Docker + Render Free)
 
-1. Kết nối Git repository vào Render Web Service (hoặc dùng `render.yaml`):
-   - **Build Command:** `npm ci && npm run build`
-   - **Start Command:** `npm run start:prod`
-   - **Health Check Path:** `/api/health` (chỉ kiểm tra app/DB, không gọi AI)
-2. Cấu hình Environment Variables trên Render:
-   - `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=10000`
-   - `SHOPAIKEY_API_KEY=<secret key>` (chỉ cấu hình ở backend, không dùng `VITE_*`)
-   - `SHOPAIKEY_BASE_URL=https://api.shopaikey.com`
-   - `SHOPAIKEY_MODEL=auto`
-   - `SHOPAIKEY_MAX_CONCURRENCY=1`, `SHOPAIKEY_TIMEOUT_MS=45000`
-   - `AI_TEST_PAGE_ENABLED=false` (hoặc bật khi có tài khoản admin + `JWT_SECRET` & `DATABASE_URL`)
-3. Khi cần lưu trữ bền vững (người dùng, lịch sử bài nộp, PostgreSQL Job Queue), bổ sung `DATABASE_URL` (Neon/Supabase) và chạy:
-   ```bash
-   npm run db:migrate
-   npm run dataset:import -- --dir ielts-writing-dataset
-   ```
+Dự án được đóng gói bằng **Multi-stage Dockerfile** thành 1 image duy nhất (1 Node.js process serving React/Vite SPA + NestJS API + SSE Streaming + dataset tĩnh) trên **Render Free (Singapore)**.
+
+Xem hướng dẫn chi tiết từng bước tại [DEPLOY.md](DEPLOY.md).
+
+Tóm tắt nhanh với Blueprint (`render.yaml`):
+1. Push repository lên GitHub (đảm bảo không commit `.env`).
+2. Trên Render Dashboard chọn **New +** → **Blueprint** → kết nối repository.
+3. Điền biến bí mật bắt buộc: `DATABASE_URL` (Supabase Transaction Pooler port `6543`) và `SHOPAIKEY_API_KEY` (`JWT_SECRET` được Render tự sinh ngẫu nhiên).
+4. Nhấn **Apply** — Render tự build `Dockerfile` và kiểm tra health check tại `/api/health`.

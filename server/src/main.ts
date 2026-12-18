@@ -10,6 +10,8 @@ import helmet from "helmet";
 import { AppModule } from "./app.module";
 import { loadConfig } from "./config/env";
 
+const RATE_LIMITER_MAX_KEYS = 5000;
+
 function createSimpleRateLimiter(windowMs: number, maxRequests: number) {
   const hits = new Map<string, { count: number; resetAt: number }>();
 
@@ -27,6 +29,10 @@ function createSimpleRateLimiter(windowMs: number, maxRequests: number) {
     const now = Date.now();
     const cur = hits.get(key);
     if (!cur || cur.resetAt <= now) {
+      if (hits.size >= RATE_LIMITER_MAX_KEYS) {
+        const oldest = hits.keys().next().value;
+        if (oldest) hits.delete(oldest);
+      }
       hits.set(key, { count: 1, resetAt: now + windowMs });
       return next();
     }
@@ -42,16 +48,98 @@ function createSimpleRateLimiter(windowMs: number, maxRequests: number) {
   };
 }
 
+function getAllowedOrigins(appUrl: string): Set<string> {
+  const hosts = new Set<string>();
+  const addUrlHost = (raw?: string) => {
+    if (!raw) return;
+    try {
+      hosts.add(new URL(raw).host.toLowerCase());
+    } catch {
+      // Ignore invalid URL
+    }
+  };
+  addUrlHost(appUrl);
+  addUrlHost(process.env.RENDER_EXTERNAL_URL);
+  return hosts;
+}
+
+function createCsrfOriginGuard(appUrl: string) {
+  const allowedHosts = getAllowedOrigins(appUrl);
+  const mutatingMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!mutatingMethods.has(req.method)) return next();
+    if (!req.path.startsWith("/api/")) return next();
+    // Skip when authenticated via explicit Authorization Bearer header
+    if (req.headers.authorization?.startsWith("Bearer ")) return next();
+
+    const cookies = (req as Request & { cookies?: Record<string, string> }).cookies;
+    const hasAuthCookie = Boolean(cookies?.["margin_token"] || cookies?.["margin_refresh"]);
+    if (!hasAuthCookie) return next();
+
+    const originHeader = req.headers.origin;
+    if (!originHeader || typeof originHeader !== "string") return next();
+
+    try {
+      const originHost = new URL(originHeader).host.toLowerCase();
+      const forwardedHost = req.headers["x-forwarded-host"];
+      const reqHostRaw =
+        typeof forwardedHost === "string"
+          ? forwardedHost.split(",")[0]?.trim()
+          : req.headers.host;
+      const reqHost = reqHostRaw?.toLowerCase();
+
+      if (originHost === reqHost || allowedHosts.has(originHost)) {
+        return next();
+      }
+      return res.status(403).json({
+        statusCode: 403,
+        code: "CSRF_ORIGIN_MISMATCH",
+        message: "Yêu cầu bị từ chối do nguồn truy cập không hợp lệ.",
+      });
+    } catch {
+      return res.status(403).json({
+        statusCode: 403,
+        code: "CSRF_INVALID_ORIGIN",
+        message: "Origin header không hợp lệ.",
+      });
+    }
+  };
+}
+
 async function bootstrap() {
   const cfg = loadConfig();
   const logger = new Logger("Bootstrap");
 
   const app = await NestFactory.create(AppModule, {
-    logger: cfg.nodeEnv === "production" ? ["error", "warn", "log"] : ["error", "warn", "log"],
+    logger: ["error", "warn", "log"],
   });
+
+  app.enableShutdownHooks();
 
   const expressApp = app.getHttpAdapter().getInstance() as express.Application;
   expressApp.set("trust proxy", 1);
+
+  let isShuttingDown = false;
+  const aiMutationPrefixes = [
+    "/api/grading/submit",
+    "/api/grading/submit-stream",
+    "/api/ai-lab/grade",
+    "/api/ai/chat",
+    "/api/tools",
+  ];
+
+  // Stop accepting new AI work once SIGTERM/SIGINT arrives
+  expressApp.use((req: Request, res: Response, next: NextFunction) => {
+    if (isShuttingDown && aiMutationPrefixes.some((prefix) => req.path.startsWith(prefix))) {
+      return res.status(503).json({
+        statusCode: 503,
+        code: "SERVER_SHUTTING_DOWN",
+        message: "Máy chủ đang khởi động lại, vui lòng thử lại sau ít giây.",
+      });
+    }
+    return next();
+  });
 
   app.use(
     helmet({
@@ -59,8 +147,23 @@ async function bootstrap() {
       crossOriginEmbedderPolicy: false,
     }),
   );
-  app.use(compression());
+  // Skip compression for SSE streams so chunks flush immediately without buffering
+  app.use(
+    compression({
+      filter: (req: Request, res: Response) => {
+        if (req.path === "/api/grading/submit-stream") return false;
+        const accept = req.headers.accept;
+        if (typeof accept === "string" && accept.includes("text/event-stream")) return false;
+        const contentType = res.getHeader("Content-Type");
+        if (typeof contentType === "string" && contentType.includes("text/event-stream")) {
+          return false;
+        }
+        return compression.filter(req, res);
+      },
+    }),
+  );
   app.use(cookieParser());
+  app.use(createCsrfOriginGuard(cfg.appUrl));
   app.use(express.json({ limit: "256kb" }));
   app.use(express.urlencoded({ extended: true, limit: "256kb" }));
 
@@ -141,7 +244,31 @@ async function bootstrap() {
   });
 
   await app.listen(cfg.port, cfg.host);
-  logger.log(`Essay Atelier server listening on http://${cfg.host}:${cfg.port} (${cfg.nodeEnv})`);
+  const startFlags = [
+    `env=${cfg.nodeEnv}`,
+    `db=${cfg.databaseUrl ? "configured" : "missing"}`,
+    `aiKey=${cfg.shopAiKeyApiKey ? "configured" : "missing"}`,
+    `jwt=${cfg.jwtSecret ? "configured" : "missing"}`,
+    `dataset=${cfg.datasetDir || "auto"}`,
+  ].join(" ");
+  logger.log(`Margin server listening on http://${cfg.host}:${cfg.port} (${startFlags})`);
+
+  if (cfg.nodeEnv === "production" && !cfg.jwtSecret) {
+    logger.error("JWT_SECRET is missing in production. Auth endpoints will fail until configured.");
+  }
+
+  const onShutdownSignal = (signal: string) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    logger.log(`Received ${signal}: draining connections and shutting down gracefully...`);
+    const forceExit = setTimeout(() => {
+      logger.warn("Graceful shutdown timed out; forcing exit.");
+      process.exit(1);
+    }, 10_000);
+    forceExit.unref?.();
+  };
+  process.once("SIGTERM", () => onShutdownSignal("SIGTERM"));
+  process.once("SIGINT", () => onShutdownSignal("SIGINT"));
 }
 
 bootstrap().catch((err) => {
