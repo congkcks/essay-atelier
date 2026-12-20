@@ -73,6 +73,7 @@ const steps = [
 ];
 
 function GradingPreview() {
+  const [fixed, setFixed] = useState(false);
   const [selected, setSelected] = useState<string>(corrections[0].id);
   const active = corrections.find((item) => item.id === selected) ?? corrections[0];
 
@@ -88,7 +89,47 @@ function GradingPreview() {
         <PenLine className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </div>
       <div className="p-4 sm:p-6">
-        <div className="grid grid-cols-4 gap-2 text-center min-[480px]:grid-cols-[1.5fr_repeat(4,1fr)]">
+        <div className="border-l-2 border-primary/30 pl-4" lang="en">
+          {fixed ? (
+            <p className="font-serif text-lg leading-8 text-success">
+              {corrections.reduce(
+                (text: string, item) => text.replace(item.original, item.correction),
+                demoEssay,
+              )}
+            </p>
+          ) : (
+            <AnnotatedEssay
+              content={demoEssay}
+              spans={demoSpans}
+              selectedId={selected}
+              onSelect={setSelected}
+            />
+          )}
+        </div>
+        <div
+          className="mt-4 rounded-lg border bg-secondary/60 px-4 py-3 text-sm"
+          key={selected}
+          aria-live="polite"
+          data-demo-note=""
+        >
+          <p className="text-xs font-semibold text-primary">{ERROR_CODE_META[active.code].label}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium" lang="en">
+            <del className="text-muted-foreground">{active.original}</del>
+            <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
+            <strong className="text-success">{active.correction}</strong>
+          </p>
+          <p className="mt-1 text-muted-foreground">{active.explanation}</p>
+        </div>
+        <Button
+          variant="outline"
+          className="w-full mt-3"
+          aria-pressed={fixed}
+          onClick={() => setFixed(!fixed)}
+        >
+          {fixed ? "Xem l?i b?n g?c" : "Xem ?o?n ?? s?a"}
+          <ArrowRight />
+        </Button>
+        <div className="mt-5 grid grid-cols-4 demo-scores gap-2 text-center min-[480px]:grid-cols-[1.5fr_repeat(4,1fr)]">
           <div className="col-span-4 flex items-center justify-between rounded-lg bg-primary px-3 py-2 text-primary-foreground min-[480px]:col-span-1 min-[480px]:flex-col">
             <span className="text-xs">Band ước lượng</span>
             <strong className="text-2xl tabular-nums">6.5</strong>
@@ -109,26 +150,6 @@ function GradingPreview() {
               <strong className="tabular-nums">{value}</strong>
             </div>
           ))}
-        </div>
-        <div className="mt-4 border-l-2 border-primary/30 pl-4" lang="en">
-          <AnnotatedEssay
-            content={demoEssay}
-            spans={demoSpans}
-            selectedId={selected}
-            onSelect={setSelected}
-          />
-        </div>
-        <div
-          className="mt-4 rounded-lg border bg-secondary/60 px-4 py-3 text-sm"
-          aria-live="polite"
-        >
-          <p className="text-xs font-semibold text-primary">{ERROR_CODE_META[active.code].label}</p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium" lang="en">
-            <del className="text-muted-foreground">{active.original}</del>
-            <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
-            <strong className="text-success">{active.correction}</strong>
-          </p>
-          <p className="mt-1 text-muted-foreground">{active.explanation}</p>
         </div>
       </div>
     </Card>
@@ -165,17 +186,17 @@ function HomePage() {
   return (
     <>
       <section className="border-b hairline bg-paper/50">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 grid items-center gap-7 py-7 sm:py-16 lg:gap-14 lg:grid-cols-2">
           <div>
             <p className="eyebrow mb-3">IELTS Writing &amp; English Practice</p>
-            <h1 className="font-serif text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
+            <h1 className="font-serif text-[2.45rem] font-semibold leading-[1.1] tracking-tight sm:text-6xl xl:text-7xl">
               Luyện viết thông minh hơn <span className="text-primary">cùng AI.</span>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
               Luyện viết tiếng Anh, nhận điểm IELTS Writing ước lượng theo bốn tiêu chí và hiểu cách
               sửa từng lỗi để bài viết sau tốt hơn.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
               <Button size="lg" asChild>
                 <Link to="/write">
                   Bắt đầu luyện viết <ArrowRight />
@@ -189,7 +210,9 @@ function HomePage() {
               Miễn phí để bắt đầu · Có thể viết thử trước khi tạo tài khoản
             </p>
           </div>
-          <GradingPreview />
+          <div className="min-w-0 sm:rounded-3xl sm:bg-secondary sm:p-5 lg:p-7">
+            <GradingPreview />
+          </div>
         </div>
       </section>
 
@@ -201,13 +224,21 @@ function HomePage() {
           <Feature
             icon={ChartNoAxesColumnIncreasing}
             title="IELTS Writing Task 1"
-            className="lg:col-span-3"
+            className="lg:col-span-4"
             detail="Tóm tắt dữ liệu cho Academic hoặc viết thư đúng ngữ cảnh cho General Training."
             example={
-              <div className="flex flex-wrap gap-2">
-                <span className="site-chip">Chọn số liệu nổi bật</span>
-                <span className="site-chip">Viết overview</span>
-                <span className="site-chip">So sánh xu hướng</span>
+              <div className="flex items-end gap-3 rounded-lg bg-secondary p-4">
+                {[18, 27, 24, 38, 50].map((height, i) => (
+                  <span
+                    key={i}
+                    aria-hidden
+                    className="w-5 rounded-t-sm bg-primary/70"
+                    style={{ height }}
+                  />
+                ))}
+                <p lang="en" className="ml-2 font-serif italic">
+                  Despite a slight dip, the figure rose overall.
+                </p>
               </div>
             }
           >
@@ -218,7 +249,7 @@ function HomePage() {
           <Feature
             icon={PenLine}
             title="IELTS Writing Task 2"
-            className="lg:col-span-3"
+            className="lg:col-span-2"
             detail="Luyện triển khai quan điểm và xem nhận xét về lập luận, mạch lạc, từ vựng và ngữ pháp."
             example={
               <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">
@@ -368,15 +399,27 @@ function HomePage() {
         <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
           Từ bản nháp đến bài viết tốt hơn
         </h2>
-        <ol className="mt-8 grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(({ title, text }, index) => (
-            <li key={title} className="border-t-2 border-primary/35 pt-4">
-              <span className="text-sm font-semibold text-primary">Bước {index + 1}</span>
-              <h3 className="mt-2 text-lg font-semibold">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-8 grid items-center gap-8 lg:grid-cols-2">
+          <img
+            src="/assets/notes-960.webp"
+            srcSet="/assets/notes-480.webp 480w, /assets/notes-960.webp 960w"
+            sizes="(min-width:1024px) 48vw, 100vw"
+            width="960"
+            height="640"
+            loading="lazy"
+            alt="B?n nh?p ti?ng Anh v?i d?n ? v? ghi ch? s?a b?i b?n l?"
+            className="w-full rounded-xl paper-shadow"
+          />
+          <ol className="grid list-none gap-6 sm:grid-cols-2">
+            {steps.map(({ title, text }, index) => (
+              <li key={title} className="border-t-2 border-primary/35 pt-4">
+                <span className="text-sm font-semibold text-primary">Bước {index + 1}</span>
+                <h3 className="mt-2 text-lg font-semibold">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-14 sm:pb-20">
@@ -414,7 +457,9 @@ function Feature({
   className: string;
 }) {
   return (
-    <article className={`flex flex-col rounded-lg border bg-paper p-5 ${className}`}>
+    <article
+      className={`flex flex-col rounded-xl border bg-paper p-6 motion-safe:transition-transform motion-safe:hover:-translate-y-1 ${className}`}
+    >
       <Icon className="size-6 text-primary" aria-hidden />
       <h3 className="mt-3.5 font-serif text-lg font-semibold">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
