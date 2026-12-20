@@ -75,7 +75,7 @@
   --color-mark-soft: var(--mark-soft);
   --color-success: var(--success);
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-serif: "Newsreader", Cambria, ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
