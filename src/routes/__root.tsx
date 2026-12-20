@@ -8,8 +8,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
-import { useEffect } from "react";
-import { Layout, getPageTitle } from "@/components/Layout";
+import { Layout } from "@/components/Layout";
 import { PublicLayout } from "@/components/PublicLayout";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme";
@@ -101,14 +100,6 @@ function RouteLayout() {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const home = path === "/";
   const isPublic = home || path === "/policies" || (path === "/auth" && !user);
-  const title = home
-    ? "Margin | Luyện viết tiếng Anh và IELTS cùng AI"
-    : `${getPageTitle(path)} | Margin`;
-
-  useEffect(() => {
-    document.title = title;
-  }, [title]);
-
   return (
     <>
       <a className="skip-link" href="#main-content">

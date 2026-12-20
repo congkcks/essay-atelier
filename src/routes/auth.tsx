@@ -353,7 +353,7 @@ function AuthPage() {
       <Card className="bg-paper paper-shadow">
         <CardHeader className="text-center">
           <h1 className="font-serif text-3xl font-semibold">
-            {mode === "register" ? "Tạo tài khoản Margin" : "Chào mừng đến với Margin"}
+            {mode === "register" ? "Tạo tài khoản EasyWrite" : "Chào mừng đến với EasyWrite"}
           </h1>
           <CardDescription>Lưu bài đã chấm và theo dõi tiến độ luyện viết của bạn.</CardDescription>
         </CardHeader>

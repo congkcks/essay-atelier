@@ -171,7 +171,7 @@ function Photo({ name, alt }: { name: string; alt: string }) {
 function Showcase() {
   return (
     <Tabs defaultValue="editor" className="gap-6">
-      <TabsList className="mx-auto h-12" aria-label="Xem trước Margin">
+      <TabsList className="mx-auto h-12" aria-label="Xem trước EasyWrite">
         {["Thư viện", "Soạn thảo", "Kết quả"].map((x, i) => (
           <TabsTrigger key={x} value={["library", "editor", "result"][i] ?? "editor"}>
             {x}
@@ -181,7 +181,7 @@ function Showcase() {
       {["library", "editor", "result"].map((mode, i) => (
         <TabsContent key={mode} value={mode} className="sheet preview">
           <div className="flex justify-between border-b pb-4">
-            <b className="font-serif text-xl">Margin</b>
+            <b className="font-serif text-xl">EasyWrite</b>
             <small>Minh họa · IELTS Writing</small>
           </div>
           <div className="split mt-8">
@@ -500,7 +500,7 @@ function Journey() {
 }
 const faq = [
   [
-    "Margin có miễn phí không?",
+    "EasyWrite có miễn phí không?",
     "Bạn có thể xem đề và viết thử miễn phí. Các lượt chấm AI có hạn mức. Kiểm tra số lượt còn lại trong tài khoản trước khi gửi.",
   ],
   [
@@ -535,7 +535,7 @@ function HomePage() {
     <div className="atelier">
       <section className="wrap split hero">
         <div>
-          <small>Margin · IELTS Writing & English Practice</small>
+          <small>EasyWrite · IELTS Writing & English Practice</small>
           <h1>
             Viết tốt hơn.
             <br />
@@ -603,7 +603,7 @@ function HomePage() {
             lý do.
           </p>
           <p className="lead">
-            Margin đánh dấu cụm từ cần xem lại, giải thích bằng tiếng Việt và đặt câu sửa ngay cạnh
+            EasyWrite đánh dấu cụm từ cần xem lại, giải thích bằng tiếng Việt và đặt câu sửa ngay cạnh
             bản gốc. Lần viết sau, bạn biết cần chú ý điều gì.
           </p>
         </div>
@@ -836,13 +836,13 @@ function HomePage() {
       <section className="wash">
         <div className="wrap split">
           <div>
-            <small>Vì sao có Margin</small>
+            <small>Vì sao có EasyWrite</small>
             <h2>Ai cũng cần một người đọc</h2>
             <p className="lead">
-              Khi tự học, không phải ai cũng có thể trả phí để được chữa từng bản nháp. Margin dành
+              Khi tự học, không phải ai cũng có thể trả phí để được chữa từng bản nháp. EasyWrite dành
               cho những lúc bạn cần một lời giải thích để tự viết lại câu văn theo cách của mình.
             </p>
-            <p className="mt-6 font-serif text-xl italic">Margin · Phát triển bởi Hà Công</p>
+            <p className="mt-6 font-serif text-xl italic">Write better. Every day.</p>
           </div>
           <Photo name="friends" alt="Hai bạn học cùng đọc và trao đổi về bản nháp" />
         </div>

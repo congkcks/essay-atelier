@@ -12,7 +12,7 @@ function GuidePage() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
       <div className="border-b hairline pb-5">
         <h1 className="mt-1 font-serif text-3xl font-semibold flex items-center gap-2">
-          Hướng dẫn luyện viết với Margin
+          Hướng dẫn luyện viết với EasyWrite
         </h1>
       </div>
 

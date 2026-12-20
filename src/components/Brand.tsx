@@ -10,19 +10,19 @@ export function Brand({
   return (
     <Link
       to="/"
-      aria-label="Margin · Trang chủ"
+      aria-label="EasyWrite · Trang chủ"
       className="inline-flex min-h-9 shrink-0 items-center gap-2.5 rounded-md"
     >
-      <img src="/margin.svg" alt="" width="32" height="32" className="dark:hidden" />
-      <img src="/margin-dark.svg" alt="" width="32" height="32" className="hidden dark:block" />
+      <img src="/favicon.svg" alt="" width="32" height="32" className="dark:hidden" />
+      <img src="/favicon-dark.svg" alt="" width="32" height="32" className="hidden dark:block" />
       {!compact && (
         <span className="block leading-tight">
           <span className="block font-serif font-semibold tracking-tight text-foreground">
-            {subtitle ? "Margin" : <span className="text-lg">Margin</span>}
+            {subtitle ? "EasyWrite" : <span className="text-lg">EasyWrite</span>}
           </span>
           {subtitle && (
-            <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              Writing Atelier
+            <span className="block text-[10px] tracking-wide text-muted-foreground">
+              Write better. Every day.
             </span>
           )}
         </span>

@@ -7,12 +7,12 @@ function Policies() {
   return (
     <article className="mx-auto max-w-3xl px-4 sm:px-6 space-y-10 py-14 text-sm leading-relaxed text-muted-foreground">
       <h1 className="font-serif text-4xl font-semibold text-foreground">
-        Thông tin sử dụng Margin
+        Thông tin sử dụng EasyWrite
       </h1>
       <section id="bao-mat" className="space-y-3">
         <h2 className="font-serif text-2xl font-semibold text-foreground">Chính sách bảo mật</h2>
         <p>
-          Margin dùng email, tên hiển thị và thông tin phiên để quản lý tài khoản. Bản nháp có thể
+          EasyWrite dùng email, tên hiển thị và thông tin phiên để quản lý tài khoản. Bản nháp có thể
           được lưu trên trình duyệt. Nếu đăng nhập, bạn có thể đồng bộ bản nháp và xem lại các bài
           đã chấm trong lịch sử.
         </p>
@@ -23,7 +23,7 @@ function Policies() {
         <p>
           Bạn có thể xem và thu hồi các phiên đăng nhập trong{" "}
           <Link to="/auth" className="text-primary underline">
-            tài khoản Margin
+            tài khoản EasyWrite
           </Link>
           .
         </p>
@@ -31,7 +31,7 @@ function Policies() {
       <section id="dieu-khoan" className="space-y-3">
         <h2 className="font-serif text-2xl font-semibold text-foreground">Điều khoản sử dụng</h2>
         <p>
-          Margin cung cấp các công cụ luyện viết miễn phí. Một số tính năng AI cần tài khoản và có
+          EasyWrite cung cấp các công cụ luyện viết miễn phí. Một số tính năng AI cần tài khoản và có
           giới hạn lượt sử dụng. Điểm band và nhận xét AI dùng để tham khảo trong quá trình luyện
           tập. Kỳ thi IELTS cấp kết quả chính thức.
         </p>
@@ -55,7 +55,7 @@ function Policies() {
             <a
               className="text-primary underline"
               href={datasetCredits}
-              download="margin-dataset-attribution.md"
+              download="easywrite-dataset-attribution.md"
             >
               Ghi công bộ dữ liệu IELTS Writing
             </a>

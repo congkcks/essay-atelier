@@ -44,7 +44,7 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 flex min-h-16 items-center justify-between gap-2">
           <Brand />
           <nav
-            aria-label="Giới thiệu Margin"
+            aria-label="Giới thiệu EasyWrite"
             className="site-nav hidden items-center gap-6 lg:flex"
           >
             {sectionLinks}
@@ -89,8 +89,9 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
           <div>
             <Brand />
             <p className="mt-3 max-w-56 text-sm leading-relaxed text-muted-foreground">
-              Không gian luyện viết tiếng Anh và IELTS Writing.
+              Luyện viết thông minh. Tiến bộ mỗi ngày.
             </p>
+            <p className="mt-3 text-xs text-muted-foreground">Developed by Hà Công</p>
           </div>
           <nav className="site-footer-links" aria-label="Luyện viết">
             <h2>Luyện viết</h2>
@@ -103,7 +104,7 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
               </Link>
             )}
           </nav>
-          <nav className="site-footer-links" aria-label="Thông tin về Margin">
+          <nav className="site-footer-links" aria-label="Thông tin về EasyWrite">
             <h2>Thông tin</h2>
             <Link to="/tools">Công cụ Writing</Link>
             <Link to="/guide">Hướng dẫn sử dụng</Link>

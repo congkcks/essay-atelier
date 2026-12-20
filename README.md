@@ -1,4 +1,4 @@
-# Essay Atelier (Margin)
+# EasyWrite
 
 Nền tảng luyện viết tiếng Anh học thuật & IELTS Writing tích hợp **ShopAIKey Gemini Native API**, được thiết kế theo nguyên tắc **Local First · Dataset First · Cache First · AI Last** trên kiến trúc **NestJS + React Modular Monolith** (triển khai trên một **Render Free Web Service** duy nhất).
 

@@ -53,7 +53,7 @@ function SupportPage() {
               </>
             ) : (
               <p>
-                Margin chưa công bố kênh tiếp nhận góp ý. Bạn có thể xem các câu hỏi thường gặp và
+                EasyWrite chưa công bố kênh tiếp nhận góp ý. Bạn có thể xem các câu hỏi thường gặp và
                 hướng dẫn luyện viết trên trang này.
               </p>
             )}

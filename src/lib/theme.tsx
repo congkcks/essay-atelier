@@ -16,7 +16,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (favicon) favicon.href = theme === "dark" ? "/margin-dark.svg" : "/margin.svg";
+    if (favicon) favicon.href = theme === "dark" ? "/favicon-dark.svg" : "/favicon.svg";
     try {
       window.localStorage.setItem(THEME_KEY, theme);
     } catch {

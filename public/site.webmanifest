@@ -1,0 +1,7 @@
+{
+ "name":"EasyWrite — Luyện viết tiếng Anh cùng AI",
+ "short_name":"EasyWrite","lang":"vi","start_url":"/","display":"standalone",
+ "description":"Luyện viết thông minh. Tiến bộ mỗi ngày.",
+ "theme_color":"#122749","background_color":"#fcf8ef",
+ "icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"},{"src":"/easywrite-192.png","sizes":"192x192","type":"image/png"},{"src":"/easywrite-512.png","sizes":"512x512","type":"image/png"}]
+}

@@ -15,7 +15,7 @@ export default defineConfig({
       generatedRouteTree: "./src/routeTree.gen.ts",
     }),
     {
-      name: "margin-social-metadata",
+      name: "easywrite-social-metadata",
       apply: "build",
       configResolved(config) {
         const publicUrl = config.env.VITE_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL;
@@ -24,9 +24,9 @@ export default defineConfig({
       transformIndexHtml(html) {
         if (!socialOrigin) return html;
         return {
-          html: html.replace(
-            'content="/margin-social.png"',
-            `content="${socialOrigin}/margin-social.png"`,
+          html: html.replaceAll(
+            'content="/easywrite-social.png"',
+            `content="${socialOrigin}/easywrite-social.png"`,
           ),
           tags: [{ tag: "meta", attrs: { property: "og:url", content: `${socialOrigin}/` } }],
         };

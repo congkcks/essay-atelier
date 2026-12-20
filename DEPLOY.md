@@ -1,6 +1,6 @@
-# Margin — Hướng dẫn Triển khai Production (Docker + Render Free)
+# EasyWrite — Hướng dẫn Triển khai Production (Docker + Render Free)
 
-Tài liệu này hướng dẫn triển khai toàn bộ **Margin (Essay Atelier)** bằng **một Docker image duy nhất** trên **Render Free (Singapore region)**, sử dụng **Supabase làm PostgreSQL Database bên ngoài** và **ShopAIKey Gemini Native API** từ backend.
+Tài liệu này hướng dẫn triển khai toàn bộ **EasyWrite** bằng **một Docker image duy nhất** trên **Render Free (Singapore region)**, sử dụng **Supabase làm PostgreSQL Database bên ngoài** và **ShopAIKey Gemini Native API** từ backend.
 
 ---
 
@@ -73,7 +73,7 @@ Render sẽ tự kéo source code từ GitHub, build trực tiếp `Dockerfile` 
 
 1. Đăng nhập [Render Dashboard](https://dashboard.render.com).
 2. Chọn **New +** → **Blueprint**.
-3. Kết nối repository GitHub của dự án Margin.
+3. Kết nối repository GitHub của dự án EasyWrite.
 4. Render tự động đọc `render.yaml`:
    - **Runtime:** `Docker`
    - **Plan:** `Free`
@@ -163,7 +163,7 @@ openssl rand -base64 48
 3. **Frontend routes & refresh trình duyệt:**
    Mở trực tiếp và nhấn F5 trên `/`, `/dashboard`, `/topics`, `/write`, `/history`, `/auth`, `/guide`, `/tools`, `/settings`.
 4. **Static assets & biểu đồ Task 1:**
-   Kiểm tra `/margin.svg`, `/margin-social.png`, và mở một đề IELTS Task 1 Academic để xác nhận ảnh `.webp` / `.jpeg` tải đúng `Content-Type`.
+   Kiểm tra `/favicon.svg`, `/easywrite-social.png`, và mở một đề IELTS Task 1 Academic để xác nhận ảnh `.webp` / `.jpeg` tải đúng `Content-Type`.
 5. **Authentication & Cookie:**
    Đăng ký / đăng nhập trên HTTPS, xác nhận cookie `margin_token` và `margin_refresh` có đủ `HttpOnly`, `Secure`, `SameSite=Lax`.
 6. **Chấm bài SSE Streaming & Cache:**

@@ -148,7 +148,7 @@ const navIdle = "text-muted-foreground hover:bg-secondary/60 hover:text-foregrou
 export function getPageTitle(path: string) {
   if (path.startsWith("/results/")) return "Kết quả chấm bài";
   if (path === "/policies") return "Thông tin sử dụng";
-  return pages[path as keyof typeof pages] ?? "Margin";
+  return pages[path as keyof typeof pages] ?? "EasyWrite";
 }
 
 export function Layout({ children }: { children: ReactNode }) {
