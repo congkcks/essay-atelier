@@ -190,10 +190,13 @@ function HomePage() {
           <div>
             <p className="eyebrow mb-3">IELTS Writing &amp; English Practice</p>
             <h1 className="font-serif text-[2.45rem] font-semibold leading-[1.1] tracking-tight sm:text-6xl xl:text-7xl">
-              Viết tiếng Anh.<br/><em className="font-normal text-primary">Hiểu từng lỗi.</em>
+              Viết tiếng Anh.
+              <br />
+              <em className="font-normal text-primary">Hiểu từng lỗi.</em>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Luyện IELTS Writing với AI. Xem band ước lượng theo bốn tiêu chí và cách sửa từng câu bằng tiếng Việt.
+              Luyện IELTS Writing với AI. Xem band ước lượng theo bốn tiêu chí và cách sửa từng câu
+              bằng tiếng Việt.
             </p>
             <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
               <Button size="lg" asChild>

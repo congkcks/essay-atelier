@@ -271,6 +271,34 @@ function WritePage() {
     return () => clearInterval(id);
   }, [streamStartAt]);
 
+  const jobKey =
+    user && activePromptId && !isFreeMode
+      ? JSON.stringify(["margin:grading", user.id, activePromptId, fromSubmission ?? ""])
+      : null;
+  const rememberJob = (id: string | null) => {
+    if (!jobKey) return;
+    try {
+      if (id) sessionStorage.setItem(jobKey, id);
+      else sessionStorage.removeItem(jobKey);
+    } catch {
+      /* Storage may be disabled. */
+    }
+  };
+
+  useEffect(() => {
+    if (!jobKey) return;
+    try {
+      const saved = sessionStorage.getItem(jobKey);
+      if (saved) {
+        setActiveJobId(saved);
+        setJobStatusText("Đang kiểm tra lượt chấm trước…");
+      }
+    } catch {
+      /* Continue without reload recovery. */
+    }
+    return () => setActiveJobId(null);
+  }, [jobKey]);
+
   useEffect(() => {
     if (!activeJobId) return;
     let cancelled = false;
@@ -286,6 +314,8 @@ function WritePage() {
 
         const st = res.job.status;
         if (st === "completed") {
+          rememberJob(null);
+          setPreliminaryScores(null);
           setActiveJobId(null);
           setJobStatusText(null);
           setStreamStartAt(null);
@@ -297,6 +327,8 @@ function WritePage() {
           return;
         }
         if (st === "failed" || st === "uncertain" || st === "cancelled") {
+          rememberJob(null);
+          setPreliminaryScores(null);
           setActiveJobId(null);
           setJobStatusText(null);
           setStreamStartAt(null);
@@ -311,7 +343,16 @@ function WritePage() {
         );
         delay = Math.min(2000, Math.round(delay * 1.25));
         timer = setTimeout(poll, delay);
-      } catch {
+      } catch (error) {
+        if (cancelled) return;
+        if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
+          rememberJob(null);
+          setActiveJobId(null);
+          setPreliminaryScores(null);
+          setJobStatusText(null);
+          setSubmitError("Không thể truy cập lượt chấm. Kiểm tra lịch sử trước khi nộp lại.");
+          return;
+        }
         if (!cancelled) {
           timer = setTimeout(poll, 1800);
         }
@@ -323,7 +364,7 @@ function WritePage() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [activeJobId, navigate]);
+  }, [activeJobId, navigate, jobKey]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -546,12 +587,14 @@ function WritePage() {
         : {}),
     };
 
+    let streamCompleted = false;
+    let streamJobId: string | null = null;
     try {
-      let streamCompleted = false;
-      let streamJobId: string | null = null;
       await apiStreamPost("/api/grading/submit-stream", payload, (event, data) => {
+        if (streamCompleted) return;
         if (event === "job" && typeof data["jobId"] === "string") {
           streamJobId = data["jobId"];
+          rememberJob(streamJobId);
         } else if (event === "progress") {
           const label = typeof data["label"] === "string" ? data["label"] : null;
           if (label) setJobStatusText(label);
@@ -572,10 +615,12 @@ function WritePage() {
           setJobStatusText("Điểm Band tạm thời đã sẵn sàng — đang hoàn tất nhận xét chi tiết...");
         } else if (event === "deduplicated" && typeof data["jobId"] === "string") {
           streamCompleted = true;
+          rememberJob(data["jobId"]);
           setActiveJobId(data["jobId"]);
           setJobStatusText("Bài viết này đang được xử lý (đang đồng bộ tiến trình hiện có)...");
         } else if (event === "completed" && data["submission"]) {
           streamCompleted = true;
+          rememberJob(null);
           const sub = data["submission"] as SubmissionRecord;
           setIsDirty(false);
           setStreamStartAt(null);
@@ -602,6 +647,8 @@ function WritePage() {
             params: { submissionId: sub.id },
           });
         } else if (event === "error") {
+          streamJobId = null;
+          rememberJob(null);
           const msg =
             typeof data["message"] === "string"
               ? data["message"]
@@ -625,6 +672,13 @@ function WritePage() {
         throw new Error("Luồng phản hồi kết thúc trước khi nhận được kết quả chấm bài.");
       }
     } catch (err) {
+      if (streamCompleted) return;
+      if (streamJobId) {
+        setActiveJobId(streamJobId);
+        setJobStatusText("Đang kết nối lại với lượt chấm hiện tại…");
+        return;
+      }
+      setPreliminaryScores(null);
       const msg = err instanceof Error ? err.message : "Không thể nộp bài. Vui lòng thử lại.";
       setSubmitError(msg);
       setJobStatusText(null);

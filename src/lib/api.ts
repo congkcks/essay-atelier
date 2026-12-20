@@ -151,12 +151,13 @@ export async function apiStreamPost(
       } else if (line.startsWith("data:")) {
         const rawJson = line.slice(5).trim();
         if (!rawJson) continue;
+        let parsed: Record<string, unknown>;
         try {
-          const parsed = JSON.parse(rawJson) as Record<string, unknown>;
-          onEvent(currentEvent, parsed);
+          parsed = JSON.parse(rawJson) as Record<string, unknown>;
         } catch {
-          // Ignore malformed keepalive chunk
+          continue;
         }
+        onEvent(currentEvent, parsed);
       }
     }
   }
