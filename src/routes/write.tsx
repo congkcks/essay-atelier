@@ -914,7 +914,7 @@ function WritePage() {
         onChange={(e) => handleTextChange(e.target.value)}
         placeholder="Bắt đầu viết bài tiếng Anh tại đây…"
         spellCheck={false}
-        className="min-h-[280px] w-full flex-1 resize-y bg-transparent font-serif text-[17px] editor-lines text-foreground placeholder:text-muted-foreground/60 sm:min-h-[420px]"
+        className="min-h-[320px] scroll-mt-20 focus-visible:outline-primary focus-visible:outline-offset-4 w-full flex-1 resize-y bg-transparent font-serif text-[17px] editor-lines text-foreground placeholder:text-muted-foreground/60 sm:min-h-[420px]"
       />
 
       {submitError && (

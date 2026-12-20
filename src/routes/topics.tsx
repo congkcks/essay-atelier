@@ -372,7 +372,7 @@ function TopicsPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="pl-9 bg-background"
+              className="pl-9 bg-background h-11 text-base sm:h-10 sm:text-sm"
             />
           </div>
 

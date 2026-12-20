@@ -68,7 +68,7 @@ const steps = [
   { title: "Nhận phản hồi AI", text: "Xem band ước lượng và nhận xét theo từng tiêu chí." },
   {
     title: "Sửa và thử lại",
-    text: "Chọn đoạn được đánh dấu, đọc giải thích rồi áp dụng vào lần viết tiếp theo.",
+    text: "Sửa đoạn được đánh dấu rồi xem tiến bộ trong lịch sử bài viết.",
   },
 ];
 
@@ -126,7 +126,7 @@ function GradingPreview() {
           aria-pressed={fixed}
           onClick={() => setFixed(!fixed)}
         >
-          {fixed ? "Xem l?i b?n g?c" : "Xem ?o?n ?? s?a"}
+          {fixed ? "Xem lại bản gốc" : "Xem đoạn đã sửa"}
           <ArrowRight />
         </Button>
         <div className="mt-5 grid grid-cols-4 demo-scores gap-2 text-center min-[480px]:grid-cols-[1.5fr_repeat(4,1fr)]">
@@ -190,11 +190,10 @@ function HomePage() {
           <div>
             <p className="eyebrow mb-3">IELTS Writing &amp; English Practice</p>
             <h1 className="font-serif text-[2.45rem] font-semibold leading-[1.1] tracking-tight sm:text-6xl xl:text-7xl">
-              Luyện viết thông minh hơn <span className="text-primary">cùng AI.</span>
+              Viết tiếng Anh.<br/><em className="font-normal text-primary">Hiểu từng lỗi.</em>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Luyện viết tiếng Anh, nhận điểm IELTS Writing ước lượng theo bốn tiêu chí và hiểu cách
-              sửa từng lỗi để bài viết sau tốt hơn.
+              Luyện IELTS Writing với AI. Xem band ước lượng theo bốn tiêu chí và cách sửa từng câu bằng tiếng Việt.
             </p>
             <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
               <Button size="lg" asChild>
@@ -207,7 +206,7 @@ function HomePage() {
               </Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
-              Miễn phí để bắt đầu · Có thể viết thử trước khi tạo tài khoản
+              Viết thử miễn phí ngay khi chưa có tài khoản.
             </p>
           </div>
           <div className="min-w-0 sm:rounded-3xl sm:bg-secondary sm:p-5 lg:p-7">
@@ -407,7 +406,7 @@ function HomePage() {
             width="960"
             height="640"
             loading="lazy"
-            alt="B?n nh?p ti?ng Anh v?i d?n ? v? ghi ch? s?a b?i b?n l?"
+            alt="Bản nháp tiếng Anh với dàn ý và ghi chú sửa bài bên lề"
             className="w-full rounded-xl paper-shadow"
           />
           <ol className="grid list-none gap-6 sm:grid-cols-2">
