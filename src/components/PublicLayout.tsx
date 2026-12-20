@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 const sections = [
   { id: "tinh-nang", name: "Tính năng" },
   { id: "thu-vien", name: "Thư viện đề" },
+  { id: "cong-cu", name: "Công cụ" },
   { id: "cach-hoat-dong", name: "Cách hoạt động" },
 ];
 
@@ -104,6 +105,8 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
           </nav>
           <nav className="site-footer-links" aria-label="Thông tin về Margin">
             <h2>Thông tin</h2>
+            <Link to="/tools">Công cụ Writing</Link>
+            <Link to="/guide">Hướng dẫn sử dụng</Link>
             <Link to="/support">Liên hệ và hỗ trợ</Link>
             <Link to="/policies" hash="bao-mat">
               Chính sách bảo mật

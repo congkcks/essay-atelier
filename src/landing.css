@@ -1,0 +1,223 @@
+.atelier {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.atelier section {
+  scroll-margin-top: 76px;
+}
+.atelier .wrap {
+  width: min(1160px, 92%);
+  margin: auto;
+  padding-block: clamp(52px, 6vw, 94px);
+}
+.atelier .split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+}
+.atelier .hero {
+  min-height: min(86svh, 880px);
+}
+.atelier :is(h1, .wrap h2:not(.text-base), .wrap > h2) {
+  font-family: var(--font-serif);
+  font-size: clamp(2.15rem, 4vw, 3.65rem);
+  line-height: 1.11;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  margin: 18px 0 26px;
+  text-wrap: balance;
+}
+.atelier .wrap.hero h1 {
+  font-size: clamp(3rem, 6.6vw, 6rem);
+}
+.atelier em {
+  font-weight: 400;
+}
+.atelier .lead {
+  font-size: clamp(1rem, 1.32vw, 1.18rem);
+  color: var(--muted-foreground);
+  margin-top: 1em;
+  max-width: 52ch;
+}
+.atelier small {
+  font-size: 0.77rem;
+  letter-spacing: 0.065em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.atelier .photo {
+  display: block;
+  width: 100%;
+  border-radius: 1.1rem;
+}
+.atelier .sheet {
+  background: var(--paper);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: clamp(18px, 2.3vw, 36px);
+  box-shadow: var(--shadow-paper);
+}
+.atelier .floating {
+  position: relative;
+  width: 91%;
+  margin: -14% auto 0;
+}
+.atelier .quote {
+  font: 400 clamp(1.3rem, 2vw, 1.76rem)/1.4 var(--font-serif);
+  margin: 18px 0;
+}
+.atelier .wash {
+  background: var(--secondary);
+}
+.atelier .ink {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.atelier .more {
+  display: inline-block;
+  margin-top: 26px;
+  border-bottom: 1px solid;
+  font-weight: 600;
+  padding-block: 5px;
+}
+.atelier .preview {
+  min-height: 385px;
+  padding: clamp(22px, 4vw, 56px);
+}
+.atelier td,
+.atelier th {
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.atelier tr > :first-child {
+  text-align: left;
+}
+.atelier .criterion,
+.atelier summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  gap: 12px;
+  padding: 17px 6px;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  font-weight: 500;
+}
+.atelier .criterion[aria-pressed="true"] {
+  background: var(--secondary);
+  padding-inline: 16px;
+  font-weight: 700;
+}
+.atelier summary::after {
+  content: "+";
+  font-size: 1.5rem;
+}
+.atelier details[open] summary::after {
+  content: "−";
+}
+.atelier .devices {
+  position: relative;
+  padding: 0 8% 8% 0;
+}
+.atelier .devices img {
+  border: 7px solid var(--primary);
+  border-radius: 15px;
+  box-shadow: var(--shadow-paper);
+}
+.atelier .devices img + img {
+  position: absolute;
+  width: 24%;
+  bottom: 0;
+  right: 0;
+  border-width: 4px;
+}
+.atelier .journey,
+.atelier .items-start {
+  align-items: start;
+}
+@media (min-width: 1024px) and (min-height: 640px) {
+  .atelier .pin {
+    position: sticky;
+    top: 20vh;
+  }
+}
+@media (max-width: 900px) {
+  .atelier .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atelier .wrap {
+    max-width: 660px;
+  }
+  .atelier .hero {
+    min-height: 0;
+  }
+  .atelier .wrap.hero h1 {
+    font-size: clamp(3.2rem, 11vw, 5rem);
+  }
+  .atelier table {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 480px) {
+  .atelier .hero .flex-wrap a {
+    width: 100%;
+  }
+  .atelier .floating {
+    width: 96%;
+    margin-top: -28px;
+  }
+  .atelier .hero {
+    padding-top: 34px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes paper-in {
+    from {
+      opacity: 0.3;
+      transform: translateY(12px);
+    }
+  }
+  .atelier :is(.hero h1, .floating, .preview, .quote, .quote span) {
+    animation: paper-in 0.45s ease-out;
+  }
+  .atelier .hero .floating {
+    animation-delay: 0.18s;
+    animation-fill-mode: backwards;
+  }
+  .atelier a.sheet {
+    transition: transform 0.25s;
+  }
+  .atelier a.sheet:hover {
+    transform: translateY(-4px);
+  }
+  @supports (animation-timeline: view()) {
+    .atelier :is(.photo, .devices, .journey li, #sua-loi [lang="en"] button) {
+      animation: paper-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .atelier #sua-loi [lang="en"] button {
+      animation-range: entry 0% cover 24%;
+    }
+    .atelier #sua-loi [lang="en"] button:nth-of-type(2) {
+      animation-range: entry 0% cover 34%;
+    }
+    @keyframes draw-trend {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    .atelier .trend {
+      stroke-dasharray: 1;
+      animation: draw-trend linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
