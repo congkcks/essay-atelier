@@ -80,3 +80,5 @@ AGENTS.md
 render.yaml
 Dockerfile
 .dockerignore
+
+client_secret_*.json

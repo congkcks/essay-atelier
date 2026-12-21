@@ -1,7 +1,7 @@
 // @vitest-environment node
 import "reflect-metadata";
 import crypto from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ValidationPipe } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import cookieParser from "cookie-parser";
@@ -252,6 +252,7 @@ function createInMemoryAuthDb() {
         }
 
         return {
+          onConflictDoNothing: async () => {},
           returning: async (proj?: Record<string, unknown>) => {
             if (!proj) return [row];
             const out: Record<string, unknown> = {};
@@ -328,13 +329,43 @@ describe("NestJS JWT + Refresh Token + Session Revocation & Cache Reuse", () => 
     return { app, mem, cacheService: moduleRef.get(CacheService) };
   }
 
-  it("exposes nestjs_jwt_refresh config without Supabase Auth or OAuth", async () => {
+  it("checks Google state and issues a local session for a verified profile", async () => {
+    const { app } = await createAuthApp();
+    try {
+      vi.stubEnv("GOOGLE_CLIENT_ID", "test");
+      vi.stubEnv("GOOGLE_CLIENT_SECRET", "test-secret");
+      vi.stubEnv("GOOGLE_REDIRECT_URI", "http://localhost:5173/api/auth/google/callback");
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(Response.json({access_token:"token"}))
+        .mockResolvedValueOnce(Response.json({sub:"abc",email:"user@example.com",email_verified:true}));
+      vi.stubGlobal("fetch", fetchMock);
+      const server = request(app.getHttpServer());
+      const start = await server.get("/api/auth/google").expect(302);
+      const url = new URL(start.headers.location);
+      expect(url.hostname).toBe("accounts.google.com");
+      expect(url.searchParams.has("client_secret")).toBe(false);
+      const cookie = start.headers["set-cookie"][0].split(";")[0];
+      const callback = (state: string) => server.get("/api/auth/google/callback")
+        .set("Cookie", cookie).query({state,code:"test"});
+      await callback("wrong").expect(302).expect("Location", "/auth?googleError=1");
+      expect(fetchMock).not.toHaveBeenCalled();
+      const done = await callback(url.searchParams.get("state")!).expect(302).expect("Location", "/dashboard");
+      expect(extractCookieValue(done.headers["set-cookie"], "margin_refresh")).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      await app.close();
+    }
+  });
+
+  it("exposes NestJS authentication configuration", async () => {
     const { app } = await createAuthApp();
     try {
       const res = await request(app.getHttpServer()).get("/api/auth/config").expect(200);
       expect(res.body).toEqual({
         authMode: "nestjs_jwt_refresh",
         databaseConfigured: true,
+        googleEnabled: expect.any(Boolean),
       });
     } finally {
       await app.close();

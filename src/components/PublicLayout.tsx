@@ -109,10 +109,10 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
             <Link to="/tools">Công cụ Writing</Link>
             <Link to="/guide">Hướng dẫn sử dụng</Link>
             <Link to="/support">Liên hệ và hỗ trợ</Link>
-            <Link to="/policies" hash="bao-mat">
+            <Link to="/privacy">
               Chính sách bảo mật
             </Link>
-            <Link to="/policies" hash="dieu-khoan">
+            <Link to="/terms">
               Điều khoản sử dụng
             </Link>
             <Link to="/policies" hash="nguon-de">

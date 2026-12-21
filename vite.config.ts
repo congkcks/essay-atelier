@@ -45,6 +45,7 @@ export default defineConfig({
     include: ["recharts", "@radix-ui/react-tabs", "react-resizable-panels", "lucide-react"],
   },
   server: {
+    fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/client_secret_*.json"] },
     port: 5173,
     proxy: {
       "/api": {

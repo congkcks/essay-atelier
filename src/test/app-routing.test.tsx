@@ -23,6 +23,8 @@ describe("App routing", () => {
       "/guide",
       "/support",
       "/policies",
+      "/privacy",
+      "/terms",
       "/auth",
       "/admin",
       "/ai-test",

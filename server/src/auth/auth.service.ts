@@ -171,9 +171,7 @@ export class AuthService {
     userAgent?: string,
   ) {
     if (!this.dbService.isConfigured) {
-      throw new ServiceUnavailableException(
-        "Chưa cấu hình DATABASE_URL để đăng ký tài khoản.",
-      );
+      throw new ServiceUnavailableException("Chưa cấu hình DATABASE_URL để đăng ký tài khoản.");
     }
 
     const email = input.email.trim().toLowerCase();
@@ -234,11 +232,29 @@ export class AuthService {
     };
   }
 
+  async loginGoogle(profile: { sub: string; email: string; name?: string }, userAgent?: string) {
+    const email = profile.email.trim().toLowerCase();
+    // Tagged non-password credential. Never merge local and federated accounts by email.
+    const credential = "google$" + sha256Hex(profile.sub);
+    const db = this.dbService.db;
+    await db
+      .insert(users)
+      .values({
+        email,
+        passwordHash: credential,
+        displayName: profile.name?.trim().slice(0, 100) || email.split("@")[0],
+        dailyAiQuota: loadConfig().defaultDailyAiQuota,
+        role: "user",
+      })
+      .onConflictDoNothing({ target: users.email });
+    const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (!user?.isActive || user.passwordHash !== credential) throw new UnauthorizedException();
+    return this.createSessionForUser(this.toSafeDto(user), userAgent);
+  }
+
   async login(emailRaw: string, password: string, userAgent?: string) {
     if (!this.dbService.isConfigured) {
-      throw new ServiceUnavailableException(
-        "Chưa cấu hình DATABASE_URL để đăng nhập.",
-      );
+      throw new ServiceUnavailableException("Chưa cấu hình DATABASE_URL để đăng nhập.");
     }
 
     const email = emailRaw.trim().toLowerCase();

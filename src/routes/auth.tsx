@@ -40,7 +40,10 @@ function AuthPage() {
 
   const { data: authConfig } = useQuery({
     queryKey: ["auth", "config"],
-    queryFn: () => apiFetch<{ authMode: string; databaseConfigured: boolean }>("/api/auth/config"),
+    queryFn: () =>
+      apiFetch<{ authMode: string; databaseConfigured: boolean; googleEnabled: boolean }>(
+        "/api/auth/config",
+      ),
     staleTime: 300_000,
   });
 
@@ -358,6 +361,17 @@ function AuthPage() {
           <CardDescription>Lưu bài đã chấm và theo dõi tiến độ luyện viết của bạn.</CardDescription>
         </CardHeader>
         <CardContent>
+          {new URLSearchParams(window.location.search).has("googleError") && (
+            <p role="alert" className="mb-4 text-sm text-destructive">
+              Chưa đăng nhập được bằng Google. Nếu email đã đăng ký bằng mật khẩu, hãy dùng mật khẩu
+              đó. Bạn cũng có thể thử lại với tài khoản Google khác.
+            </p>
+          )}
+          {authConfig?.googleEnabled && (
+            <Button asChild variant="outline" className="mb-4 w-full">
+              <a href="/api/auth/google">Tiếp tục với Google</a>
+            </Button>
+          )}
           <Tabs
             value={mode ?? "login"}
             onValueChange={(value) => {

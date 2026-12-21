@@ -21,9 +21,11 @@ import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as PoliciesRouteImport } from './routes/policies'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ScoreCalculatorRouteImport } from './routes/score-calculator'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TopicsRouteImport } from './routes/topics'
 import { Route as WriteRouteImport } from './routes/write'
@@ -89,6 +91,11 @@ const PracticeRoute = PracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScoreCalculatorRoute = ScoreCalculatorRouteImport.update({
   id: '/score-calculator',
   path: '/score-calculator',
@@ -102,6 +109,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToolsRoute = ToolsRouteImport.update({
@@ -138,9 +150,11 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/policies': typeof PoliciesRoute
   '/practice': typeof PracticeRoute
+  '/privacy': typeof PrivacyRoute
   '/score-calculator': typeof ScoreCalculatorRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/topics': typeof TopicsRoute
   '/write': typeof WriteRoute
@@ -159,9 +173,11 @@ export interface FileRoutesByTo {
   '/history': typeof HistoryRoute
   '/policies': typeof PoliciesRoute
   '/practice': typeof PracticeRoute
+  '/privacy': typeof PrivacyRoute
   '/score-calculator': typeof ScoreCalculatorRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/topics': typeof TopicsRoute
   '/write': typeof WriteRoute
@@ -181,9 +197,11 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/policies': typeof PoliciesRoute
   '/practice': typeof PracticeRoute
+  '/privacy': typeof PrivacyRoute
   '/score-calculator': typeof ScoreCalculatorRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/topics': typeof TopicsRoute
   '/write': typeof WriteRoute
@@ -204,9 +222,11 @@ export interface FileRouteTypes {
     | '/history'
     | '/policies'
     | '/practice'
+    | '/privacy'
     | '/score-calculator'
     | '/settings'
     | '/support'
+    | '/terms'
     | '/tools'
     | '/topics'
     | '/write'
@@ -225,9 +245,11 @@ export interface FileRouteTypes {
     | '/history'
     | '/policies'
     | '/practice'
+    | '/privacy'
     | '/score-calculator'
     | '/settings'
     | '/support'
+    | '/terms'
     | '/tools'
     | '/topics'
     | '/write'
@@ -246,9 +268,11 @@ export interface FileRouteTypes {
     | '/history'
     | '/policies'
     | '/practice'
+    | '/privacy'
     | '/score-calculator'
     | '/settings'
     | '/support'
+    | '/terms'
     | '/tools'
     | '/topics'
     | '/write'
@@ -268,9 +292,11 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   PoliciesRoute: typeof PoliciesRoute
   PracticeRoute: typeof PracticeRoute
+  PrivacyRoute: typeof PrivacyRoute
   ScoreCalculatorRoute: typeof ScoreCalculatorRoute
   SettingsRoute: typeof SettingsRoute
   SupportRoute: typeof SupportRoute
+  TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   TopicsRoute: typeof TopicsRoute
   WriteRoute: typeof WriteRoute
@@ -363,6 +389,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/score-calculator': {
       id: '/score-calculator'
       path: '/score-calculator'
@@ -382,6 +415,13 @@ declare module '@tanstack/react-router' {
       path: '/support'
       fullPath: '/support'
       preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tools': {
@@ -428,9 +468,11 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   PoliciesRoute: PoliciesRoute,
   PracticeRoute: PracticeRoute,
+  PrivacyRoute: PrivacyRoute,
   ScoreCalculatorRoute: ScoreCalculatorRoute,
   SettingsRoute: SettingsRoute,
   SupportRoute: SupportRoute,
+  TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   TopicsRoute: TopicsRoute,
   WriteRoute: WriteRoute,

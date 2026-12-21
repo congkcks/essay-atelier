@@ -99,7 +99,8 @@ function RouteLayout() {
   const { user } = useAuth();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const home = path === "/";
-  const isPublic = home || path === "/policies" || (path === "/auth" && !user);
+  const isPublic =
+    home || ["/policies", "/privacy", "/terms"].includes(path) || (path === "/auth" && !user);
   return (
     <>
       <a className="skip-link" href="#main-content">

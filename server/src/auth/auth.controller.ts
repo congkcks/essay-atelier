@@ -16,6 +16,7 @@ import { loadConfig } from "../config/env";
 import { DatabaseService } from "../db/database.service";
 import { JwtAuthGuard, OptionalAuthGuard, type AuthenticatedRequest } from "./auth.guard";
 import { AuthService } from "./auth.service";
+import { googleConfig, startGoogle, finishGoogle } from "./google";
 
 class RegisterDto {
   @IsEmail()
@@ -100,7 +101,28 @@ export class AuthController {
     return {
       authMode: "nestjs_jwt_refresh",
       databaseConfigured: this.dbService.isConfigured,
+      googleEnabled: this.dbService.isConfigured && !!googleConfig(),
     };
+  }
+
+  @Get("google")
+  google(@Res() res: Response) {
+    const config = googleConfig();
+    if (!config || !this.dbService.isConfigured) return res.redirect("/auth?googleError=1");
+    return startGoogle(config, res);
+  }
+
+  @Get("google/callback")
+  async googleCallback(@Req() req: Request, @Res() res: Response) {
+    res.set("Cache-Control", "no-store");
+    try {
+      const profile = await finishGoogle(req, res);
+      const tokens = await this.authService.loginGoogle(profile, req.get("user-agent"));
+      this.setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
+      return res.redirect("/dashboard");
+    } catch {
+      return res.redirect("/auth?googleError=1");
+    }
   }
 
   @Post("register")
