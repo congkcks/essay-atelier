@@ -1,4 +1,5 @@
-﻿import { useState, type ReactNode } from "react";
+﻿import { useCommit } from "@/lib/auth-trace";
+import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
@@ -152,6 +153,7 @@ export function getPageTitle(path: string) {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
+  useCommit("layout");
   const { user, logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);

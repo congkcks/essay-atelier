@@ -1,4 +1,4 @@
-import { timed } from "../performance";
+import { timed, syncStep, failedRedirect } from "../performance";
 import {
   Body,
   Controller,
@@ -108,8 +108,9 @@ export class AuthController {
 
   @Get("google")
   google(@Res() res: Response) {
-    const config = googleConfig();
+    const config = syncStep("oauth_config", googleConfig);
     if (!config || !this.dbService.isConfigured || !loadConfig().jwtSecret) {
+      failedRedirect();
       return res.redirect("/auth?googleError=1");
     }
     return startGoogle(config, res);
@@ -121,9 +122,12 @@ export class AuthController {
     try {
       const profile = await finishGoogle(req, res);
       const tokens = await this.authService.loginGoogle(profile, req.get("user-agent"));
-      this.setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
+      syncStep("auth_cookies", () =>
+        this.setAuthCookies(res, tokens.accessToken, tokens.refreshToken),
+      );
       return res.redirect("/dashboard");
     } catch {
+      failedRedirect();
       return res.redirect("/auth?googleError=1");
     }
   }

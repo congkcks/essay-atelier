@@ -1,4 +1,4 @@
-import { timed } from "../performance";
+import { timed, syncStep, step } from "../performance";
 import crypto from "node:crypto";
 import {
   BadRequestException,
@@ -85,8 +85,9 @@ export class AuthService {
         `);
       }
       this.sessionsTableVerified = true;
-    } catch (err) {
-      this.logger.warn(`Failed to verify sessions table: ${String(err)}`);
+    } catch {
+      step("sessions_check_failed", performance.now(), false);
+      this.logger.warn("Failed to verify sessions table");
     }
   }
 
@@ -138,24 +139,26 @@ export class AuthService {
     user: AuthUserPayload,
     userAgent?: string,
   ): Promise<AuthTokenPair> {
-    await this.ensureSessionsTable();
+    await timed("sessions_ready", () => this.ensureSessionsTable());
     const cfg = loadConfig();
     const rawRefreshToken = crypto.randomBytes(48).toString("hex");
     const refreshTokenHash = sha256Hex(rawRefreshToken);
     const expiresAt = new Date(Date.now() + cfg.jwtRefreshTtlDays * 24 * 60 * 60 * 1000);
 
-    const [created] = await this.dbService.db
-      .insert(sessions)
-      .values({
-        userId: user.id,
-        refreshTokenHash,
-        userAgent: userAgent ? userAgent.slice(0, 220) : null,
-        expiresAt,
-      })
-      .returning({ id: sessions.id });
+    const [created] = await timed("session_insert", () =>
+      this.dbService.db
+        .insert(sessions)
+        .values({
+          userId: user.id,
+          refreshTokenHash,
+          userAgent: userAgent ? userAgent.slice(0, 220) : null,
+          expiresAt,
+        })
+        .returning({ id: sessions.id }),
+    );
 
     return {
-      accessToken: this.signToken(user),
+      accessToken: syncStep("jwt_sign", () => this.signToken(user)),
       refreshToken: rawRefreshToken,
       sessionId: created?.id ?? "",
     };
@@ -259,7 +262,9 @@ export class AuthService {
       );
       user = inserted ?? (await lookup())[0];
     }
-    if (!user?.isActive || user.passwordHash !== credential) throw new UnauthorizedException();
+    syncStep("subject_verify", () => {
+      if (!user?.isActive || user.passwordHash !== credential) throw new UnauthorizedException();
+    });
     return timed("db_session", () => this.createSessionForUser(this.toSafeDto(user), userAgent));
   }
 
@@ -307,11 +312,9 @@ export class AuthService {
     await this.ensureSessionsTable();
     const hash = sha256Hex(rawRefreshToken);
 
-    const [sessionRow] = await this.dbService.db
-      .select()
-      .from(sessions)
-      .where(eq(sessions.refreshTokenHash, hash))
-      .limit(1);
+    const [sessionRow] = await timed("refresh_lookup", () =>
+      this.dbService.db.select().from(sessions).where(eq(sessions.refreshTokenHash, hash)).limit(1),
+    );
 
     if (!sessionRow) {
       throw new UnauthorizedException("Phiên đăng nhập không tồn tại hoặc đã hết hạn.");
@@ -331,11 +334,9 @@ export class AuthService {
       throw new UnauthorizedException("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
     }
 
-    const [userRow] = await this.dbService.db
-      .select()
-      .from(users)
-      .where(eq(users.id, sessionRow.userId))
-      .limit(1);
+    const [userRow] = await timed("refresh_user", () =>
+      this.dbService.db.select().from(users).where(eq(users.id, sessionRow.userId)).limit(1),
+    );
 
     if (!userRow || !userRow.isActive) {
       throw new UnauthorizedException("Tài khoản không còn hoạt động.");
@@ -347,15 +348,17 @@ export class AuthService {
     const nextHash = sha256Hex(nextRefreshToken);
     const nextExpiry = new Date(Date.now() + cfg.jwtRefreshTtlDays * 24 * 60 * 60 * 1000);
 
-    await this.dbService.db
-      .update(sessions)
-      .set({
-        refreshTokenHash: nextHash,
-        userAgent: userAgent ? userAgent.slice(0, 220) : sessionRow.userAgent,
-        expiresAt: nextExpiry,
-        lastUsedAt: new Date(),
-      })
-      .where(eq(sessions.id, sessionRow.id));
+    await timed("refresh_rotate", () =>
+      this.dbService.db
+        .update(sessions)
+        .set({
+          refreshTokenHash: nextHash,
+          userAgent: userAgent ? userAgent.slice(0, 220) : sessionRow.userAgent,
+          expiresAt: nextExpiry,
+          lastUsedAt: new Date(),
+        })
+        .where(eq(sessions.id, sessionRow.id)),
+    );
 
     const payload: AuthUserPayload = {
       id: userRow.id,

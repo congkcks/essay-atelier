@@ -1,3 +1,4 @@
+import { step } from "../performance";
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres, { type Sql } from "postgres";
@@ -29,6 +30,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit() {
+    const start = performance.now();
     const cfg = loadConfig();
     if (!cfg.databaseUrl) {
       this.logger.warn(
@@ -53,6 +55,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     });
 
     this._db = drizzle(this.client, { schema });
+    step("pool_init", start);
     this.logger.log(`PostgreSQL pool initialized (max=${cfg.dbPoolMax}, ssl=${useSsl})`);
   }
 

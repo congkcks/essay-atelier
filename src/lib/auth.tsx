@@ -1,4 +1,5 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { mark, useCommit } from "@/lib/auth-trace";
+import { useEffect, createContext, useContext, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, loadSessionProfile, type UserProfile } from "./api";
 
@@ -14,11 +15,14 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  useCommit("provider");
+  useEffect(() => () => mark("provider.unmount"), []);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["auth", "me"],
     queryFn: async () => {
       try {
+        mark("provider.check");
         return await loadSessionProfile();
       } catch {
         return { user: null };
@@ -28,6 +32,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     retry: false,
   });
 
+  useEffect(() => {
+    if (!isLoading) mark(data?.user ? "provider.user" : "provider.anonymous", 0);
+  }, [data, isLoading]);
   const clearClientSession = async () => {
     await queryClient.cancelQueries({ queryKey: ["auth", "me"] });
     queryClient.setQueryData(["auth", "me"], { user: null });

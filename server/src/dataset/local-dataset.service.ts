@@ -1,3 +1,4 @@
+import { timed } from "../performance";
 import fs from "node:fs";
 import path from "node:path";
 import { Injectable, Logger, NotFoundException, type OnModuleInit } from "@nestjs/common";
@@ -313,7 +314,7 @@ export class LocalDatasetService implements OnModuleInit, ITopicRepository {
   async onModuleInit(): Promise<void> {
     const start = performance.now(),
       heap = process.memoryUsage().heapUsed;
-    await this.ensureIndexLoaded();
+    await timed("dataset_init", () => this.ensureIndexLoaded());
     this.logger.log(
       JSON.stringify({
         event: "dataset_perf",

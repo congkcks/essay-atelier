@@ -1,3 +1,4 @@
+import { useCommit } from "@/lib/auth-trace";
 import { promptHeading } from "@/lib/prompt-display";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function DashboardPage() {
+  useCommit("dashboard");
   const { user, isLoading: authLoading } = useAuth();
 
   const {

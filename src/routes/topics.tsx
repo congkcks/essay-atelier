@@ -1,3 +1,4 @@
+import { useCommit } from "@/lib/auth-trace";
 import { IconTooltip } from "@/components/IconButton";
 import { promptHeading } from "@/lib/prompt-display";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -28,7 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiFetch, type WritingPromptItem } from "@/lib/api";
+import { ApiError, apiFetch, type WritingPromptItem } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatBand } from "@/lib/scoring";
 
@@ -72,6 +73,7 @@ function saveLocalBookmarks(ids: string[]) {
 }
 
 function TopicsPage() {
+  useCommit("topics");
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -173,6 +175,9 @@ function TopicsPage() {
   const { data: progress, isLoading: progressLoading } = useQuery({
     queryKey: ["topics", "progress", user?.id, ids],
     enabled: Boolean(user && ids && !personalized),
+    // apiFetch already tried session refresh. Retrying a final 401 repeats the same refresh.
+    retry: (failures, error) =>
+      !(error instanceof ApiError && error.status === 401) && failures < 3,
     queryFn: () =>
       apiFetch<Pick<WritingPromptItem, "id" | "userProgress" | "isBookmarked">[]>(
         "/api/topics/progress?ids=" + encodeURIComponent(ids!),

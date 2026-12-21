@@ -1,3 +1,4 @@
+import { timed } from "../performance";
 import {
   CanActivate,
   ExecutionContext,
@@ -35,7 +36,7 @@ export class JwtAuthGuard implements CanActivate {
     if (!token) {
       throw new UnauthorizedException("Vui lòng đăng nhập để tiếp tục.");
     }
-    const payload = await this.authService.verifyToken(token);
+    const payload = await timed("jwt_verify", () => this.authService.verifyToken(token));
     if (!payload) {
       throw new UnauthorizedException("Phiên đăng nhập đã hết hạn hoặc không hợp lệ.");
     }
@@ -52,7 +53,7 @@ export class OptionalAuthGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = extractToken(req);
     if (token) {
-      const payload = await this.authService.verifyToken(token);
+      const payload = await timed("jwt_verify", () => this.authService.verifyToken(token));
       if (payload) req.user = payload;
     }
     return true;

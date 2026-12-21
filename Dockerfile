@@ -78,4 +78,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "const p=process.env.PORT||10000;fetch('http://127.0.0.1:'+p+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 # Exec form ensures Node.js runs as PID 1 and receives SIGTERM directly for graceful shutdown
-CMD ["node", "dist/server/main.js"]
+CMD ["sh", "-c", "export CONTAINER_START_MS=$(date +%s%3N) && exec node dist/server/main.js"]

@@ -1,3 +1,4 @@
+import { mark, tracedFetch } from "./auth-trace";
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -34,7 +35,7 @@ async function tryRefreshSession(): Promise<boolean> {
     );
   refreshInFlight = (async () => {
     try {
-      const res = await fetch("/api/auth/refresh", {
+      const res = await tracedFetch("/api/auth/refresh", {
         method: "POST",
         credentials: "include",
         headers: { "content-type": "application/json" },
@@ -50,7 +51,7 @@ async function tryRefreshSession(): Promise<boolean> {
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit, _retried = false): Promise<T> {
-  const res = await fetch(path, {
+  const res = await tracedFetch(path, {
     credentials: "include",
     ...init,
     headers: {
@@ -67,6 +68,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit, _retried = f
     !path.startsWith("/api/auth/refresh") &&
     !path.startsWith("/api/auth/me")
   ) {
+    mark("interceptor.refresh");
     const refreshed = await tryRefreshSession();
     if (refreshed) {
       return apiFetch<T>(path, init, true);

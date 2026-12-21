@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { traceRequest } from "./performance";
+import { traceRequest, step, middlewareDone } from "./performance";
 import fs from "node:fs";
 import path from "node:path";
 import { Logger, ValidationPipe } from "@nestjs/common";
@@ -107,6 +107,8 @@ function createCsrfOriginGuard(appUrl: string) {
 }
 
 async function bootstrap() {
+  step("imports", 0);
+  step("bootstrap");
   const cfg = loadConfig();
   const logger = new Logger("Bootstrap");
 
@@ -116,12 +118,13 @@ async function bootstrap() {
   });
 
   const modulesMs = performance.now() - importsMs;
+  step("modules", importsMs);
   app.enableShutdownHooks();
 
   const expressApp = app.getHttpAdapter().getInstance() as express.Application;
   expressApp.set("trust proxy", 1);
 
-  expressApp.use("/api", traceRequest);
+  expressApp.use(traceRequest);
   let isShuttingDown = false;
   const aiMutationPrefixes = [
     "/api/grading/submit",
@@ -178,6 +181,7 @@ async function bootstrap() {
   expressApp.use("/api/ai/chat", createSimpleRateLimiter(60_000, 30));
   expressApp.use("/api/tools", createSimpleRateLimiter(60_000, 25));
 
+  expressApp.use(middlewareDone);
   app.setGlobalPrefix("api");
   app.useGlobalPipes(
     new ValidationPipe({
@@ -232,6 +236,7 @@ async function bootstrap() {
 
   const initStart = performance.now();
   await app.init();
+  step("routes_and_init", initStart);
   const initMs = performance.now() - initStart;
 
   // SPA fallback: NEVER serve index.html for unknown /api/* routes
@@ -251,6 +256,7 @@ async function bootstrap() {
   });
 
   await app.listen(cfg.port, cfg.host);
+  step("ready", 0);
   logger.log(
     JSON.stringify({ event: "startup", importsMs, modulesMs, initMs, readyMs: performance.now() }),
   );
@@ -287,7 +293,8 @@ async function bootstrap() {
   process.once("SIGINT", () => onShutdownSignal("SIGINT"));
 }
 
-bootstrap().catch((err) => {
-  console.error("Failed to start server:", err);
+bootstrap().catch(() => {
+  step("bootstrap", 0, false);
+  console.error("Failed to start server");
   process.exit(1);
 });

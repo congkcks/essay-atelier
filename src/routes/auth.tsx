@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { googleClick, mark, useCommit } from "@/lib/auth-trace";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, KeyRound, Laptop, LogOut, ShieldCheck, Trash2 } from "lucide-react";
@@ -33,6 +34,7 @@ interface SessionRecord {
 }
 
 function AuthPage() {
+  useCommit("auth");
   const { user, refetchUser, logout, logoutAll } = useAuth();
   const navigate = useNavigate();
   const { mode } = Route.useSearch();
@@ -51,6 +53,9 @@ function AuthPage() {
     staleTime: 0,
     retry: 1,
   });
+  useEffect(() => {
+    if (authConfig?.googleEnabled) mark("google.enabled", 0);
+  }, [authConfig?.googleEnabled]);
   const googleLabel = mode === "register" ? "Đăng ký bằng Google" : "Đăng nhập bằng Google";
 
   const { data: sessionsData, refetch: refetchSessions } = useQuery({
@@ -394,7 +399,9 @@ function AuthPage() {
             <div className="mb-4 space-y-3">
               {authConfig?.googleEnabled ? (
                 <Button asChild variant="outline" className="w-full">
-                  <a href="/api/auth/google">{googleLabel}</a>
+                  <a href="/api/auth/google" onClick={googleClick}>
+                    {googleLabel}
+                  </a>
                 </Button>
               ) : (
                 <>

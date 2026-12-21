@@ -1,3 +1,4 @@
+import { navigateTrace } from "@/lib/auth-trace";
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
@@ -33,7 +34,14 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
       Tiến độ học tập
     </Link>
   ) : (
-    <Link to="/auth" search={{ mode: "login" }} onClick={() => setOpen(false)}>
+    <Link
+      to="/auth"
+      search={{ mode: "login" }}
+      onClick={() => {
+        navigateTrace("login.click");
+        setOpen(false);
+      }}
+    >
       Đăng nhập
     </Link>
   );
@@ -109,12 +117,8 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
             <Link to="/tools">Công cụ Writing</Link>
             <Link to="/guide">Hướng dẫn sử dụng</Link>
             <Link to="/support">Liên hệ và hỗ trợ</Link>
-            <Link to="/privacy">
-              Chính sách bảo mật
-            </Link>
-            <Link to="/terms">
-              Điều khoản sử dụng
-            </Link>
+            <Link to="/privacy">Chính sách bảo mật</Link>
+            <Link to="/terms">Điều khoản sử dụng</Link>
             <Link to="/policies" hash="nguon-de">
               Nguồn đề bài
             </Link>
