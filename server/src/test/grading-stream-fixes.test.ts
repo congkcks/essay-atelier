@@ -320,6 +320,33 @@ describe("Grading Bugfixes (404, 400, 500) & SSE Stream Regression Suite", () =>
     globalThis.fetch = origFetch;
   });
 
+  it("reads a final SSE data line without a newline and makes only one generation call", async () => {
+    process.env.SHOPAIKEY_API_KEY = "sk-test-valid-mock-key-123456";
+    process.env.SHOPAIKEY_BASE_URL = "https://api.shopaikey.com";
+    process.env.SHOPAIKEY_MODEL = "gemini-3.8-flash";
+    let generations = 0;
+    globalThis.fetch = async (url) => {
+      if (String(url).endsWith("/v1beta/models")) {
+        return Response.json({
+          models: [{ name: "models/gemini-3.8-flash", supportedGenerationMethods: ["generateContent"] }],
+        });
+      }
+      generations++;
+      const line = (text: string, finishReason?: string) =>
+        "data: " + JSON.stringify({ candidates: [{ content: { parts: [{ text }] }, finishReason }] });
+      return new Response(line('{"summary":"') + "\n\n" + line('Rõ ý."}', "STOP"), {
+        headers: { "content-type": "text/event-stream" },
+      });
+    };
+    const result = await new ShopAiKeyGeminiService().generateContentStreamJson({
+      userPrompt: "Test essay",
+      schema: z.object({ summary: z.string() }),
+    });
+    expect(result.data.summary).toBe("Rõ ý.");
+    expect(result.finishReason).toBe("STOP");
+    expect(generations).toBe(1);
+  });
+
   it("NEVER auto-falls back to :generateContent after SSE stream receives tokens (prevents double billing)", async () => {
     process.env.SHOPAIKEY_API_KEY = "sk-test-valid-mock-key-123456";
     process.env.SHOPAIKEY_BASE_URL = "https://api.shopaikey.com";

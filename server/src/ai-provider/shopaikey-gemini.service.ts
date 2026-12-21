@@ -721,8 +721,8 @@ export class ShopAiKeyGeminiService {
           try {
             while (true) {
               const { value, done } = await reader.read();
-              if (done) break;
-              buffer += decoder.decode(value, { stream: true });
+              // Flush the decoder and process an unterminated last data line at EOF.
+              buffer += done ? decoder.decode() + "\n" : decoder.decode(value, { stream: true });
               const lines = buffer.split("\n");
               buffer = lines.pop() ?? "";
 
@@ -760,6 +760,7 @@ export class ShopAiKeyGeminiService {
                   // Ignore partial non-JSON SSE heartbeat/comment lines
                 }
               }
+              if (done) break;
             }
           } finally {
             clearTimeout(timer);

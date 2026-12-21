@@ -57,6 +57,24 @@ export function normalizeUsageMetadata(
   };
 }
 
+function checkFinishReason(finishReason: string, model: string, allowPartialOnMaxTokens: boolean) {
+  if (BLOCKED_FINISH_REASONS.has(finishReason)) {
+    throw new ShopAiKeyError(
+      "SAFETY_BLOCKED",
+      `Phản hồi AI bị chặn bởi chính sách an toàn (${finishReason}).`,
+      { dispatched: true, model, finishReason },
+    );
+  }
+
+  if (finishReason === "MAX_TOKENS" && !allowPartialOnMaxTokens) {
+    throw new ShopAiKeyError(
+      "MAX_TOKENS_TRUNCATED",
+      "Phản hồi AI bị cắt ngắn do chạm giới hạn maxOutputTokens.",
+      { dispatched: true, model, finishReason },
+    );
+  }
+}
+
 function extractCandidateParts(
   payload: GeminiGenerateContentResponse,
   model: string,
@@ -85,21 +103,7 @@ function extractCandidateParts(
   const candidate = payload.candidates[0]!;
   const finishReason = candidate.finishReason ?? "UNKNOWN";
 
-  if (BLOCKED_FINISH_REASONS.has(finishReason)) {
-    throw new ShopAiKeyError(
-      "SAFETY_BLOCKED",
-      `Phản hồi AI bị chặn bởi chính sách an toàn (${finishReason}).`,
-      { dispatched: true, model, finishReason },
-    );
-  }
-
-  if (finishReason === "MAX_TOKENS" && !allowPartialOnMaxTokens) {
-    throw new ShopAiKeyError(
-      "MAX_TOKENS_TRUNCATED",
-      "Phản hồi AI bị cắt ngắn do chạm giới hạn maxOutputTokens.",
-      { dispatched: true, model, finishReason },
-    );
-  }
+  checkFinishReason(finishReason, model, allowPartialOnMaxTokens);
 
   const parts = candidate.content?.parts ?? [];
   // Exclude thinking parts (part.thought === true) so reasoning tokens never pollute output
@@ -140,24 +144,55 @@ export function extractChatTextFromGeminiResponse(
   return extractCandidateParts(payload, model, true);
 }
 
-export function repairJsonString(rawText: string): string {
-  let cleaned = rawText.trim();
-  cleaned = cleaned
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
-
-  try {
-    JSON.parse(cleaned);
-    return cleaned;
-  } catch {
-    const firstBrace = cleaned.indexOf("{");
-    const lastBrace = cleaned.lastIndexOf("}");
-    if (firstBrace >= 0 && lastBrace > firstBrace) {
-      return cleaned.slice(firstBrace, lastBrace + 1).replace(/,\s*([}\]])/g, "$1");
+// Repair only formatting. Never invent missing fields, closing brackets or scores.
+function normalizeJsonFormatting(text: string): string {
+  let result = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (quoted && ch === "\\" && i + 1 < text.length) {
+      result += ch + text[++i];
+      continue;
     }
-    return cleaned;
+    if (ch === '"') quoted = !quoted;
+    if (quoted && ch.charCodeAt(0) < 32) {
+      result += JSON.stringify(ch).slice(1, -1);
+      continue;
+    }
+    if (!quoted && ch === ",") {
+      let next = i + 1;
+      while (next < text.length && /\s/.test(text[next]!)) next++;
+      if (text[next] === "}" || text[next] === "]") continue;
+    }
+    result += ch;
   }
+  return result;
+}
+
+export function repairJsonString(rawText: string): string {
+  let text = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  // Some gateways wrap the JSON object in a second JSON string.
+  if (text.startsWith('"')) {
+    try {
+      const inner: unknown = JSON.parse(text);
+      if (typeof inner !== "string" || !inner.trimStart().startsWith("{")) return text;
+      text = inner.trim();
+    } catch {
+      return text;
+    }
+  }
+  if (text.startsWith("[") || text.startsWith("{")) {
+    try {
+      JSON.parse(text);
+      return text;
+    } catch {
+      if (text.startsWith("[")) return normalizeJsonFormatting(text);
+    }
+  }
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return text;
+  return normalizeJsonFormatting(text.slice(start, end + 1));
 }
 
 export function parseAndValidateGeminiJson<T>(
@@ -166,6 +201,7 @@ export function parseAndValidateGeminiJson<T>(
   model: string,
   finishReason: string,
 ): T {
+  checkFinishReason(finishReason, model, false);
   const candidateJson = repairJsonString(rawText);
   let parsed: unknown;
   try {
@@ -178,7 +214,7 @@ export function parseAndValidateGeminiJson<T>(
         dispatched: true,
         model,
         finishReason,
-        detail: rawText.slice(0, 200),
+        detail: "invalid_json_length=" + rawText.length,
       },
     );
   }

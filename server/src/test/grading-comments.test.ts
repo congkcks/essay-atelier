@@ -17,6 +17,27 @@ const grade = {
   vocabulary_upgrades: [],
 };
 
+it("recovers formatting without rewriting quoted feedback or changing scores", () => {
+  const summary = 'Dấu ,] và ,} trong "trích dẫn"\nDòng hai\tgiữ nguyên.';
+  const json = JSON.stringify({ ...grade, summary });
+  const wrapped = "Kết quả\n" + json.slice(0, -1).replace("\\n", "\n").replace("\\t", "\t") + ",}";
+  for (const text of [wrapped, JSON.stringify(json)]) {
+    const result = parseAndValidateGeminiJson(text, STAGE1_GRADE_SCHEMA, "mock", "STOP");
+    expect(result.summary).toBe(summary);
+    expect(result.scores).toEqual(grade.scores);
+  }
+});
+
+it("rejects ambiguous, incomplete, blocked or truncated grading responses", () => {
+  const json = JSON.stringify(grade);
+  for (const text of [json + json, json.slice(0, -1), "not json", '{"scores":{}}']) {
+    expect(() => parseAndValidateGeminiJson(text, STAGE1_GRADE_SCHEMA, "mock", "STOP")).toThrow();
+  }
+  for (const reason of ["SAFETY", "MAX_TOKENS"]) {
+    expect(() => parseAndValidateGeminiJson(json, STAGE1_GRADE_SCHEMA, "mock", reason)).toThrow();
+  }
+});
+
 for (const [mode, schema] of Object.entries({
   test: STAGE1_GRADE_SCHEMA,
   fast: aiFastGradeSchema,

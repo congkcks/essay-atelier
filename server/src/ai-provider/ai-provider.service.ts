@@ -1,3 +1,4 @@
+import { repairJsonString } from "./gemini-response-parser";
 import { Injectable, Logger } from "@nestjs/common";
 import { z } from "zod";
 import { loadConfig } from "../config/env";
@@ -42,36 +43,12 @@ export interface AiCompletionResult<T> {
 }
 
 export function repairAndParseJson<T>(rawText: string, schema: z.ZodType<T>): T | null {
-  let cleaned = rawText.trim();
-  // Strip markdown code fences if present
-  cleaned = cleaned
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
-
-  const tryParse = (str: string): T | null => {
-    try {
-      const parsed = JSON.parse(str);
-      const res = schema.safeParse(parsed);
-      return res.success ? res.data : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const direct = tryParse(cleaned);
-  if (direct) return direct;
-
-  // Extract outermost {...}
-  const firstBrace = cleaned.indexOf("{");
-  const lastBrace = cleaned.lastIndexOf("}");
-  if (firstBrace >= 0 && lastBrace > firstBrace) {
-    const sliced = cleaned.slice(firstBrace, lastBrace + 1).replace(/,\s*([}\]])/g, "$1");
-    const repaired = tryParse(sliced);
-    if (repaired) return repaired;
+  try {
+    const result = schema.safeParse(JSON.parse(repairJsonString(rawText)));
+    return result.success ? result.data : null;
+  } catch {
+    return null;
   }
-
-  return null;
 }
 
 @Injectable()
