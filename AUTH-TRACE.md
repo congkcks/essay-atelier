@@ -1,5 +1,26 @@
 # EasyWrite · Điều tra đăng nhập ngày 21/12/2026
 
+## Tải đồng thời của 10 tài khoản
+
+Mô phỏng 10 Dashboard riêng biệt cùng gọi overview và recommendations. Ngay sau đó đưa thêm 10 cặp truy vấn nối tiếp vào cùng pool để mô phỏng tìm user và tạo session khi đăng nhập lại. Chạy service thống kê, quota và gợi ý thật với dữ liệu rỗng, mỗi lượt đọc tương ứng một truy vấn đơn giản qua Postgres.js đến server giả lập trên loopback. Pool có 5 kết nối, mỗi truy vấn mất 325 ms theo giả định từ log Render. Không gồm thời gian Google, mạng người dùng, khởi động pool lạnh hoặc render. Mỗi cấu hình đo một lần.
+
+| Cấu hình | Lượt đọc Dashboard | Cặp truy vấn login chậm nhất | Tổng thời gian |
+|---|---:|---:|---:|
+| Ban đầu | 150 | 9.170 ms | 11.136 ms |
+| Dùng chung thống kê đang chạy theo user | 90 | 5.896 ms | 7.202 ms |
+| Giới hạn lượt thống kê, tải CEFR song song | 90 | 2.949 ms | 7.842 ms |
+| Giới hạn lượt thống kê, tải CEFR sau thống kê | 90 | 2.292 ms | 7.850 ms |
+
+Bản cuối ưu tiên thời gian đăng nhập. Với DB_POOL_MAX=5, mỗi tiến trình xử lý tối đa hai lượt tổng hợp thống kê song song, các lượt còn lại chờ theo thứ tự đến. Sau 10 giây chờ, service trả 503. Xem overview_wait trong trace. Đây là giới hạn số lượt tổng hợp, không dành riêng kết nối DB. Thống kê đang chạy chỉ chia sẻ trong cùng userId và được xóa khi thành công hoặc thất bại. Kiểm thử AuthService riêng dùng DB trong RAM, xác minh 10 tài khoản không dùng chung phiên và chỉ kiểm tra bảng sessions một lần.
+
+Chạy lại mô phỏng trong PowerShell
+
+```powershell
+$env:TEST_PG_LATENCY_MS = "325"
+node_modules\.bin\vitest.cmd run server/src/test/pool.test.ts -t "ten concurrent" --disableConsoleIntercept
+Remove-Item Env:TEST_PG_LATENCY_MS
+```
+
 ## Log production do người dùng cung cấp, trước bản sửa pool
 
 Các mốc giờ là UTC. Cùng một boot suốt đoạn log, server ready sau 11.112 ms, trong đó 8.414 ms tới bootstrap. Khi nhận yêu cầu Google đầu tiên, uptime đã là 84,5 giây. Các lần sau trên 22 phút. Không có dấu hiệu khởi động lại trong các lần đăng nhập này. Toàn bộ flowId là null nên ghép các request theo thời gian chỉ là ước lượng. Không suy ra thời gian click hoặc render từ log server.

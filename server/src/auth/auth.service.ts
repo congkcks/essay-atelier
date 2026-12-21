@@ -50,6 +50,7 @@ function sha256Hex(value: string): string {
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   private sessionsTableVerified = false;
+  private sessionTableCheck?: Promise<void>;
 
   constructor(private readonly dbService: DatabaseService) {}
 
@@ -63,6 +64,13 @@ export class AuthService {
 
   private async ensureSessionsTable() {
     if (!this.dbService.isConfigured || this.sessionsTableVerified) return;
+    // Only the table readiness check is shared. Each login creates its own session.
+    return (this.sessionTableCheck ??= this.verifySessionsTable().finally(() => {
+      this.sessionTableCheck = undefined;
+    }));
+  }
+
+  private async verifySessionsTable() {
     try {
       const check = await this.dbService.db.execute(
         sql`SELECT to_regclass('public.sessions') IS NOT NULL AS exists`,

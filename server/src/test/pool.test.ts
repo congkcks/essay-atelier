@@ -1,6 +1,10 @@
 // @vitest-environment node
-import { it, expect } from "vitest";
-import { runtimeQueryLimits } from "../db/database.service";
+import { it, expect, vi } from "vitest";
+import { DatabaseService, runtimeQueryLimits } from "../db/database.service";
+import { StatisticsService } from "../statistics/statistics.module";
+import { RecommendationsService } from "../recommendations/recommendations.module";
+import { QuotaService } from "../quota/quota.module";
+import type { LocalDatasetService } from "../dataset/local-dataset.service";
 import postgres from "postgres";
 import net from "node:net";
 const frame = (tag: string, payload: Buffer) => {
@@ -12,7 +16,8 @@ const ready = frame("Z", Buffer.from("I"));
 const welcome = Buffer.concat([frame("R", Buffer.alloc(4)), frame("K", Buffer.alloc(8, 1)), ready]);
 const ok = Buffer.concat([frame("C", Buffer.from("SELECT 0\0")), ready]);
 // Simulate a transaction pooler that stops responding to overlapping queries.
-async function probe(stall: boolean) {
+async function probe(stall: boolean, dashboard = false) {
+  const delay = dashboard ? Number(process.env.TEST_PG_LATENCY_MS || 20) : 35;
   let freeze = false;
   let peak = 0,
     clients = new Set<net.Socket>();
@@ -49,7 +54,7 @@ async function probe(stall: boolean) {
             active--;
             s.write(ok);
           }
-        }, 35);
+        }, delay);
       }
     });
   });
@@ -70,7 +75,10 @@ async function probe(stall: boolean) {
   try {
     await sql.unsafe("SELECT 1").simple();
 
-    if (stall) {
+    if (dashboard) {
+      await dashboardBurst(run);
+      expect(peak).toBe(1);
+    } else if (stall) {
       freeze = true;
       const results = await Promise.allSettled([run(), run()]);
       expect(results.map((r) => (r.status === "rejected" ? r.reason.code : "ok"))).toEqual([
@@ -91,3 +99,64 @@ async function probe(stall: boolean) {
 }
 it("serializes queries per socket during a dashboard burst", () => probe(false));
 it("bounds queue and query waits and reconnects after a silent socket", () => probe(true));
+
+// Exercise the actual service fan-out. Each Drizzle read costs one simulated
+// round trip through the real driver, returning an empty dataset.
+async function dashboardBurst(run: () => PromiseLike<unknown>) {
+  let reads = 0;
+  const select = () => {
+    const chain = {
+      from: () => chain,
+      where: () => chain,
+      leftJoin: () => chain,
+      orderBy: () => chain,
+      limit: () => chain,
+      then(resolve: (rows: never[]) => void, reject: (err: unknown) => void) {
+        reads++;
+        return run().then(() => resolve([]), reject);
+      },
+    };
+    return chain;
+  };
+  const db = {
+    isConfigured: true,
+    db: { select, selectDistinct: select },
+  } as unknown as DatabaseService;
+  const stats = new StatisticsService(db, new QuotaService(db));
+  const recs = new RecommendationsService(db, stats, {} as LocalDatasetService);
+  const start = performance.now();
+  const dashboards = Array.from({ length: 10 }, (_, i) =>
+    Promise.all([stats.getUserOverview(String(i)), recs.getRecommendations(String(i))]),
+  );
+  await new Promise((resolve) => setImmediate(resolve));
+  // Model ten returning logins (lookup and insert) during Dashboard load.
+  const loginTimes = await Promise.all(
+    Array.from({ length: 10 }, async () => {
+      await run();
+      await run();
+      return Math.round(performance.now() - start);
+    }),
+  );
+  await Promise.all(dashboards);
+  expect(reads).toBe(90);
+  expect(loginTimes).toHaveLength(10);
+  if (process.env.TEST_PG_LATENCY_MS)
+    console.info({ reads, loginTimes, allMs: Math.round(performance.now() - start) });
+}
+it("handles ten concurrent dashboards and ten login query pairs", () => probe(false, true), 30000);
+
+it("only shares pending statistics within one user and releases failed work", async () => {
+  const db = { isConfigured: true } as DatabaseService;
+  const stats = new StatisticsService(db, new QuotaService(db));
+  const load = vi
+    .spyOn(stats as unknown as { loadOverview: (id: string) => Promise<string> }, "loadOverview")
+    .mockRejectedValueOnce(new Error("temporary failure"))
+    .mockImplementation(async (id) => id);
+  const first = stats.getUserOverview("first");
+  expect(stats.getUserOverview("first")).toBe(first);
+  const second = stats.getUserOverview("second");
+  await expect(first).rejects.toThrow("temporary failure");
+  await expect(second).resolves.toBe("second");
+  await expect(stats.getUserOverview("first")).resolves.toBe("first");
+  expect(load).toHaveBeenCalledTimes(3);
+});

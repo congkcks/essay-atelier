@@ -1,4 +1,15 @@
-import { Controller, Get, Injectable, Module, Optional, Req, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Injectable,
+  Module,
+  Optional,
+  Req,
+  ServiceUnavailableException,
+  UseGuards,
+} from "@nestjs/common";
+import { timed } from "../performance";
+import { loadConfig } from "../config/env";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { JwtAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
 import { LocalDatasetService } from "../dataset/local-dataset.service";
@@ -32,13 +43,61 @@ export function computeStudyStreakDays(datesUtc: string[]): number {
 
 @Injectable()
 export class StatisticsService {
+  // Both dashboard endpoints need this result. Never retain it after settlement.
+  private readonly pending = new Map<string, ReturnType<StatisticsService["loadOverview"]>>();
+  // Each overview submits five reads at once. Admit small batches before
+  // the driver queue so incoming auth queries can still make progress.
+  private readonly batchLimit = Math.max(1, Math.floor(loadConfig().dbPoolMax / 2));
+  private active = 0;
+  private readonly waiting = new Set<() => void>();
   constructor(
     private readonly dbService: DatabaseService,
     private readonly quotaService: QuotaService,
     @Optional() private readonly localDataset?: LocalDatasetService,
   ) {}
 
-  async getUserOverview(userId: string) {
+  getUserOverview(userId: string) {
+    const existing = this.pending.get(userId);
+    if (existing) return existing;
+    const work = this.runOverview(userId).finally(() => this.pending.delete(userId));
+    this.pending.set(userId, work);
+    return work;
+  }
+
+  private async runOverview(userId: string) {
+    if (this.active < this.batchLimit) {
+      this.active++;
+    } else {
+      await timed(
+        "overview_wait",
+        () =>
+          new Promise<void>((resolve, reject) => {
+            const admit = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+            const timer = setTimeout(() => {
+              this.waiting.delete(admit);
+              reject(new ServiceUnavailableException());
+            }, 10000);
+            this.waiting.add(admit);
+          }),
+      );
+    }
+    try {
+      return await this.loadOverview(userId);
+    } finally {
+      const next = this.waiting.values().next().value;
+      if (next) {
+        this.waiting.delete(next);
+        next();
+      } else {
+        this.active--;
+      }
+    }
+  }
+
+  private async loadOverview(userId: string) {
     if (!this.dbService.isConfigured) {
       return {
         summary: {
@@ -170,11 +229,21 @@ export class StatisticsService {
         const local = this.localDataset
           ? await this.localDataset.getTopicById(r.promptId).catch(() => null)
           : null;
-        const custom = (r.customPrompt ?? null) as { title?: string; topic?: string; task?: number } | null;
+        const custom = (r.customPrompt ?? null) as {
+          title?: string;
+          topic?: string;
+          task?: number;
+        } | null;
         return {
           id: r.id,
           date: r.createdAt.toISOString().slice(0, 10),
-          topic: local?.title ?? local?.category ?? custom?.title ?? custom?.topic ?? r.topic ?? "Free Writing",
+          topic:
+            local?.title ??
+            local?.category ??
+            custom?.title ??
+            custom?.topic ??
+            r.topic ??
+            "Free Writing",
           task: local?.task ?? custom?.task ?? r.task ?? 2,
           overallBand: r.overallBand ? Number(r.overallBand) : 0,
         };

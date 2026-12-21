@@ -332,6 +332,29 @@ describe("NestJS JWT + Refresh Token + Session Revocation & Cache Reuse", () => 
     return { app, mem, cacheService: moduleRef.get(CacheService) };
   }
 
+  it("isolates ten concurrent Google logins and checks session storage once", async () => {
+    const { app, mem } = await createAuthApp();
+    try {
+      const auth = app.get(AuthService);
+      const check = vi.spyOn(mem.fakeDbService.db, "execute");
+      const profiles = Array.from({ length: 10 }, (_, i) => ({
+        sub: String(i),
+        email: `user${i}@example.invalid`,
+      }));
+      const pairs = await Promise.all(profiles.map((profile) => auth.loginGoogle(profile)));
+      expect(check).toHaveBeenCalledTimes(1);
+      expect(new Set(pairs.map((p) => p.sessionId)).size).toBe(10);
+      expect(new Set(pairs.map((p) => p.refreshToken)).size).toBe(10);
+      for (const [i, pair] of pairs.entries()) {
+        const payload = await auth.verifyToken(pair.accessToken);
+        expect(payload?.email).toBe(profiles[i]!.email);
+        expect(mem.sessionRows.find((s) => s.id === pair.sessionId)?.userId).toBe(payload?.id);
+      }
+    } finally {
+      await app.close();
+    }
+  });
+
   it("checks Google state and issues a local session for a verified profile", async () => {
     const { app, mem } = await createAuthApp();
     try {

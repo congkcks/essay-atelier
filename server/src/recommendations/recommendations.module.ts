@@ -40,6 +40,7 @@ export class RecommendationsService {
     let weakestErrorGroup = "G";
 
     if (userId) {
+      const stats = await this.statisticsService.getUserOverview(userId);
       const [userRow] = await db
         .select({ cefrLevel: users.cefrLevel })
         .from(users)
@@ -47,7 +48,6 @@ export class RecommendationsService {
         .limit(1);
       if (userRow?.cefrLevel) cefrLevel = userRow.cefrLevel;
 
-      const stats = await this.statisticsService.getUserOverview(userId);
       const sortedErrors = [...stats.errorBreakdown].sort((a, b) => b.count - a.count);
       if ((sortedErrors[0]?.count ?? 0) > 0) {
         weakestErrorGroup = sortedErrors[0]!.code;
