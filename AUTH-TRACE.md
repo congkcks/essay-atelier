@@ -1,6 +1,28 @@
 # EasyWrite · Điều tra đăng nhập ngày 21/12/2026
 
-Chưa xác định nguyên nhân trên Render. Máy kiểm thử không kết nối được easywrite.io.vn và thiếu Docker CLI. Không deploy, không truy cập Supabase thật. Các số dưới đây dùng đơn vị ms. Từng lần chạy là một mẫu, không đại diện p50 hay p95.
+## Log production do người dùng cung cấp, trước bản sửa pool
+
+Các mốc giờ là UTC. Cùng một boot suốt đoạn log, server ready sau 11.112 ms, trong đó 8.414 ms tới bootstrap. Khi nhận yêu cầu Google đầu tiên, uptime đã là 84,5 giây. Các lần sau trên 22 phút. Không có dấu hiệu khởi động lại trong các lần đăng nhập này. Toàn bộ flowId là null nên ghép các request theo thời gian chỉ là ước lượng. Không suy ra thời gian click hoặc render từ log server.
+
+| Bắt đầu OAuth | NestJS trả 302 (ms) | Đổi code (ms) | UserInfo (ms) | Kết quả callback |
+|---|---:|---:|---:|---|
+| 10:48:31 | 6,60 | 431,49 | 246,81 | 302 sau 1.354,63 ms |
+| 11:09:23 | 1,77 | 73,20 | 41,64 | Ngắt sau 9.372,09 ms |
+| 11:09:43 | 1,71 | 109,98 | 68,53 | Ngắt sau 71.496,32 ms |
+
+Lần thành công mất 0,49 ms kiểm tra state, 324,01 ms tìm user, 0,08 ms kiểm tra subject, 346,22 ms tạo session (gồm 341,32 ms insert và 0,63 ms ký JWT), 2,01 ms ghi cookie. Sau callback khoảng 2.075 ms mới thấy me tiếp theo, mất 326,88 ms. Trước OAuth, me mất 2.254,97 ms, gồm 2.155,87 ms refresh với 990,99 ms mở kết nối. Config và Google start vẫn trả lời khi me đang chạy.
+
+Hai callback lỗi dừng sau identity_verify, trước khi db_user_lookup kết thúc. Các request statistics và recommendations trước đó bị ngắt sau khoảng 45 giây. Một me và một topics/:id bị ngắt sau khoảng 1.196 giây. Không có log truy vấn hoàn tất tương ứng trong khoảng chờ. Các route không cần DB vẫn trả lời. Status 200 mặc định kèm ok=false ở các request này không chứng minh đã gửi được response. Chưa đủ dữ liệu phân biệt chờ pool, lỗi đường truyền, pooler ngừng phản hồi hoặc khóa SQL.
+
+### Bản sửa cần xác nhận trên Render
+
+Postgres.js 4.3.0 cảnh báo trong README về pipelining với Supavisor transaction mode trước 2.10. Chưa xác nhận phiên bản production. Mô phỏng pooler im lặng khi nhận truy vấn chồng trên cùng socket, 5 kết nối, 12 truy vấn. Mặc định hoàn tất 0/12 sau 1.503 ms. Giới hạn một truy vấn mỗi socket hoàn tất 12/12 trong 115 ms. Đây là thử nghiệm điều kiện lỗi giả lập.
+
+DatabaseService áp dụng cho toàn bộ pool runtime. Chờ hàng đợi tối đa 5 giây, thời hạn truy vấn gồm cả chờ 10 giây, thời gian chờ hủy 2 giây. Đây là giới hạn từng truy vấn, không phải tổng thời gian HTTP. Có thể giảm thông lượng hoặc ngắt truy vấn dài. Không tự thử lại lệnh ghi khi chưa biết đã commit chưa. AuthController trả 503 khi refresh ngầm gặp lỗi hệ thống và chỉ xóa cookie khi xác thực bị từ chối. Kiểm thử trong server/src/test/pool.test.ts và auth-sessions.test.ts.
+
+Sau deploy, kiểm tra dòng pool initialized có pipeline=1. Theo dõi pg_pool_wait, pg_pending_before_send, pg_pending_response, pg_QUEUE_TIMEOUT, pg_QUERY_TIMEOUT và http.aborted. Kiểm tra callback trả 302 thành công và cả hai API Dashboard có http.complete. Một cảnh báo pending sau 2 giây chỉ là mốc đo. Xem cùng requestId và các bộ đếm pool để phân biệt chờ gửi và chờ trả lời.
+
+Máy kiểm thử không kết nối được easywrite.io.vn và thiếu Docker CLI. Không deploy, không truy cập Supabase thật. Các số local dưới đây dùng đơn vị ms. Từng lần chạy là một mẫu, không đại diện p50 hay p95.
 
 ## Thu một trace production
 

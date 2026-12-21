@@ -9,6 +9,8 @@ import {
   Post,
   Req,
   Res,
+  ServiceUnavailableException,
+  UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
 import { IsEmail, IsNumber, IsOptional, IsString, Max, Min, MinLength } from "class-validator";
@@ -243,7 +245,9 @@ export class AuthController {
         );
         this.setAuthCookies(res, refreshed.token, refreshed.refreshToken);
         return { user: refreshed.user };
-      } catch {
+      } catch (error) {
+        // A database timeout does not prove the refresh cookie is invalid.
+        if (!(error instanceof UnauthorizedException)) throw new ServiceUnavailableException();
         this.clearAuthCookies(res);
       }
     }

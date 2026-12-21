@@ -371,6 +371,23 @@ describe("NestJS JWT + Refresh Token + Session Revocation & Cache Reuse", () => 
     }
   });
 
+  it("keeps the refresh cookie on a transient failure but clears invalid credentials", async () => {
+    const { app } = await createAuthApp();
+    try {
+      const auth = app.get(AuthService);
+      const refresh = vi.spyOn(auth, "refreshSession").mockRejectedValueOnce(new Error("timeout"));
+      const me = () => request(app.getHttpServer()).get("/api/auth/me").set("Cookie", "margin_refresh=invalid");
+      const unavailable = await me().expect(503);
+      expect(unavailable.headers["set-cookie"]).toBeUndefined();
+      refresh.mockRestore();
+      const invalid = await me().expect(200);
+      expect(invalid.body.user).toBeNull();
+      expect(invalid.headers["set-cookie"]).toEqual(expect.arrayContaining([expect.stringMatching(/^margin_refresh=;/)]));
+    } finally {
+      await app.close();
+    }
+  });
+
   it("exposes NestJS authentication configuration", async () => {
     const { app } = await createAuthApp();
     try {

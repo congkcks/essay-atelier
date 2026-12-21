@@ -8,6 +8,15 @@ import { loadConfig } from "../config/env";
 
 export type DbInstance = PostgresJsDatabase<typeof schema>;
 
+// One outstanding query per socket for transaction poolers. Keep the pool
+// parallel across sockets and let the driver cancel work, not just the caller.
+export const runtimeQueryLimits = {
+  max_pipeline: 1,
+  queue_timeout: 5,
+  query_timeout: 10,
+  cancel_timeout: 2,
+} as const;
+
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(DatabaseService.name);
@@ -46,6 +55,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       cfg.databaseUrl.includes("supabase");
 
     this.client = postgres(cfg.databaseUrl, {
+      ...runtimeQueryLimits,
       max: cfg.dbPoolMax,
       idle_timeout: 20,
       connect_timeout: 10,
@@ -56,7 +66,9 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
 
     this._db = drizzle(this.client, { schema });
     step("pool_init", start);
-    this.logger.log(`PostgreSQL pool initialized (max=${cfg.dbPoolMax}, ssl=${useSsl})`);
+    this.logger.log(
+      `PostgreSQL pool initialized (max=${cfg.dbPoolMax}, ssl=${useSsl}, pipeline=${this.client.options.max_pipeline}, queueTimeoutSec=${this.client.options.queue_timeout}, queryTimeoutSec=${this.client.options.query_timeout})`,
+    );
   }
 
   async onModuleDestroy() {

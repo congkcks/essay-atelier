@@ -1,9 +1,11 @@
 ﻿import "dotenv/config";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID, createHmac } from "node:crypto";
-import { tracingChannel } from "node:diagnostics_channel";
+import { channel, tracingChannel } from "node:diagnostics_channel";
+import type { Sql } from "postgres";
 import type { RequestHandler } from "express";
 
+type PoolStats = Sql["stats"];
 const debug = process.env.AUTH_PERFORMANCE_DEBUG === "1";
 const bootId = randomUUID();
 type Trace = {
@@ -22,6 +24,7 @@ function emit(
   ok = true,
   t = context.getStore(),
   status: number | null = null,
+  stats?: PoolStats,
 ) {
   if (debug)
     console.info(
@@ -35,6 +38,15 @@ function emit(
         stage,
         durationMs: round(durationMs),
         status,
+        ...(stats && {
+          pool: {
+            connections: stats.connections,
+            opening: stats.opening,
+            idle: stats.idle,
+            waiting: stats.waiting,
+            leased: stats.leased,
+          },
+        }),
         ok,
       }),
     );
@@ -61,6 +73,7 @@ export function syncStep<T>(stage: string, work: () => T): T {
 export async function timed<T>(name: string, work: () => PromiseLike<T>): Promise<T> {
   if (!debug && !context.getStore()) return work();
   const start = performance.now();
+  if (debug) emit(name + ".start", 0);
   try {
     const result = await work();
     step(name, start);
@@ -134,11 +147,11 @@ export const traceRequest: RequestHandler = (req, res, next) => {
     if (api && typeof req.route?.path === "string" && !req.route.path.includes("?"))
       t.route = req.route.path;
     emit(
-      "http.complete",
+      res.writableFinished ? "http.complete" : "http.aborted",
       total,
       res.writableFinished && res.statusCode < 400 && !t.failed,
       t,
-      res.statusCode,
+      res.headersSent ? res.statusCode : null,
     );
     if (
       !debug &&
@@ -150,7 +163,8 @@ export const traceRequest: RequestHandler = (req, res, next) => {
           event: "api_perf",
           id: t.requestId,
           route: t.route,
-          status: res.statusCode,
+          status: res.headersSent ? res.statusCode : null,
+          finished: res.writableFinished,
           total: round(total),
           timings: t.timings,
         }),
@@ -171,15 +185,31 @@ if (debug) {
   const container = Number(process.env.CONTAINER_START_MS);
   if (container) emit("container_to_node", performance.timeOrigin - container);
   emit("node_import", performance.now());
+  channel("postgres:pool").subscribe((message) => {
+    const { event, stats } = message as { event: string; stats: PoolStats };
+    if (["wait", "open", "close"].includes(event))
+      emit("pg_pool_" + event, 0, true, undefined, null, stats);
+  });
   // Pool callbacks may run on another request's socket. Keep the submitting context.
   for (const kind of ["query", "connect", "transaction"]) {
-    const active = new WeakMap<object, { t?: Trace; start: number }>();
+    const active = new WeakMap<object, { t?: Trace; start: number; warning?: NodeJS.Timeout }>();
     tracingChannel("postgres:" + kind).subscribe({
       end() {},
       asyncStart() {},
       error() {},
       start(msg) {
-        active.set(msg as object, { t: context.getStore(), start: performance.now() });
+        const start = performance.now();
+        const warning =
+          kind === "query"
+            ? setTimeout(() => {
+                const sent = (msg as { sent?: number }).sent;
+                emit(
+                  sent == null ? "pg_pending_before_send" : "pg_pending_response",
+                  performance.now() - start,
+                );
+              }, 2000).unref()
+            : undefined;
+        active.set(msg, { t: context.getStore(), start, warning });
       },
       asyncEnd(msg) {
         const x = msg as {
@@ -190,12 +220,22 @@ if (debug) {
         };
         const span = active.get(x);
         if (!span) return;
+        clearTimeout(span.warning);
         context.run(span.t, () => {
           if (x.sent != null && x.queued != null) record("pg_queue_to_send", x.sent - x.queued);
           const code = x.error?.code;
           if (
             code &&
-            ["55P03", "40P01", "57014", "CONNECT_TIMEOUT", "QUERY_TIMEOUT"].includes(code)
+            [
+              "55P03",
+              "40P01",
+              "57014",
+              "CONNECT_TIMEOUT",
+              "QUERY_TIMEOUT",
+              "QUEUE_TIMEOUT",
+              "CANCEL_UNANSWERED",
+              "CONNECTION_DESTROYED",
+            ].includes(code)
           )
             step("pg_" + code, span.start, false);
           record(
