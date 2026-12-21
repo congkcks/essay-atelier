@@ -41,9 +41,9 @@ Bản sao Git seo-work từ 4b4326d do sandbox chặn tạo ref trong .git gốc
 
 | Hạng mục | Trước theo mã nguồn | Sau build và kiểm tra local |
 |---|---|---|
-| HTML trang chủ trước JS | Logo chờ, không có H1 | 43.022 byte, 10.610 byte khi gzip bằng Node, 1 H1, 19 section, 36 liên kết, 11 ảnh |
+| HTML trang chủ trước JS | Logo chờ, không có H1 | 42.794 byte, 10.570 byte khi gzip bằng Node, 1 H1, 19 section, 36 liên kết, 11 ảnh |
 | Discovery | Không sitemap | 16 URL có đường dẫn từ trang chủ, 16 title và description riêng, canonical đúng, JSON-LD phân tích được |
-| HTTP | Fallback 200 kể cả URL lạ | 16 GET 200, 79 liên kết và tài nguyên HEAD 200, URL lạ 404, redirect 308 với host/proto mô phỏng |
+| HTTP | Fallback 200 kể cả URL lạ | 16 GET 200, 76 liên kết và tài nguyên HEAD 200, URL lạ 404, redirect 308 với host/proto mô phỏng |
 | Quyền riêng tư | Có guard backend | GET /api/submissions 401 khi chưa đăng nhập, shell cá nhân noindex và no-store |
 | Lighthouse SEO, Performance, Accessibility, Best Practices | Chưa đo desktop và mobile | Chưa đo desktop và mobile |
 
@@ -56,3 +56,16 @@ npm run typecheck và npm run build thành công. npm test qua 74/74 test trong 
 - src/main.tsx, src/lib/theme.tsx, src/routes/index.tsx, src/components/PublicLayout.tsx xử lý hydration, theme, heading và liên kết.
 - server/src/main.ts phân phối HTML, kiểm soát status và cache.
 - src/test/seo.test.ts, seo-smoke.mjs và SEO.md lưu kiểm thử và quy trình vận hành.
+
+## So sánh trước khi push
+
+Build lại client từ 4b4326d và bản SEO bằng Vite 8.1.7 trong cùng workspace. Cộng số byte gzipSync mặc định của HTML, script và stylesheet local cùng modulepreload được khai báo trực tiếp trong HTML ban đầu. Không tính ảnh, font, request API hay module tải động. Đây là kích thước truyền mô phỏng, không phải tốc độ chạy.
+
+| Byte gzip | 4b4326d | SEO sau tách Layout |
+|---|---:|---:|
+| HTML | 1.386 | 10.570 |
+| JS | 165.315 | 156.041 |
+| CSS | 18.248 | 18.274 |
+| Tổng | 184.949 | 184.885 |
+
+src/routes/__root.tsx tải Layout bằng React.lazy khi mở workspace. Giảm 9.274 byte JS ban đầu, bù phần HTML tăng trên trang chủ. Cần đo thêm lần đầu mở workspace vì có thêm request cho Layout. Không suy ra Core Web Vitals từ dung lượng.

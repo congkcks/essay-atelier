@@ -8,11 +8,14 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
-import { Layout } from "@/components/Layout";
+import { lazy, Suspense } from "react";
 import { PublicLayout } from "@/components/PublicLayout";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme";
 import { AuthProvider, useAuth } from "@/lib/auth";
+
+const loadLayout = () => import("@/components/Layout").then(({ Layout }) => ({ default: Layout }));
+const Layout = lazy(loadLayout);
 
 function NotFoundComponent() {
   return (
@@ -111,9 +114,11 @@ function RouteLayout() {
           <Outlet />
         </PublicLayout>
       ) : (
-        <Layout>
-          <Outlet />
-        </Layout>
+        <Suspense fallback={<div role="status" className="py-16 text-center">Đang tải EasyWrite…</div>}>
+          <Layout>
+            <Outlet />
+          </Layout>
+        </Suspense>
       )}
     </>
   );
