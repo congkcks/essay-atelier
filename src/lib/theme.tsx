@@ -9,11 +9,13 @@ const ThemeContext = createContext<{
 } | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>(() =>
-    document.documentElement.classList.contains("dark") ? "dark" : "light",
-  );
-
+  const [selected, setTheme] = useState<ThemeMode>();
+  const theme = selected ?? "light";
   useEffect(() => {
+    if (!selected) {
+      setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+      return;
+    }
     document.documentElement.classList.toggle("dark", theme === "dark");
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (favicon) favicon.href = theme === "dark" ? "/favicon-dark.svg" : "/favicon.svg";
@@ -22,7 +24,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // The current theme still works when storage is unavailable.
     }
-  }, [theme]);
+  }, [theme, selected]);
 
   return (
     <ThemeContext.Provider

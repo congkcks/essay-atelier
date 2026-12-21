@@ -27,7 +27,8 @@ COPY public ./public
 COPY src ./src
 COPY server/src ./server/src
 # Required at Vite build time by src/routes/policies.tsx (imports ATTRIBUTION.md?url&no-inline)
-COPY ielts-writing-dataset/licenses ./ielts-writing-dataset/licenses
+COPY ielts-writing-dataset ./ielts-writing-dataset
+COPY datasetwrting/resources ./datasetwrting/resources
 
 RUN npm run build
 
@@ -58,6 +59,7 @@ COPY --chown=node:node package.json ./
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 
 # Compiled frontend SPA (already contains public/dataset-assets/task1/*, SVGs, social PNG)
+COPY --from=build --chown=node:node /app/dist/pages ./dist/pages
 COPY --from=build --chown=node:node /app/dist/client ./dist/client
 
 # Compiled NestJS backend (includes dist/server/package.json with {"type":"commonjs"})

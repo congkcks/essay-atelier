@@ -4,9 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
-let socialOrigin: string | undefined;
-
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  publicDir: isSsrBuild ? false : "public",
   plugins: [
     tanstackRouter({
       target: "react",
@@ -14,24 +13,6 @@ export default defineConfig({
       routesDirectory: "./src/routes",
       generatedRouteTree: "./src/routeTree.gen.ts",
     }),
-    {
-      name: "easywrite-social-metadata",
-      apply: "build",
-      configResolved(config) {
-        const publicUrl = config.env.VITE_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL;
-        socialOrigin = publicUrl ? new URL(publicUrl).origin : undefined;
-      },
-      transformIndexHtml(html) {
-        if (!socialOrigin) return html;
-        return {
-          html: html.replaceAll(
-            'content="/easywrite-social.png"',
-            `content="${socialOrigin}/easywrite-social.png"`,
-          ),
-          tags: [{ tag: "meta", attrs: { property: "og:url", content: `${socialOrigin}/` } }],
-        };
-      },
-    },
     react(),
     tailwindcss(),
     tsconfigPaths(),
@@ -58,4 +39,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

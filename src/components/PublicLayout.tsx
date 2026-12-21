@@ -104,7 +104,9 @@ export function PublicLayout({ children, home = false }: { children: ReactNode; 
           <nav className="site-footer-links" aria-label="Luyện viết">
             <h2>Luyện viết</h2>
             <Link to="/write">Phòng luyện viết</Link>
-            <Link to="/topics">Thư viện đề bài</Link>
+            <a href="/thu-vien-de">Thư viện đề bài</a>
+            <a href="/cham-ielts-writing">Chấm IELTS Writing bằng AI</a>
+            <a href="/hoc-writing">Cẩm nang luyện viết</a>
             <Link to="/grammar-checker">Kiểm tra ngữ pháp</Link>
             {!user && (
               <Link to="/auth" search={{ mode: "register" }}>

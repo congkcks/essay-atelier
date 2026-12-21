@@ -384,14 +384,15 @@ function Library({ counts }: { counts?: Counts }) {
   const { data, isError, refetch } = useQuery({
     queryKey: ["topics", "home", task],
     enabled: visible,
-    queryFn: () => apiFetch<{ items: WritingPromptItem[] }>("/api/topics/cards?limit=3&task=" + task),
+    queryFn: () =>
+      apiFetch<{ items: WritingPromptItem[] }>("/api/topics/cards?limit=3&task=" + task),
     staleTime: 300000,
     retry: false,
   });
   return (
     <div ref={ref} className="wrap">
       <small>Writing Library</small>
-      <h2>{counts?.total} đề để bắt đầu</h2>
+      <h2>{counts?.total ?? "Hàng trăm"} đề để bắt đầu</h2>
       <div className="flex flex-wrap gap-2 my-7">
         {[1, 2, 0].map((t) => (
           <Button
@@ -535,8 +536,10 @@ function HomePage() {
     <div className="atelier">
       <section className="wrap split hero">
         <div>
-          <small>EasyWrite · IELTS Writing & English Practice</small>
           <h1>
+            <small className="block font-sans">
+              EasyWrite · Luyện viết tiếng Anh và chấm IELTS Writing bằng AI
+            </small>
             Viết tốt hơn.
             <br />
             <em>Tiến xa hơn.</em>
@@ -603,8 +606,8 @@ function HomePage() {
             lý do.
           </p>
           <p className="lead">
-            EasyWrite đánh dấu cụm từ cần xem lại, giải thích bằng tiếng Việt và đặt câu sửa ngay cạnh
-            bản gốc. Lần viết sau, bạn biết cần chú ý điều gì.
+            EasyWrite đánh dấu cụm từ cần xem lại, giải thích bằng tiếng Việt và đặt câu sửa ngay
+            cạnh bản gốc. Lần viết sau, bạn biết cần chú ý điều gì.
           </p>
         </div>
       </section>
@@ -839,10 +842,13 @@ function HomePage() {
             <small>Vì sao có EasyWrite</small>
             <h2>Ai cũng cần một người đọc</h2>
             <p className="lead">
-              Khi tự học, không phải ai cũng có thể trả phí để được chữa từng bản nháp. EasyWrite dành
-              cho những lúc bạn cần một lời giải thích để tự viết lại câu văn theo cách của mình.
+              Khi tự học, không phải ai cũng có thể trả phí để được chữa từng bản nháp. EasyWrite
+              dành cho những lúc bạn cần một lời giải thích để tự viết lại câu văn theo cách của
+              mình.
             </p>
-            <p className="mt-6 font-serif text-xl italic">Write better. Every day.</p>
+            <p className="mt-6 font-serif text-xl italic">
+              <span lang="en">Write better. Every day.</span>
+            </p>
           </div>
           <Photo name="friends" alt="Hai bạn học cùng đọc và trao đổi về bản nháp" />
         </div>

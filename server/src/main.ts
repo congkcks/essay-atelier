@@ -124,6 +124,11 @@ async function bootstrap() {
   const expressApp = app.getHttpAdapter().getInstance() as express.Application;
   expressApp.set("trust proxy", 1);
 
+  expressApp.use("/api", (_req, res, next) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Robots-Tag", "noindex");
+    next();
+  });
   expressApp.use(traceRequest);
   let isShuttingDown = false;
   const aiMutationPrefixes = [
@@ -197,6 +202,35 @@ async function bootstrap() {
   const publicAssetsDir = path.resolve(process.cwd(), "public");
   const datasetChartsDir = path.resolve(process.cwd(), "datasetwrting/resources/charts");
 
+  const pagesDir = path.resolve(process.cwd(), "dist/pages");
+  const publicFiles = new Map<string, string>();
+  if (fs.existsSync(pagesDir)) {
+    for (const file of fs.readdirSync(pagesDir)) {
+      if (/^[a-z0-9_-]+\.html$/.test(file))
+        publicFiles.set(
+          file === "index.html" ? "/" : "/" + file.slice(0, -5).replaceAll("__", "/"),
+          path.join(pagesDir, file),
+        );
+    }
+  }
+  expressApp.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const normalized = req.path.toLowerCase().replace(/\/+$/, "") || "/";
+    const route = normalized === "/index.html" ? "/" : normalized;
+    const file = publicFiles.get(route);
+    if (!file) return next();
+    const alias =
+      req.hostname === "www.easywrite.io.vn" || (req.hostname === "easywrite.io.vn" && !req.secure);
+    if (alias || route !== req.path) {
+      return res.redirect(
+        308,
+        (alias ? "https://easywrite.io.vn" : "") + route + req.originalUrl.slice(req.path.length),
+      );
+    }
+    res.setHeader("Cache-Control", "no-cache");
+    return res.sendFile(file);
+  });
+
   if (fs.existsSync(datasetChartsDir)) {
     expressApp.use(
       "/dataset-assets/charts",
@@ -221,7 +255,7 @@ async function bootstrap() {
         index: false,
         maxAge: "7d",
         setHeaders(res, filePath) {
-          if (filePath.endsWith(".html")) {
+          if (/\.(html|xml|txt)$/.test(filePath)) {
             res.setHeader("Cache-Control", "no-cache");
           } else if (
             filePath.includes(`${path.sep}assets${path.sep}`) &&
@@ -248,8 +282,14 @@ async function bootstrap() {
         path: req.path,
       });
     }
-    if (req.method === "GET" && fs.existsSync(indexHtmlPath)) {
-      res.setHeader("Cache-Control", "no-cache");
+    if (["GET", "HEAD"].includes(req.method) && fs.existsSync(indexHtmlPath)) {
+      const known =
+        /^\/(?:admin|ai-playground|ai-test|auth|dashboard|english-practice|grammar-checker|guide|history|practice|results\/[^/]+|score-calculator|settings|support|tools|topics|write)\/?$/.test(
+          req.path,
+        );
+      res.setHeader("X-Robots-Tag", "noindex");
+      res.setHeader("Cache-Control", "private, no-store");
+      if (!known) res.status(404);
       return res.sendFile(indexHtmlPath);
     }
     return next();

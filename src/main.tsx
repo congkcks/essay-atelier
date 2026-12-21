@@ -1,6 +1,9 @@
+import { createPortal } from "react-dom";
+import { Metadata } from "./seo";
 import { flowId, mark, navigateTrace } from "@/lib/auth-trace";
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { getRouter } from "./router";
 import "./styles.css";
@@ -35,8 +38,26 @@ if (flowId) {
 }
 
 const rootElement = document.getElementById("root")!;
-createRoot(rootElement).render(
+let firstNavigation = true;
+let lastPath = location.pathname;
+const head = createRoot(document.createDocumentFragment());
+router.subscribe("onResolved", ({ toLocation }) => {
+  if (lastPath === toLocation.pathname) return;
+  if (firstNavigation)
+    document.head.querySelectorAll("[data-seo],meta[name=robots],title").forEach((node) => {
+      node.remove();
+    });
+  firstNavigation = false;
+  lastPath = toLocation.pathname;
+  head.render(createPortal(<Metadata path={lastPath} />, document.head));
+});
+const app = (
   <StrictMode>
     <RouterProvider router={router} />
-  </StrictMode>,
+  </StrictMode>
 );
+if (rootElement.hasAttribute("data-static")) {
+  // Match the server boundary tree while hydrating preloaded routes.
+  router.ssr = { manifest: undefined };
+  router.load().then(() => hydrateRoot(rootElement, app));
+} else createRoot(rootElement).render(app);
