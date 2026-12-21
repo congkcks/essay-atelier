@@ -38,14 +38,20 @@ function AuthPage() {
   const { mode } = Route.useSearch();
   const queryClient = useQueryClient();
 
-  const { data: authConfig } = useQuery({
+  const {
+    data: authConfig,
+    isFetching,
+    refetch: reloadAuthConfig,
+  } = useQuery({
     queryKey: ["auth", "config"],
     queryFn: () =>
       apiFetch<{ authMode: string; databaseConfigured: boolean; googleEnabled: boolean }>(
         "/api/auth/config",
       ),
-    staleTime: 300_000,
+    staleTime: 0,
+    retry: 1,
   });
+  const googleLabel = mode === "register" ? "Đăng ký bằng Google" : "Đăng nhập bằng Google";
 
   const { data: sessionsData, refetch: refetchSessions } = useQuery({
     queryKey: ["auth", "sessions", user?.id],
@@ -367,11 +373,6 @@ function AuthPage() {
               đó. Bạn cũng có thể thử lại với tài khoản Google khác.
             </p>
           )}
-          {authConfig?.googleEnabled && (
-            <Button asChild variant="outline" className="mb-4 w-full">
-              <a href="/api/auth/google">Tiếp tục với Google</a>
-            </Button>
-          )}
           <Tabs
             value={mode ?? "login"}
             onValueChange={(value) => {
@@ -387,6 +388,43 @@ function AuthPage() {
               <TabsTrigger value="login">Đăng nhập</TabsTrigger>
               <TabsTrigger value="register">Đăng ký</TabsTrigger>
             </TabsList>
+
+            <div className="mb-4 space-y-3">
+              {authConfig?.googleEnabled ? (
+                <Button asChild variant="outline" className="w-full">
+                  <a href="/api/auth/google">{googleLabel}</a>
+                </Button>
+              ) : (
+                <>
+                  <Button type="button" variant="outline" className="w-full" disabled>
+                    {googleLabel}
+                  </Button>
+                  <p role="status" className="text-center text-sm text-muted-foreground">
+                    {isFetching ? (
+                      "Đang kiểm tra kết nối…"
+                    ) : (
+                      <>
+                        {authConfig
+                          ? "Google tạm thời chưa khả dụng."
+                          : "Chưa tải được cấu hình đăng nhập."}{" "}
+                        <button
+                          type="button"
+                          className="text-primary underline"
+                          onClick={() => void reloadAuthConfig()}
+                        >
+                          Thử lại
+                        </button>
+                      </>
+                    )}
+                  </p>
+                </>
+              )}
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="flex-1 border-t" />
+                hoặc dùng email
+                <span className="flex-1 border-t" />
+              </div>
+            </div>
 
             <TabsContent value="login">
               <form onSubmit={(e) => void handleLogin(e)} className="space-y-4">

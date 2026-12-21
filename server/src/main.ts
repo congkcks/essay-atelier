@@ -244,6 +244,11 @@ async function bootstrap() {
   });
 
   await app.listen(cfg.port, cfg.host);
+  const missingGoogle = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"]
+    .filter((key) => !process.env[key]?.trim());
+  if (missingGoogle.length) {
+    logger.warn(`Google OAuth disabled. Missing: ${missingGoogle.join(", ")}`);
+  }
   const startFlags = [
     `env=${cfg.nodeEnv}`,
     `db=${cfg.databaseUrl ? "configured" : "missing"}`,

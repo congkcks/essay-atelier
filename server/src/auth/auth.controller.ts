@@ -101,14 +101,16 @@ export class AuthController {
     return {
       authMode: "nestjs_jwt_refresh",
       databaseConfigured: this.dbService.isConfigured,
-      googleEnabled: this.dbService.isConfigured && !!googleConfig(),
+      googleEnabled: this.dbService.isConfigured && !!googleConfig() && !!loadConfig().jwtSecret,
     };
   }
 
   @Get("google")
   google(@Res() res: Response) {
     const config = googleConfig();
-    if (!config || !this.dbService.isConfigured) return res.redirect("/auth?googleError=1");
+    if (!config || !this.dbService.isConfigured || !loadConfig().jwtSecret) {
+      return res.redirect("/auth?googleError=1");
+    }
     return startGoogle(config, res);
   }
 
