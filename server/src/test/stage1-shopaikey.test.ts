@@ -285,7 +285,7 @@ describe("Stage 1: ShopAIKey Gemini Integration, Dataset & Grading Engine", () =
     expect(extracted.text).toBe('{"ok":true}');
   });
 
-  it("loads real dataset prompts, enforces validation, deduplicates & caches grading with 1 generateContent call", async () => {
+  it.each(["Liên kết đoạn mạch lạc.", 6.5])("validates, deduplicates and caches grading with one AI call for comments.cc=%s", async (cc) => {
     let modelsFetchCount = 0;
     let generateFetchCount = 0;
 
@@ -306,7 +306,7 @@ describe("Stage 1: ShopAIKey Gemini Integration, Dataset & Grading Engine", () =
           scores: { tr: 7.0, cc: 7.0, lr: 6.5, gra: 7.0 },
           comments: {
             tr: "Trả lời đúng trọng tâm câu hỏi.",
-            cc: "Liên kết đoạn mạch lạc.",
+            cc,
             lr: "Từ vựng phù hợp ngữ cảnh học thuật.",
             gra: "Cấu trúc câu chính xác.",
           },
@@ -410,6 +410,10 @@ describe("Stage 1: ShopAIKey Gemini Integration, Dataset & Grading Engine", () =
     ]);
     expect(r1.status).toBe(200);
     expect(r2.status).toBe(200);
+    expect(r1.body.scores.cc).toBe(7);
+    expect(r1.body.comments.cc).toBe(
+      typeof cc === "number" ? "AI chưa cung cấp nhận xét bằng lời cho tiêu chí này." : cc,
+    );
     expect(generateFetchCount).toBe(1);
     expect(r1.body.deduplicated || r2.body.deduplicated).toBe(true);
     expect(r1.body.usage.totalTokenCount).toBe(335);
@@ -421,6 +425,7 @@ describe("Stage 1: ShopAIKey Gemini Integration, Dataset & Grading Engine", () =
       .send({ topicId: firstTopicId, essay: VALID_ESSAY, gradingMode: "quick", idempotencyKey: "k-3" })
       .expect(200);
     expect(r3.body.cacheHit).toBe(true);
+    expect(r3.body.comments.cc).toBe(r1.body.comments.cc);
     expect(r3.body.usage.totalTokenCount).toBe(0);
     expect(r3.body.historicalUsage.totalTokenCount).toBe(335);
     expect(generateFetchCount).toBe(1);
