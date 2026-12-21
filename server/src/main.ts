@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { traceRequest } from "./performance";
 import fs from "node:fs";
 import path from "node:path";
 import { Logger, ValidationPipe } from "@nestjs/common";
@@ -84,9 +85,7 @@ function createCsrfOriginGuard(appUrl: string) {
       const originHost = new URL(originHeader).host.toLowerCase();
       const forwardedHost = req.headers["x-forwarded-host"];
       const reqHostRaw =
-        typeof forwardedHost === "string"
-          ? forwardedHost.split(",")[0]?.trim()
-          : req.headers.host;
+        typeof forwardedHost === "string" ? forwardedHost.split(",")[0]?.trim() : req.headers.host;
       const reqHost = reqHostRaw?.toLowerCase();
 
       if (originHost === reqHost || allowedHosts.has(originHost)) {
@@ -111,15 +110,18 @@ async function bootstrap() {
   const cfg = loadConfig();
   const logger = new Logger("Bootstrap");
 
+  const importsMs = performance.now();
   const app = await NestFactory.create(AppModule, {
     logger: ["error", "warn", "log"],
   });
 
+  const modulesMs = performance.now() - importsMs;
   app.enableShutdownHooks();
 
   const expressApp = app.getHttpAdapter().getInstance() as express.Application;
   expressApp.set("trust proxy", 1);
 
+  expressApp.use("/api", traceRequest);
   let isShuttingDown = false;
   const aiMutationPrefixes = [
     "/api/grading/submit",
@@ -217,7 +219,10 @@ async function bootstrap() {
         setHeaders(res, filePath) {
           if (filePath.endsWith(".html")) {
             res.setHeader("Cache-Control", "no-cache");
-          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          } else if (
+            filePath.includes(`${path.sep}assets${path.sep}`) &&
+            /-[a-zA-Z0-9_-]{8,}\.[^.]+$/.test(filePath)
+          ) {
             res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
           }
         },
@@ -225,7 +230,9 @@ async function bootstrap() {
     );
   }
 
+  const initStart = performance.now();
   await app.init();
+  const initMs = performance.now() - initStart;
 
   // SPA fallback: NEVER serve index.html for unknown /api/* routes
   expressApp.use((req: Request, res: Response, next: NextFunction) => {
@@ -244,8 +251,12 @@ async function bootstrap() {
   });
 
   await app.listen(cfg.port, cfg.host);
-  const missingGoogle = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"]
-    .filter((key) => !process.env[key]?.trim());
+  logger.log(
+    JSON.stringify({ event: "startup", importsMs, modulesMs, initMs, readyMs: performance.now() }),
+  );
+  const missingGoogle = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"].filter(
+    (key) => !process.env[key]?.trim(),
+  );
   if (missingGoogle.length) {
     logger.warn(`Google OAuth disabled. Missing: ${missingGoogle.join(", ")}`);
   }

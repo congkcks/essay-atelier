@@ -1,14 +1,80 @@
-import { Controller, Get, Param, Query, Req, UseGuards } from "@nestjs/common";
-import { OptionalAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
+import { timed } from "../performance";
+import { Controller, Header, Get, Param, Query, Req, UseGuards } from "@nestjs/common";
+import { JwtAuthGuard, OptionalAuthGuard, type AuthenticatedRequest } from "../auth/auth.guard";
 import type { PromptSourceType } from "../dataset/local-dataset.service";
-import { TopicsService } from "./topics.service";
+import { type TopicQueryFilter, TopicsService } from "./topics.service";
 
 @Controller("topics")
-@UseGuards(OptionalAuthGuard)
 export class TopicsController {
   constructor(private readonly topicsService: TopicsService) {}
 
+  @Get("cards")
+  @Header("Cache-Control", "public, no-cache")
+  async cards(@Query() q: Record<string, string>) {
+    const { task, examModule, questionType, cefrLevel, topic, search, page, limit } = q;
+    const result = await this.topicsService.listTopics({
+      task: task ? Number(task) : undefined,
+      examModule,
+      questionType,
+      cefrLevel,
+      topic,
+      search,
+      sourceType: q.sourceType as PromptSourceType,
+      sort: q.sort as TopicQueryFilter["sort"],
+      page: Number(page) || 1,
+      limit: Number(limit) || 24,
+    });
+    return {
+      ...result,
+      items: result.items.map(
+        ({
+          id,
+          title,
+          task,
+          topic,
+          questionType,
+          sourceType,
+          verifiedYear,
+          cefrLevel,
+          prompt,
+          timeLimitMinutes,
+          minWords,
+        }) => ({
+          id,
+          title,
+          task,
+          topic,
+          questionType,
+          sourceType,
+          verifiedYear,
+          cefrLevel,
+          prompt: prompt.slice(0, 300),
+          timeLimitMinutes,
+          minWords,
+        }),
+      ),
+    };
+  }
+
+  @Get("preview/:id")
+  @Header("Cache-Control", "public, no-cache")
+  preview(@Param("id") id: string) {
+    return this.topicsService.preview(id);
+  }
+
+  @Get("progress")
+  @UseGuards(JwtAuthGuard)
+  progress(@Req() req: AuthenticatedRequest, @Query("ids") ids: string) {
+    return timed("db_progress", () =>
+      this.topicsService.progress(
+        req.user!.id,
+        typeof ids === "string" ? ids.split(",").slice(0, 50) : [],
+      ),
+    );
+  }
+
   @Get("meta")
+  @Header("Cache-Control", "public, no-cache")
   getMeta() {
     return this.topicsService.getMeta();
   }
@@ -42,6 +108,7 @@ export class TopicsController {
   }
 
   @Get()
+  @UseGuards(OptionalAuthGuard)
   list(
     @Req() req: AuthenticatedRequest,
     @Query("exam") exam?: "IELTS" | "GENERAL_ENGLISH",
@@ -77,8 +144,9 @@ export class TopicsController {
   }
 
   @Get(":id")
-  getOne(@Param("id") id: string, @Req() req: AuthenticatedRequest) {
-    return this.topicsService.getTopicById(id, req.user?.id);
+  @UseGuards(OptionalAuthGuard)
+  getOne(@Query("view") view: string, @Param("id") id: string, @Req() req: AuthenticatedRequest) {
+    return this.topicsService.getTopicById(id, req.user?.id, view !== "editor");
   }
 
   @Get(":id/samples")

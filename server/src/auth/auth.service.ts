@@ -1,3 +1,4 @@
+import { timed } from "../performance";
 import crypto from "node:crypto";
 import {
   BadRequestException,
@@ -204,18 +205,20 @@ export class AuthService {
         ? input.targetBand.toFixed(1)
         : "6.5";
 
-    const [created] = await this.dbService.db
-      .insert(users)
-      .values({
-        email,
-        passwordHash: hashPassword(input.password),
-        displayName,
-        role: "user",
-        cefrLevel: cefr,
-        targetBand,
-        dailyAiQuota: cfg.defaultDailyAiQuota,
-      })
-      .returning();
+    const [created] = await timed("db_register", () =>
+      this.dbService.db
+        .insert(users)
+        .values({
+          email,
+          passwordHash: hashPassword(input.password),
+          displayName,
+          role: "user",
+          cefrLevel: cefr,
+          targetBand,
+          dailyAiQuota: cfg.defaultDailyAiQuota,
+        })
+        .returning(),
+    );
 
     if (!created) throw new Error("Failed to create user");
     const payload: AuthUserPayload = {
@@ -237,19 +240,27 @@ export class AuthService {
     // Tagged non-password credential. Never merge local and federated accounts by email.
     const credential = "google$" + sha256Hex(profile.sub);
     const db = this.dbService.db;
-    await db
-      .insert(users)
-      .values({
-        email,
-        passwordHash: credential,
-        displayName: profile.name?.trim().slice(0, 100) || email.split("@")[0],
-        dailyAiQuota: loadConfig().defaultDailyAiQuota,
-        role: "user",
-      })
-      .onConflictDoNothing({ target: users.email });
-    const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    const lookup = () =>
+      timed("db_user_lookup", () => db.select().from(users).where(eq(users.email, email)).limit(1));
+    let [user] = await lookup();
+    if (!user) {
+      const [inserted] = await timed("db_user_insert", () =>
+        db
+          .insert(users)
+          .values({
+            email,
+            passwordHash: credential,
+            displayName: profile.name?.trim().slice(0, 100) || email.split("@")[0],
+            dailyAiQuota: loadConfig().defaultDailyAiQuota,
+            role: "user",
+          })
+          .onConflictDoNothing({ target: users.email })
+          .returning(),
+      );
+      user = inserted ?? (await lookup())[0];
+    }
     if (!user?.isActive || user.passwordHash !== credential) throw new UnauthorizedException();
-    return this.createSessionForUser(this.toSafeDto(user), userAgent);
+    return timed("db_session", () => this.createSessionForUser(this.toSafeDto(user), userAgent));
   }
 
   async login(emailRaw: string, password: string, userAgent?: string) {

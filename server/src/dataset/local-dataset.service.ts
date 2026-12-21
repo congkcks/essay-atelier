@@ -100,7 +100,10 @@ function normalizeCategorySlug(raw: string): string {
   return s.toLowerCase().replace(/\s+/g, "-");
 }
 
-function inferSourceType(sourceId: string, rawSourceObj?: Record<string, unknown>): PromptSourceType {
+function inferSourceType(
+  sourceId: string,
+  rawSourceObj?: Record<string, unknown>,
+): PromptSourceType {
   const rawType = typeof rawSourceObj?.["type"] === "string" ? rawSourceObj["type"] : "";
   if (rawType === "verified-exam" || rawType === "verified_exam") return "verified_exam";
   if (sourceId === "original") return "original_practice";
@@ -126,7 +129,11 @@ export function normalizeDatasetPromptRecord(
   let task = 2;
   let examModule = sanitizeDatasetText(raw["exam_module"]) || "academic_or_general";
 
-  if (rawExam === "GENERAL_ENGLISH" || writingTypeRaw === "general-writing" || raw["task"] === null) {
+  if (
+    rawExam === "GENERAL_ENGLISH" ||
+    writingTypeRaw === "general-writing" ||
+    raw["task"] === null
+  ) {
     exam = "GENERAL_ENGLISH";
     task = 0;
     examModule = "general_english";
@@ -176,13 +183,7 @@ export function normalizeDatasetPromptRecord(
 
   const rawTime = Number(raw["recommendedMinutes"] ?? raw["time_limit_minutes"]);
   const timeLimitMinutes =
-    Number.isFinite(rawTime) && rawTime > 0
-      ? rawTime
-      : task === 1
-        ? 20
-        : task === 2
-          ? 40
-          : 15;
+    Number.isFinite(rawTime) && rawTime > 0 ? rawTime : task === 1 ? 20 : task === 2 ? 40 : 15;
 
   const rawSourceObj =
     raw["source"] && typeof raw["source"] === "object"
@@ -203,16 +204,17 @@ export function normalizeDatasetPromptRecord(
 
   const rawYear = Number(raw["verifiedYear"] ?? raw["year"]);
   const verifiedYear =
-    sourceType === "verified_exam" && Number.isInteger(rawYear) && rawYear >= 2000 && rawYear <= 2030
+    sourceType === "verified_exam" &&
+    Number.isInteger(rawYear) &&
+    rawYear >= 2000 &&
+    rawYear <= 2030
       ? rawYear
       : null;
 
   const rawTitle = sanitizeDatasetText(raw["title"]);
   const title =
     rawTitle ||
-    (exam === "GENERAL_ENGLISH"
-      ? `General Writing — ${category}`
-      : `Task ${task} — ${category}`);
+    (exam === "GENERAL_ENGLISH" ? `General Writing — ${category}` : `Task ${task} — ${category}`);
   const writingType =
     exam === "GENERAL_ENGLISH"
       ? `General · ${questionType}`
@@ -309,7 +311,17 @@ export class LocalDatasetService implements OnModuleInit, ITopicRepository {
   private sampleEssaysFiles: string[] = [];
 
   async onModuleInit(): Promise<void> {
+    const start = performance.now(),
+      heap = process.memoryUsage().heapUsed;
     await this.ensureIndexLoaded();
+    this.logger.log(
+      JSON.stringify({
+        event: "dataset_perf",
+        count: this.promptList.length,
+        ms: performance.now() - start,
+        heapDelta: process.memoryUsage().heapUsed - heap,
+      }),
+    );
   }
 
   private resolveRootDir(): string | null {
@@ -350,9 +362,9 @@ export class LocalDatasetService implements OnModuleInit, ITopicRepository {
     const cfg = loadConfig();
     const explicitSingleDir = Boolean(
       cfg.datasetDir &&
-        cfg.datasetDir !== "all" &&
-        cfg.datasetDir !== "auto" &&
-        cfg.datasetDir.trim() !== "",
+      cfg.datasetDir !== "all" &&
+      cfg.datasetDir !== "auto" &&
+      cfg.datasetDir.trim() !== "",
     );
 
     const rootDir = this.resolveRootDir();
@@ -461,8 +473,11 @@ export class LocalDatasetService implements OnModuleInit, ITopicRepository {
     );
   }
 
+  private metadata?: TopicRepositoryMeta;
+
   async getMeta(): Promise<TopicRepositoryMeta> {
     await this.ensureIndexLoaded();
+    if (this.metadata) return this.metadata;
     const task1Count = this.byTask.get(1)?.length ?? 0;
     const task2Count = this.byTask.get(2)?.length ?? 0;
     const generalCount = this.byTask.get(0)?.length ?? 0;
@@ -482,7 +497,7 @@ export class LocalDatasetService implements OnModuleInit, ITopicRepository {
     const levels = Array.from(new Set(this.promptList.map((p) => p.levelLabel)));
     const sourceIds = Array.from(new Set(this.promptList.map((p) => p.sourceId))).sort();
 
-    return {
+    return (this.metadata = {
       datasetAvailable: this.promptList.length > 0,
       datasetDirName: this.datasetDir ? path.basename(this.datasetDir) : null,
       counts: {
@@ -501,7 +516,7 @@ export class LocalDatasetService implements OnModuleInit, ITopicRepository {
       ),
       cefrLevels: levels,
       sourceIds,
-    };
+    });
   }
 
   private applyFilters(filter: LocalTopicListFilter): NormalizedWritingPrompt[] {

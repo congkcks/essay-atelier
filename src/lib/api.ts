@@ -11,8 +11,27 @@ export class ApiError extends Error {
 
 let refreshInFlight: Promise<boolean> | null = null;
 
+// /me can rotate the refresh cookie too. Serialize it with explicit refreshes.
+let profileInFlight: Promise<{ user: UserProfile | null }> | null = null;
+export function loadSessionProfile() {
+  if (profileInFlight) return profileInFlight;
+  const pendingRefresh = refreshInFlight;
+  profileInFlight = (async () => {
+    if (pendingRefresh) await pendingRefresh;
+    return apiFetch<{ user: UserProfile | null }>("/api/auth/me");
+  })().finally(() => {
+    profileInFlight = null;
+  });
+  return profileInFlight;
+}
+
 async function tryRefreshSession(): Promise<boolean> {
   if (refreshInFlight) return refreshInFlight;
+  if (profileInFlight)
+    return profileInFlight.then(
+      (profile) => Boolean(profile.user),
+      () => false,
+    );
   refreshInFlight = (async () => {
     try {
       const res = await fetch("/api/auth/refresh", {
@@ -30,11 +49,7 @@ async function tryRefreshSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
-export async function apiFetch<T>(
-  path: string,
-  init?: RequestInit,
-  _retried = false,
-): Promise<T> {
+export async function apiFetch<T>(path: string, init?: RequestInit, _retried = false): Promise<T> {
   const res = await fetch(path, {
     credentials: "include",
     ...init,

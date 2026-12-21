@@ -384,7 +384,7 @@ function Library({ counts }: { counts?: Counts }) {
   const { data, isError, refetch } = useQuery({
     queryKey: ["topics", "home", task],
     enabled: visible,
-    queryFn: () => apiFetch<{ items: WritingPromptItem[] }>("/api/topics?limit=3&task=" + task),
+    queryFn: () => apiFetch<{ items: WritingPromptItem[] }>("/api/topics/cards?limit=3&task=" + task),
     staleTime: 300000,
     retry: false,
   });

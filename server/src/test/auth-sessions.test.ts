@@ -1,5 +1,6 @@
 // @vitest-environment node
 import "reflect-metadata";
+import { AuthService } from "../auth/auth.service";
 import crypto from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { ValidationPipe } from "@nestjs/common";
@@ -252,7 +253,7 @@ function createInMemoryAuthDb() {
         }
 
         return {
-          onConflictDoNothing: async () => {},
+          onConflictDoNothing: () => ({ returning: async () => [row] }),
           returning: async (proj?: Record<string, unknown>) => {
             if (!proj) return [row];
             const out: Record<string, unknown> = {};
@@ -330,7 +331,7 @@ describe("NestJS JWT + Refresh Token + Session Revocation & Cache Reuse", () => 
   }
 
   it("checks Google state and issues a local session for a verified profile", async () => {
-    const { app } = await createAuthApp();
+    const { app, mem } = await createAuthApp();
     try {
       vi.stubEnv("GOOGLE_CLIENT_ID", "test");
       vi.stubEnv("GOOGLE_CLIENT_SECRET", "test-secret");
@@ -351,6 +352,10 @@ describe("NestJS JWT + Refresh Token + Session Revocation & Cache Reuse", () => 
       expect(fetchMock).not.toHaveBeenCalled();
       const done = await callback(url.searchParams.get("state")!).expect(302).expect("Location", "/dashboard");
       expect(extractCookieValue(done.headers["set-cookie"], "margin_refresh")).toBeTruthy();
+      const auth = app.get(AuthService);
+      await auth.loginGoogle({sub:"abc",email:"user@example.com"});
+      await expect(auth.loginGoogle({sub:"different",email:"user@example.com"})).rejects.toThrow();
+      expect(mem.getInsertTables().filter(table=>table==="users")).toHaveLength(1);
     } finally {
       vi.unstubAllGlobals();
       vi.unstubAllEnvs();
@@ -467,7 +472,8 @@ describe("NestJS JWT + Refresh Token + Session Revocation & Cache Reuse", () => 
     }
   });
 
-  it("supports session listing, per-session ownership revocation, logout-all, and change-password", async () => {
+  // Multiple real bcrypt operations can exceed the default 5s on shared runners.
+  it("supports session listing, per-session ownership revocation, logout-all, and change-password", { timeout: 15000 }, async () => {
     const { app, mem } = await createAuthApp();
     try {
       const regAlice = await request(app.getHttpServer())

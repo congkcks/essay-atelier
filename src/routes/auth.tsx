@@ -80,11 +80,12 @@ function AuthPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiFetch<{ user: UserProfile }>("/api/auth/login", {
+      const profile = await apiFetch<{ user: UserProfile }>("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
       });
-      await refetchUser();
+      await queryClient.cancelQueries({ queryKey: ["auth", "me"] });
+      queryClient.setQueryData(["auth", "me"], profile);
       toast.success("Đăng nhập thành công!");
       void navigate({ to: "/dashboard" });
     } catch (err) {
@@ -98,7 +99,7 @@ function AuthPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiFetch<{ user: UserProfile }>("/api/auth/register", {
+      const profile = await apiFetch<{ user: UserProfile }>("/api/auth/register", {
         method: "POST",
         body: JSON.stringify({
           displayName: regName.trim(),
@@ -107,7 +108,8 @@ function AuthPage() {
           cefrLevel: regLevel,
         }),
       });
-      await refetchUser();
+      await queryClient.cancelQueries({ queryKey: ["auth", "me"] });
+      queryClient.setQueryData(["auth", "me"], profile);
       toast.success("Tạo tài khoản thành công!");
       void navigate({ to: "/write" });
     } catch (err) {

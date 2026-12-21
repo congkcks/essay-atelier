@@ -31,7 +31,7 @@ export class JobsService implements OnModuleInit {
 
   async onModuleInit() {
     if (!this.dbService.isConfigured) return;
-    await this.recoverExpiredLeases();
+    void this.recoverExpiredLeases().catch(() => this.logger.warn("Startup lease recovery failed"));
   }
 
   /**
@@ -39,7 +39,14 @@ export class JobsService implements OnModuleInit {
    * - Pre-dispatch expired jobs (ai_dispatched_at IS NULL) return to pending (if attempts < maxAttempts) or fail & refund quota.
    * - Post-dispatch expired jobs (ai_dispatched_at IS NOT NULL) are marked 'uncertain' to avoid double AI billing.
    */
-  async recoverExpiredLeases() {
+  private recovery?: Promise<{ recovered: number; uncertain: number }>;
+  recoverExpiredLeases() {
+    return (this.recovery ??= this.runRecovery().finally(() => {
+      this.recovery = undefined;
+    }));
+  }
+
+  private async runRecovery() {
     if (!this.dbService.isConfigured) return { recovered: 0, uncertain: 0 };
     const now = new Date();
     const expired = await this.dbService.db

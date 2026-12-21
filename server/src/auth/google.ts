@@ -1,4 +1,5 @@
-﻿import { randomBytes, createHash } from "node:crypto";
+import { timed } from "../performance";
+import { randomBytes, createHash } from "node:crypto";
 import type { Request, Response } from "express";
 import { loadConfig } from "../config/env";
 
@@ -50,20 +51,29 @@ export async function finishGoogle(req: Request, res: Response) {
     !code
   )
     throw new Error("Invalid Google callback");
-  const token = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    signal: AbortSignal.timeout(10000),
-    body: new URLSearchParams({ ...config, code, code_verifier, grant_type: "authorization_code" }),
-  });
+  const token = await timed("google_token", () =>
+    fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      signal: AbortSignal.timeout(10000),
+      body: new URLSearchParams({
+        ...config,
+        code,
+        code_verifier,
+        grant_type: "authorization_code",
+      }),
+    }),
+  );
   if (!token.ok) throw new Error("Google token exchange failed");
-  const { access_token } = await token.json() as Record<string, unknown>;
+  const { access_token } = (await token.json()) as Record<string, unknown>;
   if (!access_token || typeof access_token !== "string") throw new Error("Missing token");
-  const info = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
-    headers: { Authorization: "Bearer " + access_token },
-    signal: AbortSignal.timeout(10000),
-  });
+  const info = await timed("google_identity", () =>
+    fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: "Bearer " + access_token },
+      signal: AbortSignal.timeout(10000),
+    }),
+  );
   if (!info.ok) throw new Error("Google profile unavailable");
-  const { sub, email, email_verified, name } = await info.json() as Record<string, unknown>;
+  const { sub, email, email_verified, name } = (await info.json()) as Record<string, unknown>;
   if (
     typeof sub !== "string" ||
     !sub ||

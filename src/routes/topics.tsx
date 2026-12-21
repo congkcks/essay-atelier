@@ -1,6 +1,6 @@
 import { IconTooltip } from "@/components/IconButton";
 import { promptHeading } from "@/lib/prompt-display";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
-import { TaskFigure } from "@/components/TaskFigure";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,6 +31,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch, type WritingPromptItem } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatBand } from "@/lib/scoring";
+
+const TaskFigure = lazy(() =>
+  import("@/components/TaskFigure").then((m) => ({ default: m.TaskFigure })),
+);
 
 export const Route = createFileRoute("/topics")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -109,8 +113,19 @@ function TopicsPage() {
     searchParams.search,
   ]);
 
+  const [term, setTerm] = useState(search);
+  useEffect(() => {
+    if (search === term) return;
+    const timer = setTimeout(() => {
+      setTerm(search);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search, term]);
+
+  const personalized = Boolean(status && user);
   const queryParams = new URLSearchParams();
-  if (search.trim()) queryParams.set("search", search.trim());
+  if (term.trim()) queryParams.set("search", term.trim());
   if (task) queryParams.set("task", task);
   if (examModule) queryParams.set("examModule", examModule);
   if (topicFilter) queryParams.set("topic", topicFilter);
@@ -136,14 +151,47 @@ function TopicsPage() {
   });
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["topics", "list", queryParams.toString(), user?.id ?? "anon"],
+    queryKey: [
+      "topics",
+      personalized ? "list" : "cards",
+      queryParams.toString(),
+      personalized ? user?.id : null,
+    ],
     queryFn: () =>
       apiFetch<{
         items: WritingPromptItem[];
         pagination: { page: number; limit: number; total: number; totalPages: number };
-      }>(`/api/topics?${queryParams.toString()}`),
+      }>(`/api/topics${personalized ? "" : "/cards"}?${queryParams.toString()}`),
+    staleTime: personalized ? 30_000 : 600_000,
+    gcTime: 1800_000,
+    refetchOnWindowFocus: false,
+    placeholderData: (previous, query) =>
+      !personalized && query?.queryKey[1] === "cards" ? previous : undefined,
+  });
+
+  const ids = data?.items.map((item) => item.id).join(",");
+  const { data: progress, isLoading: progressLoading } = useQuery({
+    queryKey: ["topics", "progress", user?.id, ids],
+    enabled: Boolean(user && ids && !personalized),
+    queryFn: () =>
+      apiFetch<Pick<WritingPromptItem, "id" | "userProgress" | "isBookmarked">[]>(
+        "/api/topics/progress?ids=" + encodeURIComponent(ids!),
+      ),
     staleTime: 30_000,
   });
+  const openPreview = async (item: WritingPromptItem) => {
+    try {
+      const detail = await queryClient.fetchQuery({
+        queryKey: ["topics", "preview", item.id],
+        queryFn: () =>
+          apiFetch<WritingPromptItem>("/api/topics/preview/" + encodeURIComponent(item.id)),
+        staleTime: 600_000,
+      });
+      setPreviewPrompt(detail);
+    } catch (err) {
+      if (err instanceof Error) toast.error(err.message);
+    }
+  };
 
   const { data: samplesData, isLoading: samplesLoading } = useQuery({
     queryKey: ["topics", "samples", previewPrompt?.id],
@@ -178,7 +226,11 @@ function TopicsPage() {
         } else {
           await apiFetch(`/api/bookmarks/${prompt.id}`, { method: "POST" });
         }
-        await queryClient.invalidateQueries({ queryKey: ["topics", "list"] });
+        await Promise.all(
+          ["list", "progress"].map((key) =>
+            queryClient.invalidateQueries({ queryKey: ["topics", key] }),
+          ),
+        );
         toast.success(
           currentlyBookmarked ? "Đã bỏ khỏi đề yêu thích." : "Đã lưu vào đề yêu thích.",
         );
@@ -232,7 +284,10 @@ function TopicsPage() {
     void navigate({ to: "/topics" });
   };
 
-  const rawItems = data?.items ?? [];
+  const rawItems = (data?.items ?? []).map((item) => ({
+    ...item,
+    ...progress?.find((p) => p.id === item.id),
+  }));
   const displayItems =
     status === "bookmarked" && !user
       ? rawItems.filter((i) => localBookmarks.includes(i.id))
@@ -370,7 +425,6 @@ function TopicsPage() {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                setPage(1);
               }}
               className="pl-9 bg-background h-11 text-base sm:h-10 sm:text-sm"
             />
@@ -553,6 +607,7 @@ function TopicsPage() {
                         <IconTooltip label={isBookmarked ? "Bỏ yêu thích" : "Lưu đề yêu thích"}>
                           <button
                             type="button"
+                            disabled={progressLoading}
                             onClick={() => void handleToggleBookmark(item)}
                             title={isBookmarked ? "Bỏ yêu thích" : "Lưu đề yêu thích"}
                             aria-pressed={isBookmarked}
@@ -606,7 +661,7 @@ function TopicsPage() {
                           variant="outline"
                           size="sm"
                           className="flex-1 text-xs"
-                          onClick={() => setPreviewPrompt(item)}
+                          onClick={() => void openPreview(item)}
                         >
                           Xem đề &amp; mẫu
                         </Button>
@@ -691,7 +746,9 @@ function TopicsPage() {
                 )}
 
                 {previewPrompt.figure && (
-                  <TaskFigure figure={previewPrompt.figure} topic={previewPrompt.topic} />
+                  <Suspense fallback={<Skeleton className="h-48" />}>
+                    <TaskFigure figure={previewPrompt.figure} topic={previewPrompt.topic} />
+                  </Suspense>
                 )}
 
                 {previewPrompt.hintVi && (

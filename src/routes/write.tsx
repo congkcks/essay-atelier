@@ -142,7 +142,7 @@ function WritePage() {
             updatedAt: string;
           } | null;
         }
-      >(`/api/topics/${activePromptId}`),
+      >(`/api/topics/${activePromptId}?view=editor`),
     enabled: Boolean(activePromptId && !isFreeMode),
   });
 

@@ -1,3 +1,4 @@
+import { timed } from "../performance";
 import {
   Body,
   Controller,
@@ -162,9 +163,8 @@ export class AuthController {
     const cookies = (req as Request & { cookies?: Record<string, string> }).cookies;
     const rawRefresh = cookies?.["margin_refresh"] ?? "";
     const ua = req.headers["user-agent"];
-    const result = await this.authService.refreshSession(
-      rawRefresh,
-      typeof ua === "string" ? ua : undefined,
+    const result = await timed("db_refresh", () =>
+      this.authService.refreshSession(rawRefresh, typeof ua === "string" ? ua : undefined),
     );
     this.setAuthCookies(res, result.token, result.refreshToken);
     return { user: result.user };
@@ -224,7 +224,7 @@ export class AuthController {
   @Get("me")
   async me(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
     if (req.user) {
-      const user = await this.authService.getById(req.user.id);
+      const user = await timed("db_profile", () => this.authService.getById(req.user!.id));
       if (user) return { user };
     }
 
@@ -234,9 +234,8 @@ export class AuthController {
     if (rawRefresh && this.dbService.isConfigured) {
       try {
         const ua = req.headers["user-agent"];
-        const refreshed = await this.authService.refreshSession(
-          rawRefresh,
-          typeof ua === "string" ? ua : undefined,
+        const refreshed = await timed("db_refresh", () =>
+          this.authService.refreshSession(rawRefresh, typeof ua === "string" ? ua : undefined),
         );
         this.setAuthCookies(res, refreshed.token, refreshed.refreshToken);
         return { user: refreshed.user };

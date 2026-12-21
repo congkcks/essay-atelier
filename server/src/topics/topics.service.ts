@@ -1,3 +1,4 @@
+import { timed } from "../performance";
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { DatabaseService } from "../db/database.service";
@@ -133,6 +134,10 @@ export class TopicsService {
     return existing;
   }
 
+  async preview(id: string) {
+    return this.formatTopicItem(await timed("dataset", () => this.localDataset.getTopicById(id)));
+  }
+
   async getMeta() {
     return this.localDataset.getMeta();
   }
@@ -229,28 +234,41 @@ export class TopicsService {
       }
     }
 
-    const local = await this.localDataset.listTopics({
-      exam: filter.exam,
-      task: filter.task,
-      examModule: filter.examModule,
-      questionType: filter.questionType,
-      category: filter.topic,
-      level: filter.cefrLevel,
-      sourceType: filter.sourceType,
-      year: filter.year,
-      search: filter.search,
-      sort: filter.sort,
-      onlyIds,
-      excludeIds,
-      page: filter.page,
-      limit: filter.limit,
-    });
+    const local = await timed("dataset", () =>
+      this.localDataset.listTopics({
+        exam: filter.exam,
+        task: filter.task,
+        examModule: filter.examModule,
+        questionType: filter.questionType,
+        category: filter.topic,
+        level: filter.cefrLevel,
+        sourceType: filter.sourceType,
+        year: filter.year,
+        search: filter.search,
+        sort: filter.sort,
+        onlyIds,
+        excludeIds,
+        page: filter.page,
+        limit: filter.limit,
+      }),
+    );
 
     const items = local.items.map((item) => this.formatTopicItem(item));
 
-    if (filter.userId && items.length > 0 && this.dbService.isConfigured) {
+    if (filter.userId) {
+      const progress = await this.progress(
+        filter.userId,
+        items.map((item) => item.id),
+      );
+      items.forEach((item, index) => Object.assign(item, progress[index]));
+    }
+    return { items, pagination: local.pagination };
+  }
+
+  async progress(userId: string, promptIds: string[]) {
+    if (userId && promptIds.length > 0 && this.dbService.isConfigured) {
       const db = this.dbService.db;
-      const promptIds = items.map((i) => i.id);
+
       const userStatusMap = new Map<
         string,
         { completedCount: number; bestBand: number | null; hasDraft: boolean; draftWords: number }
@@ -266,7 +284,7 @@ export class TopicsService {
               bestBand: sql<string | null>`max(${submissions.overallBand})`,
             })
             .from(submissions)
-            .where(and(eq(submissions.userId, filter.userId), inArray(submissions.promptId, promptIds)))
+            .where(and(eq(submissions.userId, userId), inArray(submissions.promptId, promptIds)))
             .groupBy(submissions.promptId),
           db
             .select({
@@ -274,12 +292,12 @@ export class TopicsService {
               wordCount: drafts.wordCount,
             })
             .from(drafts)
-            .where(and(eq(drafts.userId, filter.userId), inArray(drafts.promptId, promptIds))),
+            .where(and(eq(drafts.userId, userId), inArray(drafts.promptId, promptIds))),
           (await this.hasBookmarksTable())
             ? db
                 .select({ promptId: bookmarks.promptId })
                 .from(bookmarks)
-                .where(and(eq(bookmarks.userId, filter.userId), inArray(bookmarks.promptId, promptIds)))
+                .where(and(eq(bookmarks.userId, userId), inArray(bookmarks.promptId, promptIds)))
             : Promise.resolve([]),
         ]);
 
@@ -304,25 +322,23 @@ export class TopicsService {
         }
         for (const bm of bmRows) bookmarkedSet.add(bm.promptId);
 
-        for (const item of items) {
-          item.userProgress = userStatusMap.get(item.id) ?? null;
-          item.isBookmarked = bookmarkedSet.has(item.id);
-        }
+        return promptIds.map((id) => ({
+          id,
+          userProgress: userStatusMap.get(id) ?? null,
+          isBookmarked: bookmarkedSet.has(id),
+        }));
       } catch (err) {
         this.logger.warn(`Failed to enrich topic user progress: ${String(err)}`);
       }
     }
 
-    return {
-      items,
-      pagination: local.pagination,
-    };
+    return [];
   }
 
-  async getTopicById(id: string, userId?: string) {
+  async getTopicById(id: string, userId?: string, includeExtras = true) {
     let formatted: ReturnType<TopicsService["formatTopicItem"]>;
     try {
-      const local = await this.localDataset.getTopicById(id);
+      const local = await timed("dataset", () => this.localDataset.getTopicById(id));
       formatted = this.formatTopicItem(local);
     } catch {
       if (!this.dbService.isConfigured) {
@@ -376,7 +392,7 @@ export class TopicsService {
           .limit(1);
         draft = d ?? null;
 
-        if (await this.hasBookmarksTable()) {
+        if (includeExtras && (await this.hasBookmarksTable())) {
           const [bm] = await this.dbService.db
             .select({ id: bookmarks.id })
             .from(bookmarks)
@@ -389,11 +405,13 @@ export class TopicsService {
       }
     }
 
-    const samples = await this.localDataset.getSampleEssaysByPromptId(id, 3);
+    const samples = includeExtras
+      ? await this.localDataset.getSampleEssaysByPromptId(id, 3)
+      : undefined;
     return {
       ...formatted,
-      sampleCount: samples.length,
-      isBookmarked,
+      sampleCount: samples?.length,
+      isBookmarked: includeExtras ? isBookmarked : undefined,
       draft,
     };
   }

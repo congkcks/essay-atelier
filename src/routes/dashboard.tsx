@@ -1,17 +1,7 @@
 import { promptHeading } from "@/lib/prompt-display";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { lazy, Suspense } from "react";
 import { ArrowRight, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +10,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch, type WritingPromptItem } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatBand } from "@/lib/scoring";
+
+const HistoryChart = lazy(() =>
+  import("@/components/DashboardCharts").then((m) => ({ default: m.HistoryChart })),
+);
+const CriteriaChart = lazy(() =>
+  import("@/components/DashboardCharts").then((m) => ({ default: m.CriteriaChart })),
+);
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -89,15 +86,7 @@ function DashboardPage() {
     staleTime: 60_000,
   });
 
-  if (authLoading)
-    return (
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10" role="status">
-        <Skeleton className="h-28" />
-        <span className="sr-only">Đang tải tiến độ học tập</span>
-      </div>
-    );
-
-  if (!user) {
+  if (!user && !authLoading) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h1 className="font-serif text-3xl font-semibold">Tiến độ học tập</h1>
@@ -124,17 +113,25 @@ function DashboardPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b hairline pb-5">
         <div>
-          <h1 className="mt-1 font-serif text-3xl font-semibold">Tiến độ của {user.displayName}</h1>
+          {user ? (
+            <h1 className="mt-1 font-serif text-3xl font-semibold">
+              Tiến độ của {user.displayName}
+            </h1>
+          ) : (
+            <Skeleton className="h-9 w-56" role="status" />
+          )}
           <p className="mt-1 text-xs text-muted-foreground">
             Xem band ước lượng, lỗi thường gặp và bài luyện tiếp theo.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="font-mono">
-            <Target className="mr-1.5 h-3.5 w-3.5 text-primary" />
-            Mục tiêu: Band {user.targetBand.toFixed(1)} ({user.cefrLevel})
-          </Badge>
+          {user && (
+            <Badge variant="outline" className="font-mono">
+              <Target className="mr-1.5 h-3.5 w-3.5 text-primary" />
+              Mục tiêu: Band {user.targetBand.toFixed(1)} ({user.cefrLevel})
+            </Badge>
+          )}
           {stats?.quota && (
             <Badge variant="secondary" className="font-mono">
               AI hôm nay: {stats.quota.remaining}/{stats.quota.limit} lượt
@@ -150,7 +147,7 @@ function DashboardPage() {
             Thử lại
           </Button>
         </div>
-      ) : isLoading ? (
+      ) : authLoading || isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-28 rounded-lg" />
@@ -206,41 +203,9 @@ function DashboardPage() {
               <CardContent>
                 {stats?.scoreHistory && stats.scoreHistory.length > 0 ? (
                   <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={stats.scoreHistory}>
-                        <CartesianGrid strokeDasharray="3 3" opacity={0.35} />
-                        <XAxis
-                          dataKey="date"
-                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                          tickFormatter={(date) =>
-                            new Intl.DateTimeFormat("vi-VN", {
-                              day: "numeric",
-                              month: "numeric",
-                            }).format(new Date(date))
-                          }
-                        />
-                        <YAxis
-                          domain={[0, 9]}
-                          ticks={[0, 3, 5, 6, 7, 8, 9]}
-                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            background: "var(--paper)",
-                            borderColor: "var(--border)",
-                            color: "var(--foreground)",
-                          }}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="overallBand"
-                          name="Band ước lượng"
-                          stroke="var(--chart-1)"
-                          strokeWidth={2.5}
-                          dot={{ r: 4 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
+                    <Suspense fallback={<Skeleton className="h-full" />}>
+                      <HistoryChart data={stats.scoreHistory} />
+                    </Suspense>
                   </div>
                 ) : (
                   <p className="py-16 text-center text-sm text-muted-foreground">
@@ -257,27 +222,9 @@ function DashboardPage() {
               <CardContent>
                 {criterionChartData.some(({ score }) => score !== null) ? (
                   <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={criterionChartData}>
-                        <CartesianGrid strokeDasharray="3 3" opacity={0.35} />
-                        <XAxis
-                          dataKey="name"
-                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                        />
-                        <YAxis
-                          domain={[0, 9]}
-                          tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            background: "var(--paper)",
-                            borderColor: "var(--border)",
-                            color: "var(--foreground)",
-                          }}
-                        />
-                        <Bar dataKey="score" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <Suspense fallback={<Skeleton className="h-full" />}>
+                      <CriteriaChart data={criterionChartData} />
+                    </Suspense>
                   </div>
                 ) : (
                   <p className="py-16 text-center text-sm text-muted-foreground">

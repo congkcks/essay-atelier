@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch, type UserProfile } from "./api";
+import { apiFetch, loadSessionProfile, type UserProfile } from "./api";
 
 interface AuthContextValue {
   user: UserProfile | null;
@@ -19,7 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ["auth", "me"],
     queryFn: async () => {
       try {
-        return await apiFetch<{ user: UserProfile | null }>("/api/auth/me");
+        return await loadSessionProfile();
       } catch {
         return { user: null };
       }
@@ -29,8 +29,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const clearClientSession = async () => {
+    await queryClient.cancelQueries({ queryKey: ["auth", "me"] });
     queryClient.setQueryData(["auth", "me"], { user: null });
-    await queryClient.invalidateQueries();
+    queryClient.removeQueries({
+      predicate: ({ queryKey: [group, key] }) =>
+        group === "auth"
+          ? key === "sessions"
+          : !(
+              group === "topics" &&
+              ["cards", "meta", "preview", "home", "samples"].includes(String(key))
+            ),
+    });
   };
 
   const logout = async () => {
