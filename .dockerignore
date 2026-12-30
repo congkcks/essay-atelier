@@ -76,6 +76,13 @@ eslint.config.js
 .prettierignore
 README.md
 DEPLOY.md
+DEPLOY-UBUNTU-VM.md
+SEO.md
+seo-smoke.mjs
+AGENTS.md
+render.yaml
+docker-compose*.yml
+deploy
 AGENTS.md
 render.yaml
 Dockerfile

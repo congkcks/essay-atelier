@@ -1,0 +1,93 @@
+# ==============================================================================
+# EasyWrite (Essay Atelier) — Ubuntu VM Docker Compose
+# ==============================================================================
+# Default mode (external PostgreSQL, e.g. Supabase):
+#   docker compose up -d --build
+#
+# Isolated test mode (local PostgreSQL inside internal Docker network):
+#   docker compose --profile local-db up -d --build
+#   (Set DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+#    and DB_SSL=false in .env before starting.)
+#
+# Security:
+#   - App binds strictly to 127.0.0.1 (SSH port forwarding or Nginx reverse proxy).
+#   - Database is NEVER published to host or Internet.
+#   - Container runs as non-root user `node` (defined in Dockerfile).
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: easywrite:vm
+    container_name: easywrite-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      HOST: "0.0.0.0"
+      PORT: ${PORT:-10000}
+      DATASET_DIR: ${DATASET_DIR:-auto}
+      NODE_OPTIONS: ${NODE_OPTIONS:---max-old-space-size=512}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-10000}:${PORT:-10000}"
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${APP_MEM_LIMIT:-768m}
+    cpus: ${APP_CPUS:-1.0}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const p=process.env.PORT||10000;fetch('http://127.0.0.1:'+p+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - easywrite-net
+
+  # Optional isolated PostgreSQL for VM staging/testing only.
+  # Never publishes port 5432 externally — reachable only as `postgres:5432` inside Docker network.
+  postgres:
+    profiles: ["local-db"]
+    image: postgres:16-alpine
+    container_name: easywrite-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-easywrite}
+      POSTGRES_USER: ${POSTGRES_USER:-easywrite}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - easywrite_pgdata:/var/lib/postgresql/data
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-easywrite} -d ${POSTGRES_DB:-easywrite}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - easywrite-net
+
+networks:
+  easywrite-net:
+    driver: bridge
+
+volumes:
+  easywrite_pgdata:

@@ -19,8 +19,8 @@ const ok = Buffer.concat([frame("C", Buffer.from("SELECT 0\0")), ready]);
 async function probe(stall: boolean, dashboard = false) {
   const delay = dashboard ? Number(process.env.TEST_PG_LATENCY_MS || 20) : 35;
   let freeze = false;
-  let peak = 0,
-    clients = new Set<net.Socket>();
+  let peak = 0;
+  const clients = new Set<net.Socket>();
   const server = net.createServer((s) => {
     clients.add(s);
     s.on("error", () => {});
@@ -32,7 +32,7 @@ async function probe(stall: boolean, dashboard = false) {
     s.on("data", (d) => {
       buf = Buffer.concat([buf, d]);
       while (buf.length >= 5) {
-        let size = startup ? buf.readUInt32BE() : buf.readUInt32BE(1) + 1;
+        const size = startup ? buf.readUInt32BE() : buf.readUInt32BE(1) + 1;
         if (buf.length < size) return;
         const tag = buf[0];
         buf = buf.subarray(size);

@@ -1,0 +1,73 @@
+# ==============================================================================
+# EasyWrite (Essay Atelier) — Nginx Reverse Proxy Template (Ubuntu 24.04 LTS)
+# ==============================================================================
+# Usage:
+#   1. Replace `your-domain.com` with your actual domain (e.g. easywrite.io.vn).
+#   2. Copy to /etc/nginx/sites-available/easywrite
+#   3. Enable: sudo ln -s /etc/nginx/sites-available/easywrite /etc/nginx/sites-enabled/
+#   4. Test:   sudo nginx -t
+#   5. Reload: sudo systemctl reload nginx
+#   6. Enable HTTPS with Certbot (auto-updates this file with TLS + HTTP->HTTPS):
+#        sudo certbot --nginx -d your-domain.com -d www.your-domain.com
+#
+# Ensure EasyWrite Docker container is bound to 127.0.0.1:10000 (default in docker-compose.yml).
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name your-domain.com www.your-domain.com;
+
+    # Optional: hide Nginx version header globally by setting `server_tokens off;` in /etc/nginx/nginx.conf
+    client_max_body_size 1m;
+
+    # Basic security headers (CSP is intentionally managed/omitted at app level)
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Block access to hidden files (allow ACME challenge for Let's Encrypt)
+    location ~ /\.(?!well-known) {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    # SSE streaming endpoint: disable buffering, cache, and gzip so chunks flush immediately
+    location = /api/grading/submit-stream {
+        proxy_pass http://127.0.0.1:10000;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+
+        proxy_buffering off;
+        proxy_cache off;
+        chunked_transfer_encoding on;
+        gzip off;
+        add_header X-Accel-Buffering "no" always;
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
+
+    # Standard API, static SPA, prerendered pages, and dataset assets
+    location / {
+        proxy_pass http://127.0.0.1:10000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+}
