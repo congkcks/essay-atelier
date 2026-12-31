@@ -13,12 +13,12 @@ Nền tảng luyện viết tiếng Anh học thuật & IELTS Writing tích hợ
   - `LocalDatasetService`: Nạp index nhẹ cho **777 đề viết** (50 Task 1 Academic, 68 Task 1 General Training, 158 Task 2, 501 General English) từ `ielts-writing-dataset/` và `datasetwrting/`.
   - **Authentication:** `bcryptjs` + JWT Access Token + Refresh Token (lưu SHA-256 hash trong bảng `sessions`) qua HTTP-only cookies; hỗ trợ tùy chọn Google OAuth.
   - **Cache & Dedup:** L1 In-Memory LRU cache + L2 PostgreSQL (`submissions`) + request deduplication.
-- **Database:** PostgreSQL bên ngoài (Supabase Transaction Pooler qua `DATABASE_URL`) hoặc PostgreSQL cục bộ cô lập trong Docker Compose (`--profile local-db`) khi kiểm thử trên VM.
+- **Database:** PostgreSQL bên ngoài (Supabase Transaction Pooler qua `DATABASE_URL`). Tùy chọn PostgreSQL cục bộ cô lập trong Docker Compose (`--profile local-db`) nếu bạn dùng phương thức Docker tùy chọn.
 
 ## Yêu cầu môi trường
 
 - **Local Development:** Node.js 22 LTS (hoặc mới hơn), npm 10+, Git.
-- **Ubuntu 24.04 LTS VM Deployment:** Docker Engine + Docker Compose plugin, Git; tùy chọn Nginx + Certbot (HTTPS) khi gắn domain.
+- **Ubuntu 24.04 LTS VM Deployment (Native):** Node.js 22 LTS, npm, PM2, Git; Nginx + Certbot (HTTPS) khi gắn domain. *(Docker Compose vẫn được giữ như phương thức triển khai tùy chọn.)*
 
 ## Cài đặt & chạy Local
 
@@ -57,7 +57,7 @@ Xem mô tả đầy đủ trong [.env.example](.env.example).
 | `APP_URL` | Khuyên dùng | URL công khai (dùng cho kiểm tra CSRF Origin). |
 | `DB_SSL` | Tùy môi trường | `true` cho Supabase/managed DB; `false` cho container `local-db` nội bộ. |
 | `COOKIE_SECURE` | Tùy môi trường | `true` khi chạy HTTPS; `false` khi test HTTP localhost / SSH tunnel. |
-| `HOST_PORT` / `BIND_ADDRESS` | Docker VM | Mặc định `127.0.0.1:10000` (không mở thẳng port app ra Internet). |
+| `HOST_PORT` / `BIND_ADDRESS` | Docker tùy chọn | Mặc định `127.0.0.1:10000` (chỉ dùng nếu triển khai bằng `docker-compose.yml`). |
 | `AI_PROVIDER_MODE` | Tùy chọn | Đặt `mock` để test UI/SSE không tốn token AI. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | Tùy chọn | Bật đăng nhập Google OAuth. |
 
@@ -76,20 +76,23 @@ npm run test:seo -- http://127.0.0.1:3000   # Smoke test HTTP/SEO/status/privacy
 
 ## Triển khai
 
-- **Ubuntu 24.04 LTS VM (Docker Compose + Nginx + Certbot + DNS):** Xem hướng dẫn chi tiết từng bước bằng tiếng Việt tại [DEPLOY-UBUNTU-VM.md](DEPLOY-UBUNTU-VM.md).
+- **Ubuntu 24.04 LTS VM (Native Node.js 22 LTS + PM2 + Nginx + Certbot):** Xem hướng dẫn chi tiết từng bước bằng tiếng Việt tại [DEPLOY-UBUNTU-VM.md](DEPLOY-UBUNTU-VM.md).
   ```bash
-  # Mặc định (dùng PostgreSQL bên ngoài / Supabase)
+  npm ci
+  npm run build
+  pm2 start ecosystem.config.cjs --env production
+  pm2 save
+  ```
+- **Docker Compose (tùy chọn):** Các file `Dockerfile` và `docker-compose.yml` vẫn được giữ nguyên nếu bạn muốn triển khai bằng container.
+  ```bash
   docker compose up -d --build
-
-  # Hoặc test cô lập với PostgreSQL local trong mạng Docker nội bộ
-  docker compose --profile local-db up -d --build
   ```
 - **Render Free (Blueprint `render.yaml`):** Xem hướng dẫn tại [DEPLOY.md](DEPLOY.md).
 
 ## Khắc phục sự cố nhanh
 
-- **Port đã được sử dụng:** Kiểm tra bằng `ss -tulpn | grep 10000` (Linux) hoặc đổi `HOST_PORT` trong `.env`.
-- **`/api/health` trả `status: "degraded"`:** Kiểm tra `DATABASE_URL`, `DB_SSL` (`true` cho Supabase, `false` cho `local-db`) và log `docker compose logs app`.
+- **Port đã được sử dụng:** Kiểm tra bằng `ss -tulpn | grep 10000` (Linux) hoặc đổi `PORT` trong `ecosystem.config.cjs` (và `proxy_pass` trong Nginx).
+- **`/api/health` trả `status: "degraded"`:** Kiểm tra `DATABASE_URL`, `DB_SSL` (`true` cho Supabase, `false` cho DB local) và log `pm2 logs easywrite`.
 - **Cookie đăng nhập không lưu khi test HTTP:** Đặt `COOKIE_SECURE=false` khi dùng `http://127.0.0.1:10000` qua SSH port forwarding; đổi lại `COOKIE_SECURE=true` sau khi bật HTTPS.
 - **SSE streaming bị trễ hoặc đứng:** Đảm bảo Nginx dùng cấu hình `proxy_buffering off;` và `gzip off;` cho `location = /api/grading/submit-stream` như trong [deploy/nginx/easywrite.conf.example](deploy/nginx/easywrite.conf.example).
 
@@ -100,7 +103,9 @@ npm run test:seo -- http://127.0.0.1:3000   # Smoke test HTTP/SEO/status/privacy
 cd /opt/english-writing
 git log --oneline -n 5
 git checkout <commit_on_dinh>
-docker compose up -d --build
+npm ci
+npm run build
+pm2 restart easywrite --update-env
 ```
 
-Nếu gặp sự cố khẩn cấp liên quan tới nhà cung cấp AI, đặt `AI_ENABLED=false` trong `.env` rồi chạy `docker compose up -d` để tạm dừng gọi AI mà vẫn giữ website, lịch sử và công cụ phân tích cục bộ hoạt động bình thường.
+Nếu gặp sự cố khẩn cấp liên quan tới nhà cung cấp AI, đặt `AI_ENABLED=false` trong `.env` rồi chạy `pm2 restart easywrite --update-env` để tạm dừng gọi AI mà vẫn giữ website, lịch sử và công cụ phân tích cục bộ hoạt động bình thường.

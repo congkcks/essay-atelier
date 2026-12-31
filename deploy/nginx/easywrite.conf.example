@@ -10,7 +10,8 @@
 #   6. Enable HTTPS with Certbot (auto-updates this file with TLS + HTTP->HTTPS):
 #        sudo certbot --nginx -d your-domain.com -d www.your-domain.com
 #
-# Ensure EasyWrite Docker container is bound to 127.0.0.1:10000 (default in docker-compose.yml).
+# Ensure EasyWrite is bound to 127.0.0.1:10000 (default in ecosystem.config.cjs;
+# optional Docker Compose setup also binds to 127.0.0.1:10000).
 
 server {
     listen 80;
